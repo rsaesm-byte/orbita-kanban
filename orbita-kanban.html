@@ -533,6 +533,8 @@ details.data table { margin-top: 6px; }
 .tpe-bulk { margin-top: 10px; } .tpe-bulk summary { cursor: pointer; } .tpe-bulk textarea { width: 100%; margin: 6px 0; }
 .tpe-msg { margin-top: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--bg2); } .tpe-msg pre { margin: 6px 0 0; white-space: pre-wrap; font: 13px/1.5 var(--body); color: var(--ink); }
 @media (max-width: 720px) { .tipos-modal { max-height: 94dvh !important; } .tpe-tabs button { flex: 1 1 0; padding: 9px 6px; font-size: 12.5px; gap: 4px; } .tpe-tabs button i { padding: 1px 5px; } .tipos-modal .m-body { max-height: calc(94dvh - 64px) !important; } .tpe-row { grid-template-columns: 1fr 104px 32px !important; } .tpe-row .tpe-ord { display: none; } .tpe-row.ck { grid-template-columns: 22px 1fr 32px !important; } .tpe-saved { display: none; } .tpe-add .btn { width: 100%; justify-content: center; } }
+.yn { display: inline-flex; gap: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; } .yn button { border: 0; background: transparent; color: var(--ink2); font: 600 13px/1 var(--body); padding: 8px 16px; cursor: pointer; } .yn button + button { border-left: 1px solid var(--line); }
+.yn .yn-s.on { background: color-mix(in oklab, #22c55e 22%, var(--surface)); color: var(--ink); box-shadow: inset 0 0 0 1.5px #22c55e; } .yn .yn-n.on { background: color-mix(in oklab, #ef4444 20%, var(--surface)); color: var(--ink); box-shadow: inset 0 0 0 1.5px #ef4444; }
 .cs-ctl { display: inline-flex; align-items: center; gap: 2px; margin-left: 6px; } .cs-ctl .chip { min-width: 34px; justify-content: center; } .cs-ctl .cs-v { font-variant-numeric: tabular-nums; min-width: 54px; }
 html.cw-hover, html.cw-hover *, html.cw-drag, html.cw-drag * { cursor: col-resize !important; } html.cw-drag * { user-select: none !important; }
 #nb-drop { position: fixed; inset: 0; z-index: 99990; display: grid; place-items: center; pointer-events: none; background: color-mix(in oklab, var(--accent) 12%, rgb(0 0 0 / .35)); backdrop-filter: blur(2px); }
@@ -2204,7 +2206,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261130.1745";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261130.1824";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -2803,7 +2805,7 @@ const modelOf = t => state.models.find(m => m.id === t.model) || state.models[0]
 const boardModelId = () => { const m = board().model; return state.models.some(x => x.id === m) ? m : undefined; };
 const starTxt = n => "⭐".repeat(Math.max(0, Math.min(5, Math.round(+n || 0))));
 const fmtD = v => /^\d{4}-\d{2}-\d{2}/.test(v) ? v.slice(8, 10) + "/" + v.slice(5, 7) + "/" + v.slice(0, 4) : String(v);
-function fieldText(f, v) { if (v == null || v === "" || v === false || v === 0 && f.type !== "number") return ""; switch (f.type) { case "stars": return +v ? starTxt(v) : ""; case "date": return fmtD(v); case "check": return v ? "Sim" : ""; case "rich": return plain(v); default: return String(v); } }
+function fieldText(f, v) { if (v == null || v === "" || v === false || v === 0 && f.type !== "number") return ""; switch (f.type) { case "stars": return +v ? starTxt(v) : ""; case "date": return fmtD(v); case "check": return v === "nao" ? "Não" : v ? "Sim" : ""; case "rich": return plain(v); default: return String(v); } }
 const infoOf = t => modelOf(t).fields.filter(f => f.type !== "rich").map(f => [f.id, f.name, fieldText(f, (t.info || {})[f.id]), f]).filter(x => x[2] !== "");
 const richOf = t => modelOf(t).fields.filter(f => f.type === "rich").map(f => [f, cleanHTML((t.info || {})[f.id] || "")]).filter(([, h]) => plain(h));
 const diaryOf = t => (t.diary || []).filter(e => plain(e.html));
@@ -2819,7 +2821,7 @@ function infoField(t, f) {
   const k = f.id, v = (t.info || {})[k], ek = esc(k), nm = esc(f.name); let ctl;
   if (f.type === "stars") ctl = `<div class="stars" role="radiogroup" aria-label="${nm}">${[1, 2, 3, 4, 5].map(n => `<button type="button" class="${n <= (+v || 0) ? "on" : ""}" data-act="starSet" data-v="${n}" data-f="${ek}" role="radio" aria-checked="${n === +v}" title="${n} ${n > 1 ? "estrelas" : "estrela"}">★</button>`).join("")}</div>`;
   else if (f.type === "select") ctl = `<select class="inp" id="i_${ek}" data-in="tInfo" data-v="${ek}" aria-label="${nm}"><option value=""></option>${(f.opts || []).map(o => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>`;
-  else if (f.type === "check") ctl = `<label class="chk"><input type="checkbox" id="i_${ek}" data-in="tInfoCk" data-v="${ek}" ${v ? "checked" : ""}> Sim</label>`;
+  else if (f.type === "check") { const yn = v === "nao" ? "nao" : v ? "sim" : ""; ctl = `<div class="yn" role="radiogroup" aria-label="${esc(f.name)}"><button type="button" role="radio" class="yn-s${yn === "sim" ? " on" : ""}" aria-checked="${yn === "sim"}" data-act="tInfoYN" data-v="${ek}" data-x="sim">✓ Sim</button><button type="button" role="radio" class="yn-n${yn === "nao" ? " on" : ""}" aria-checked="${yn === "nao"}" data-act="tInfoYN" data-v="${ek}" data-x="nao">✕ Não</button></div>`; }
   else if (f.type === "rich") ctl = rtBar() + `<div class="rt rt-sm" id="i_${ek}" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${nm}" data-in="tRich" data-v="${ek}" data-ph="Escreva aqui…">${cleanHTML(v || "")}</div>`;
   else ctl = `<input class="inp" id="i_${ek}" type="${f.type === "number" ? "number" : f.type === "date" ? "date" : f.type === "email" ? "email" : f.type === "url" ? "url" : "text"}"${f.type === "number" ? ' step="any" inputmode="decimal"' : ""}${f.type === "tel" ? ' inputmode="tel"' : ""} autocomplete="off" data-in="tInfo" data-v="${ek}" aria-label="${nm}" value="${esc(v ?? "")}"${k === "celular" ? ' placeholder="(15) 99999-0000"' : k === "ramal" ? ' placeholder="4700"' : ""}>`;
   const wide = f.type === "rich" ? " wide" : "";
@@ -5083,6 +5085,7 @@ const acts = {
   fApply: el => { const x = state.settings.savedF.find(y => y.id === el.dataset.id); if (!x) return; ui.f = { pri: new Set(x.pri), tags: new Set(x.tags.filter(id => tag(id))), due: x.due || "" }; render(); },
   fsDel: el => { snapshotUndo("Filtro apagado"); state.settings.savedF = state.settings.savedF.filter(x => x.id !== el.dataset.id); save(); openSettings(); render(); },
   rest: () => restEnter(),
+  tInfoYN: el => { const t = cur(); if (!t) return; t.info = t.info || {}; const k = el.dataset.v, cur0 = t.info[k] === "nao" ? "nao" : t.info[k] ? "sim" : ""; t.info[k] = cur0 === el.dataset.x ? "" : el.dataset.x; save(); render(); renderDrawer(); },
   tipoDup: el => { const tp = tpOf(el); if (!tp) return; const c = JSON.parse(JSON.stringify(tp)); c.id = uid(); let nm = tp.name + " (cópia)", i = 2; while (state.templates.some(x => norm(x.name) === norm(nm))) nm = tp.name + " (cópia " + i++ + ")"; c.name = nm; if (!Array.isArray(c.fields)) c.fields = tpList(tp); c.model = tpModel(tp).id; state.templates.splice(state.templates.indexOf(tp) + 1, 0, c); ui.tipoSel = c.id; ui.tipoNewForm = false; save(); openTipos(); setTimeout(() => { const e = $("#tpn_" + c.id); if (e) { e.scrollIntoView({ block: "center" }); e.focus(); e.select(); } }, 60); },
   tmNew: el => { const tp = tpOf(el); const m = { id: "m_" + uid(), name: "Novo modelo", diary: false, fields: [] }; state.models.push(m); if (tp) { tp.model = m.id; delete tp.fields; } save(); tpRefresh(); const i = $(`#tpf_${tp && tp.id} [data-in=tmName]`); if (i) { i.focus(); i.select(); } },
   tmDup: el => { const tp = tpOf(el), m = tmOf(el); if (!m) return; const c = JSON.parse(JSON.stringify(m)); c.id = "m_" + uid(); c.name = m.name + " (cópia)"; state.models.push(c); if (tp) tp.model = c.id; save(); tpRefresh(); toast(`Modelo “${c.name}” criado`); },
