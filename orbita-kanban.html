@@ -998,7 +998,7 @@ html:root .upd-bar .btn.main { background: #fff !important; color: #17304a !impo
 body[data-view="notas"] main { overflow: hidden; }
 body[data-view="notas"] #strip { display: none; }
 @keyframes nbPop { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-.nb { height: 100%; display: grid; grid-template-columns: 236px 316px minmax(0, 1fr); background: var(--bg); }
+.nb { height: 100%; display: grid; grid-template-columns: var(--nbw1, 236px) var(--nbw2, 316px) minmax(0, 1fr); background: var(--bg); position: relative; }
 .nb > * { min-height: 0; min-width: 0; }
 .nb-side { border-right: 1px solid var(--line); background: var(--surface2); overflow: auto; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
 .nb-new { display: flex; gap: 6px; } .nb-new .main { flex: 1; justify-content: center; }
@@ -1074,7 +1074,6 @@ body[data-view="notas"] #strip { display: none; }
 .nb-tab small { font-size: 10px; opacity: .8; font-weight: 600; } .nb-tab.on { background: oklch(.58 .15 var(--ch, 190)); color: #fff; margin-top: 0; padding-top: 10px; box-shadow: 0 -1px 4px rgba(0,0,0,.18); position: relative; }
 .nb-tab.add { background: transparent; border: 1px dashed var(--line); border-bottom: 0; color: var(--ink3); font-weight: 600; }
 .nb-tabs { border-bottom: 3px solid oklch(.58 .15 var(--tc, 190)); }
-.nb-row.sub::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: oklch(.62 .14 var(--ch, 190)); flex: none; } .nb-row.sub > span:first-child { display: none; }
 .tagbtn b { background: var(--accent); color: var(--accent-ink); border-radius: 99px; padding: 0 6px; font-size: 11px; } .tagbtn { white-space: nowrap; } .tagbtn.on b { background: var(--bg); color: var(--ink); }
 .tagpop { position: fixed; z-index: 90; width: min(300px, 92vw); background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 34px rgba(0,0,0,.28); padding: 8px; display: grid; gap: 6px; } .tagpop[hidden] { display: none; }
 .tagpop input { width: 100%; box-sizing: border-box; } .tp-list { max-height: min(46vh, 340px); overflow-y: auto; display: grid; gap: 1px; align-content: start; }
@@ -1082,7 +1081,7 @@ body[data-view="notas"] #strip { display: none; }
 .tp-row i { width: 10px; height: 10px; border-radius: 50%; flex: none; } .tp-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tp-ck { width: 18px; height: 18px; border: 1.5px solid var(--ink3); border-radius: 5px; display: grid; place-items: center; font-size: 12px; flex: none; color: var(--accent-ink); } .tp-row.on .tp-ck { background: var(--accent); border-color: var(--accent); }
 .tp-foot { display: flex; align-items: center; gap: 6px; border-top: 1px solid var(--line); padding-top: 6px; } .tp-cnt { flex: 1; }
-.nbc { color: color-mix(in oklab, oklch(.62 calc(.24 * var(--cz, 1)) var(--h)) 72%, var(--ink)); font-weight: 600; } .nbh { background: color-mix(in oklab, oklch(.8 calc(.15 * var(--cz, 1)) var(--h)) 58%, var(--surface)); color: var(--ink); border-radius: 3px; padding: 0 2px; }
+.nbc { color: color-mix(in oklab, oklch(.62 calc(.24 * var(--cz, 1)) var(--h)) 72%, var(--ink)); font-weight: 600; } .nbh { --hb: color-mix(in oklab, oklch(.8 calc(.15 * var(--cz, 1)) var(--h)) 58%, var(--surface)); background: var(--hb); box-shadow: .18em 0 0 var(--hb), -.18em 0 0 var(--hb); color: var(--ink); padding: .1em 0; border-radius: 2px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
 .nbk-vermelho { --h: 25; } .nbk-laranja { --h: 55; } .nbk-amarelo { --h: 95; } .nbk-verde { --h: 150; } .nbk-azul { --h: 250; } .nbk-roxo { --h: 300; } .nbk-rosa { --h: 350; } .nbk-cinza { --h: 260; --cz: 0; }
 .nb-tbc { font-weight: 800; border-bottom: 3px solid linear-gradient(90deg, red, blue); background: linear-gradient(90deg, #e5484d, #f5a524, #30a46c, #3e63dd) bottom / 100% 3px no-repeat; padding-bottom: 1px; } .nb-tbh { filter: saturate(1.4); }
 .nbpal { position: fixed; z-index: 95; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 12px 34px rgba(0,0,0,.28); padding: 8px; display: grid; gap: 6px; width: 188px; } .nbpal[hidden] { display: none; }
@@ -1090,7 +1089,6 @@ body[data-view="notas"] #strip { display: none; }
 .nbpal .nbp-s { height: 34px; border-radius: 8px; border: 1px solid var(--line); font-weight: 800; font-size: 14px; cursor: pointer; padding: 0; background: var(--surface2); } .nbpal .nbp-s.nbh { background: oklch(.86 .13 var(--h)); color: #1f1f1f; } .nbpal .nbp-s.nbc { background: var(--surface2); }
 .nbpal .nbp-s:hover { transform: scale(1.08); } .nbp-x { border: 0; background: none; text-align: left; color: var(--ink2); font: inherit; font-size: 12.5px; padding: 4px 2px; cursor: pointer; } .nbp-x:hover { color: var(--ink); }
 .nb-item { cursor: grab; } .nb-item.dragging { opacity: .45; } .nb-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-.nb-row.sub.off { display: none; } .nb-nav.dragging .nb-row.sub.off { display: flex; }
 .dropt { outline: 2px dashed var(--accent) !important; outline-offset: -2px; background: var(--accent-soft) !important; }
 .nbctx { width: 250px; } .nbctx[hidden] { display: none; } .nbctx hr { border: 0; border-top: 1px solid var(--line); margin: 2px 0; width: 100%; }
 .nbctx > button, .nbc-mv button { text-align: left; background: none; border: 0; border-radius: 6px; padding: 6px 8px; display: flex; gap: 8px; align-items: center; width: 100%; color: var(--ink); font: inherit; font-size: 13px; cursor: pointer; }
@@ -1098,7 +1096,6 @@ body[data-view="notas"] #strip { display: none; }
 .nbc-mv { display: grid; gap: 1px; max-height: 190px; overflow-y: auto; } .nbc-mv button.on { background: var(--accent-soft); font-weight: 600; } .nbc-mv button.sub { padding-left: 34px; font-size: 12.5px; border-left: 3px solid oklch(.62 .14 var(--ch, 190)); margin-left: 8px; width: calc(100% - 8px); border-radius: 0 6px 6px 0; }
 .nb-sechint { margin: 8px 10px 0; padding: 10px; border: 1px dashed var(--line); border-radius: 10px; display: grid; gap: 6px; font-size: 12.5px; color: var(--ink2); } .nb-sechint b { color: var(--ink); } .nb-sechint .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .nb-secact { padding: 4px 10px 0; } .nb-secedit { margin: 6px 10px 0; }
-.nb-row.sub { padding-left: 30px; font-size: 13px; }
 .nb-img { max-width: 100%; border-radius: 10px; } .nb-img.nb-loc { cursor: zoom-in; display: block; margin: 8px 0; box-shadow: 0 1px 4px rgb(var(--shadow) / .2); } .nb-img.miss { cursor: default; padding: 14px; border: 1px dashed var(--line); color: var(--ink3); font-size: 12px; }
 .nb-wl { color: var(--accent); text-decoration: none; border-bottom: 1px solid color-mix(in oklab, var(--accent) 40%, transparent); } .nb-wl:hover { background: var(--accent-soft); } .nb-wl.miss { border-bottom-style: dashed; opacity: .75; }
 .nb-tg { color: var(--accent); text-decoration: none; background: var(--accent-soft); border-radius: 99px; padding: 0 8px; font-size: .9em; }
@@ -1117,11 +1114,89 @@ body[data-view="notas"] #strip { display: none; }
 .nb-gn.cur circle { stroke: var(--ink); } .nb-gn:hover circle, .nb-gn.hi circle { filter: drop-shadow(0 0 6px oklch(.62 .14 var(--ch))); } #nb-g.hov .nb-gn:not(.hi) { opacity: .35; } #nb-g.hov .nb-ge:not(.hi) { opacity: .12; } .nb-gn:focus-visible circle { stroke: var(--accent); stroke-width: 3; }
 .nb.focus { grid-template-columns: minmax(0, 1fr); } .nb.focus .nb-side, .nb.focus .nb-list { display: none; } .nb.focus .nb-bar { opacity: .35; transition: opacity .2s; } .nb.focus .nb-bar:hover { opacity: 1; } .nb.focus .nb-page { max-width: 760px; } .nb.focus .nb-ta, .nb.focus .nb-pv { font-size: 18px; }
 .nb-scrim { display: none; }
+/* ===== Notebook estilo OneNote: árvore, páginas com subpáginas, alças e editor visual ===== */
+.nb-rz { position: absolute; top: 0; bottom: 0; width: 10px; margin-left: -5px; cursor: col-resize; z-index: 8; touch-action: none; outline: none; }
+.nb-rz[data-rz="1"] { left: var(--nbw1); } .nb-rz[data-rz="2"] { left: calc(var(--nbw1) + var(--nbw2)); }
+.nb-rz::after { content: ""; position: absolute; left: 4px; top: 0; bottom: 0; width: 2px; border-radius: 2px; background: transparent; transition: background .15s; }
+.nb-rz::before { content: ""; position: absolute; left: 1px; top: 50%; width: 8px; height: 34px; margin-top: -17px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); opacity: 0; transition: opacity .15s; box-shadow: 0 2px 6px rgb(var(--shadow) / .25); }
+.nb-rz:hover::after, .nb-rz.on::after, .nb-rz:focus-visible::after { background: var(--accent); } .nb-rz:hover::before, .nb-rz.on::before, .nb-rz:focus-visible::before { opacity: 1; }
+.nb.rzing { cursor: col-resize; user-select: none; } .nb.rzing * { pointer-events: none; } .nb.rzing .nb-rz.on { pointer-events: auto; }
+.nb-side { grid-column: 1; grid-row: 1; } .nb-list { grid-column: 2; grid-row: 1; } .nb-main { grid-column: 3; grid-row: 1; } .nb.focus .nb-main { grid-column: 1 / -1; }
+.nb.nside .nb-side, .nb.nlist .nb-list { display: none; } .nb.nside .nb-sidebtn, .nb.nlist .nb-back { display: inline-flex; }
+.nb.focus .nb-rz { display: none; }
+.nb-lbl span { display: block; text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 10px; opacity: .8; margin-top: 1px; }
+.nb-brow { gap: 0; } .nb-brow .nb-row { padding-left: 4px; }
+.nb-tf { width: 18px; height: 22px; flex: none; border: 0; background: none; color: var(--ink3); font-size: 10px; padding: 0; display: inline-grid; place-items: center; border-radius: 5px; transition: transform .15s; }
+button.nb-tf:hover { background: var(--surface); color: var(--ink); } .nb-tf.op { transform: rotate(90deg); }
+.nb-tree { display: grid; gap: 1px; margin: 1px 0 4px; }
+.nb-trow { display: flex; align-items: center; padding-left: calc(var(--d) * 14px); position: relative; }
+.nb-trow::before { content: ""; position: absolute; left: calc(var(--d) * 14px - 5px); top: 0; bottom: 0; border-left: 1px solid var(--line); }
+.nb-trow .nb-row.sub { flex: 1; min-width: 0; padding: 4px 6px; font-size: 13px; } .nb-trow .nb-row.sub > span:first-child { display: inline; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb-row.sub::before { content: ""; width: 9px; height: 9px; border-radius: 3px; background: oklch(.62 .14 var(--ch, 190)); flex: none; } .nb-row.sub.add::before, .nb-row.sub.loose::before { background: none; border: 1px dashed var(--ink3); }
+.nb-row.sub.add { color: var(--ink3); } .nb-trow:hover .nb-bed, .nb-brow:hover .nb-bed { opacity: 1; } .nb-trow .nb-bed { padding: 2px 5px; }
+.nb-lh h2 { display: grid; } .nb-lh h2 small { font: 600 10px var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .nb-lh h2 span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nb-subs { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; padding: 6px 10px 0; } .nb-subl { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink3); font-weight: 700; margin-right: 2px; }
+.nb-chip { display: inline-flex; align-items: center; gap: 5px; border: 1px solid oklch(.7 .1 var(--ch, 190) / .6); background: oklch(.62 .14 var(--ch, 190) / .1); color: var(--ink); border-radius: 99px; padding: 3px 10px; font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
+.nb-chip small { font-size: 10px; color: var(--ink3); } .nb-chip:hover { background: oklch(.62 .14 var(--ch, 190) / .2); } .nb-chip.on { background: oklch(.58 .15 var(--ch, 190)); border-color: transparent; color: #fff; } .nb-chip.on small { color: #fff; opacity: .85; }
+.nb-chip.add { border-style: dashed; background: none; color: var(--ink3); font-weight: 600; }
+.nb-seh { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink3); font-weight: 700; } .nb-seb { flex-wrap: wrap; gap: 4px; } .nb-seb .btn[disabled] { opacity: .4; }
+.nb-pgtb { display: flex; gap: 3px; align-items: center; padding: 0 10px 8px; } .nb-pgtb .spacer { flex: 1; min-width: 2px; } .nb-pgtb .btn { padding: 4px 8px; font-size: 12px; white-space: nowrap; } .nb-pgtb .nb-ib { min-width: 26px; padding: 4px 5px; justify-content: center; }
+.nb-items.pgs { gap: 2px; }
+.nb-item.pg { padding: 7px 8px 7px calc(6px + var(--lv, 0) * 18px); border-radius: 9px; gap: 6px; align-items: flex-start; background: transparent; position: relative; }
+.nb-item.pg:hover { background: var(--surface); transform: none; } .nb-item.pg.on { background: var(--surface); }
+.nb-item.pg[aria-level="1"] { background: color-mix(in oklab, var(--surface) 70%, transparent); }
+.nb-item.pg .nb-ico { font-size: 17px; } .nb-item.pg .nb-it b { font-size: 13.5px; } .nb-item.pg[aria-level="2"] .nb-it b, .nb-item.pg[aria-level="3"] .nb-it b { font-weight: 500; }
+.nb-item.pg::before { content: ""; position: absolute; left: calc(var(--lv, 0) * 18px - 4px); top: 6px; bottom: 6px; border-left: 2px solid oklch(.65 .12 var(--ch) / .5); display: var(--pgl, none); } .nb-item.pg:not([aria-level="1"]) { --pgl: block; }
+.nb-pf { width: 16px; height: 22px; flex: none; border: 0; background: none; color: var(--ink3); padding: 0; font-size: 10px; border-radius: 5px; display: inline-grid; place-items: center; transition: transform .15s; } button.nb-pf:hover { background: var(--surface2); color: var(--ink); } .nb-pf.op { transform: rotate(90deg); }
+.nb-subc { font-size: 10px; color: var(--ink3); font-weight: 600; background: var(--surface2); border-radius: 99px; padding: 0 6px; }
+.nb-item.dropb { box-shadow: inset 0 3px 0 var(--accent); } .nb-item.dropa { box-shadow: inset 0 -3px 0 var(--accent); } .nb-item.dropc { box-shadow: inset 0 -3px 0 var(--accent), inset 24px 0 0 -20px var(--accent); background: var(--accent-soft); }
+.nb-crumb { display: flex; align-items: center; gap: 2px; min-width: 0; overflow: hidden; flex: 0 1 auto; font-size: 12.5px; } .nb-crumb i { font-style: normal; color: var(--ink3); padding: 0 1px; }
+.nb-crumb button { border: 0; background: none; color: var(--ink2); padding: 3px 6px; border-radius: 6px; white-space: nowrap; max-width: 170px; overflow: hidden; text-overflow: ellipsis; font: inherit; cursor: pointer; } .nb-crumb button:hover { background: var(--surface2); color: var(--ink); }
+.nb-crumb button:not(.pg):not(:first-child) { box-shadow: inset 0 -2px 0 oklch(.62 .14 var(--ch, 190)); border-radius: 6px 6px 2px 2px; } .nb-crumb button.pg { font-style: italic; }
+.nb .nb-edm { display: inline-grid; grid-template-columns: repeat(2, auto); gap: 3px; } .nb .nb-edm button { font-size: 12px; padding: 5px 10px; border-radius: 8px; }
+.nbc-mv button.sub { padding-left: calc(34px + var(--d, 0) * 14px); }
+/* barra de formatação (faixa como a do OneNote) */
+.nb-rib { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; padding: 5px 6px; margin: 0 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface2); position: sticky; top: 6px; z-index: 6; box-shadow: 0 6px 16px -12px rgb(var(--shadow) / .6); }
+.nb-rg { display: flex; align-items: center; gap: 1px; padding-right: 5px; margin-right: 1px; border-right: 1px solid var(--line); } .nb-rg:last-child { border-right: 0; }
+.nb-rib button { border: 0; background: none; min-width: 30px; height: 30px; border-radius: 7px; padding: 0 6px; color: var(--ink2); font: inherit; font-size: 13px; display: inline-grid; place-items: center; cursor: pointer; line-height: 1; }
+.nb-rib button:hover { background: var(--accent-soft); color: var(--ink); } .nb-rib button.on { background: var(--accent-soft); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
+.nb-rib .nb-sty { width: auto; height: 30px; padding: 0 6px; font-size: 13px; min-width: 112px; }
+.nb-sb { display: inline-flex; align-items: center; } .nb-sb > button:first-child { border-radius: 7px 0 0 7px; padding-right: 3px; } .nb-rib .nb-dd { min-width: 15px; padding: 0 2px; font-size: 9px; border-radius: 0 7px 7px 0; }
+.nb-hlsw { font-weight: 700; font-size: 12px; } .nb-fcsw { font-weight: 800; font-size: 15px; text-decoration: underline 3px; text-underline-offset: 2px; }
+/* editor visual */
+.nb-vwrap { position: relative; }
+.nb-ve { min-height: 280px; outline: none; font: 400 16px/1.7 var(--body); color: var(--ink); overflow-wrap: anywhere; padding: 2px 0 30px; caret-color: var(--accent); position: relative; }
+.nb-ve.nb-ph::before { content: attr(data-ph); position: absolute; left: 0; top: 2px; color: var(--ink3); pointer-events: none; }
+.nb-ve p { margin: 0 0 4px; } .nb-ve > div:not([class]) { margin: 0 0 4px; }
+.nb-ve h1, .nb-ve h2, .nb-ve h3, .nb-ve h4, .nb-ve h5, .nb-ve h6 { font-family: var(--display); line-height: 1.3; margin: 18px 0 6px; } .nb-ve h1 { font-size: 26px; } .nb-ve h2 { font-size: 21px; } .nb-ve h3 { font-size: 17.5px; } .nb-ve h4, .nb-ve h5, .nb-ve h6 { font-size: 15px; }
+.nb-ve > :first-child { margin-top: 0; }
+.nb-ve ul, .nb-ve ol { margin: 2px 0 6px; padding-left: 26px; } .nb-ve li { margin: 1px 0; padding-left: 2px; } .nb-ve li::marker { color: var(--ink3); } .nb-ve li > ul, .nb-ve li > ol, .nb-ve ul > ul, .nb-ve ol > ol { margin: 1px 0; }
+.nb-ve ul.nb-chk { list-style: none; padding-left: 2px; } .nb-ve ul.nb-chk > li { position: relative; padding-left: 28px; }
+.nb-ve ul.nb-chk > li::before { content: ""; position: absolute; left: 2px; top: .32em; width: 16px; height: 16px; box-sizing: border-box; border: 1.7px solid var(--ink3); border-radius: 5px; background: var(--surface); cursor: pointer; display: grid; place-items: center; font-size: 11px; line-height: 1; color: var(--accent-ink, #fff); font-weight: 800; transition: background .15s, border-color .15s; }
+.nb-ve ul.nb-chk > li[data-ck="1"]::before { content: "✓"; background: var(--accent); border-color: var(--accent); } .nb-ve ul.nb-chk > li[data-ck="1"] { color: var(--ink3); text-decoration: line-through; text-decoration-color: color-mix(in oklab, var(--ink3) 70%, transparent); }
+.nb-ve blockquote { margin: 6px 0; padding: 4px 14px; border-left: 3px solid var(--edge); color: var(--ink2); }
+.nb-ve .nb-call { position: relative; padding-left: 40px; } .nb-ve .nb-call::before { content: attr(data-i); position: absolute; left: 12px; top: 9px; font-size: 16px; } .nb-ve .nb-call > div { min-height: 1.5em; }
+.nb-ve pre { background: #0f1d20; color: #dff3ef; border-radius: 12px; padding: 12px 14px; margin: 8px 0; font: 13px/1.6 var(--mono); white-space: pre-wrap; tab-size: 2; }
+.nb-ve code { font: 13px var(--mono); background: var(--surface2); border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; }
+.nb-ve table { border-collapse: collapse; min-width: 50%; margin: 8px 0; } .nb-ve th, .nb-ve td { border: 1px solid var(--line); padding: 6px 10px; min-width: 70px; vertical-align: top; text-align: left; } .nb-ve th { background: var(--surface2); font-weight: 600; }
+.nb-ve hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; } .nb-ve mark { background: oklch(.92 .12 95); color: #3a2f00; border-radius: 3px; padding: 0 2px; }
+.nb-ve .nb-wl { cursor: pointer; } .nb-ve .nb-tk { cursor: pointer; user-select: none; vertical-align: baseline; } .nb-tk.miss { opacity: .65; border-style: dashed; }
+.nb-ve .nb-livebox { user-select: none; cursor: default; } .nb-ve .nb-livebox .nb-live { margin: 8px 0; }
+.nb-ve img.nb-img { display: block; margin: 8px 0; max-width: 100%; cursor: default; } .nb-ve img.nb-img:hover { outline: 2px solid var(--accent-soft); }
+.nb-ve ::selection { background: color-mix(in oklab, var(--accent) 30%, transparent); }
+/* conexões da página e grifos */
+.nb-fhc { display: flex; align-items: center; gap: 8px; } .nb-fh .spacer { flex: 1; } .nb-fh { display: flex; align-items: center; gap: 8px; }
+.nb-lg { width: 100%; height: auto; max-height: 320px; display: block; background: radial-gradient(ellipse at 50% 50%, var(--surface2), transparent 75%); border: 1px solid var(--line); border-radius: 14px; }
+.nb-le { stroke: var(--edge); stroke-width: 1.4; } .nb-le.out, .nb-le.both { stroke: var(--accent); stroke-width: 1.8; } .nb-le.in { stroke-dasharray: 5 4; stroke: color-mix(in oklab, var(--accent) 60%, var(--edge)); } .nb-le.task { stroke-dasharray: 2 4; stroke: oklch(.62 .14 300); } .nb-le.far { opacity: .45; }
+.nb-lga { fill: var(--accent); }
+.nb-lg .nb-gn.cur circle { stroke: var(--ink); stroke-width: 2.5; } .nb-lg .nb-gn.far { opacity: .65; } .nb-lg .nb-gn.task circle { fill: oklch(.62 .14 300); } .nb-lg .nb-gn text { font-size: 11px; } .nb-lg .nb-gn.cur text { font-weight: 700; fill: var(--ink); }
+.nb-lgl { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; margin: 6px 2px 0; } .nb-lgl i { display: inline-block; width: 16px; height: 0; border-top: 2px solid var(--accent); vertical-align: middle; margin-right: 5px; } .nb-lgl i.i { border-top-style: dashed; } .nb-lgl i.t { border-top: 2px dotted oklch(.62 .14 300); } .nb-lgl i.f { border-top-color: var(--edge); }
+.nb-hls { display: flex; flex-wrap: wrap; gap: 6px 10px; line-height: 1.9; }
+.nb-hlv .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; } .nb-hlg { display: grid; gap: 6px; } .nb-hli { display: grid; gap: 3px; text-align: left; border: 1px solid var(--line); background: var(--surface2); border-radius: 10px; padding: 8px 12px; color: var(--ink); font: inherit; cursor: pointer; line-height: 1.8; } .nb-hli:hover { border-color: var(--accent); } .nb-hli small { color: var(--ink3); }
 @media (max-width: 720px), (pointer: coarse) and (max-width: 1000px) { body[data-view="notas"] #btn-new { display: none; } body[data-view="notas"] main { padding-bottom: calc(76px + env(safe-area-inset-bottom)); } }
-@media (max-width: 1100px) { .nb { grid-template-columns: 210px 270px minmax(0, 1fr); } }
 @media (max-width: 999px) { .nb-ed[data-mode="split"] .nb-pv { display: none; } .nb-ed[data-mode="split"] .nb-split { grid-template-columns: 1fr; } .nb-splitbtn { display: none; } }
 @media (max-width: 760px) {
-  .nb { grid-template-columns: minmax(0, 1fr); position: relative; overflow: hidden; }
+  .nb { grid-template-columns: minmax(0, 1fr); position: relative; overflow: hidden; } .nb-rz { display: none; } .nb .nb-edm { display: none; } .nb.nside .nb-side, .nb.nlist .nb-list { display: flex; } .nb-list, .nb-main { grid-column: 1; } .nb-crumb { display: none; } .nb-rib { top: 2px; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; } .nb-rg { flex: none; } .nb-lg { max-height: 240px; }
   .nb-side { position: absolute; top: 0; bottom: 0; left: 0; width: min(310px, 86%); z-index: 30; transform: translateX(-105%); transition: transform .25s ease; box-shadow: 8px 0 30px -10px rgb(0 0 0 / .5); }
   .nb.side-open .nb-side { transform: none; } .nb.side-open .nb-scrim { display: block; position: absolute; inset: 0; z-index: 29; background: rgb(0 0 0 / .35); }
   .nb[data-pane="list"] .nb-main { display: none; } .nb[data-pane="edit"] .nb-list { display: none; } .nb-back, .nb-sidebtn { display: inline-flex; }
@@ -2196,7 +2271,7 @@ function normalize(s) {
   const d = defaultState();
   if (!s || !Array.isArray(s.columns) || !Array.isArray(s.tasks)) return d;
   if (!Array.isArray(s.boards) || !s.boards.length) s.boards = [{ id: "b_main", name: (s.board && s.board.name) || "Meu quadro" }];
-  if (!Array.isArray(s.replies)) s.replies = DEF_REPLIES(); if (!Array.isArray(s.notebooks) || !s.notebooks.length) s.notebooks = nbDefs(); s.notebooks = s.notebooks.filter(b => b && b.id).map(b => Object.assign({ name: "Caderno", icon: "📓", hue: 190 }, b)); s.notes = (Array.isArray(s.notes) ? s.notes : []).filter(n => n && n.id).map(n => Object.assign({ title: "", body: "", nb: "nb_pessoal", tags: [], icon: "", cover: null, fav: false, pin: false, created: Date.now(), updated: Date.now() }, n)); s.nsec = (Array.isArray(s.nsec) ? s.nsec : []).filter(x => x && x.id && s.notebooks.some(b => b.id === x.nb)).map(x => Object.assign({ name: "Seção", hue: 190 }, x)); s.notes.forEach(n => { if (n.sec && !s.nsec.some(x => x.id === n.sec && x.nb === n.nb)) n.sec = ""; }); s.deleted = s.deleted || {}; s.trash = Array.isArray(s.trash) ? s.trash.filter(e => e && e.id && e.task) : []; s.templates = s.templates || []; s.tags = s.tags || []; s.fields = s.fields || [];
+  if (!Array.isArray(s.replies)) s.replies = DEF_REPLIES(); if (!Array.isArray(s.notebooks) || !s.notebooks.length) s.notebooks = nbDefs(); s.notebooks = s.notebooks.filter(b => b && b.id).map(b => Object.assign({ name: "Caderno", icon: "📓", hue: 190 }, b)); s.notes = (Array.isArray(s.notes) ? s.notes : []).filter(n => n && n.id).map(n => Object.assign({ title: "", body: "", nb: "nb_pessoal", tags: [], icon: "", cover: null, fav: false, pin: false, created: Date.now(), updated: Date.now() }, n)); s.nsec = (Array.isArray(s.nsec) ? s.nsec : []).filter(x => x && x.id && s.notebooks.some(b => b.id === x.nb)).map(x => Object.assign({ name: "Seção", hue: 190 }, x)); s.notes.forEach(n => { if (n.sec && !s.nsec.some(x => x.id === n.sec && x.nb === n.nb)) n.sec = ""; }); s.nsec.forEach(x => { x.parent = typeof x.parent === "string" && x.parent !== x.id && s.nsec.some(y => y.id === x.parent && y.nb === x.nb) ? x.parent : ""; }); s.nsec.forEach(x => { let d = 0, y = x; const seen = new Set(); while (y && y.parent) { if (seen.has(y.id) || d > 2) { x.parent = ""; break; } seen.add(y.id); y = s.nsec.find(z => z.id === y.parent); d++; } }); { const g = {}; s.notes.forEach(n => { n.lvl = Math.max(0, Math.min(2, n.lvl | 0)); const k = n.nb + "|" + (n.sec || ""); (g[k] = g[k] || []).push(n); }); Object.values(g).forEach(a => { if (a.every(n => typeof n.ord === "number")) return; let o = a.reduce((m, n) => typeof n.ord === "number" ? Math.max(m, n.ord + 1) : m, 0); a.filter(n => typeof n.ord !== "number").sort((x, y) => (+!!y.pin - +!!x.pin) || (y.updated - x.updated)).forEach(n => { n.ord = o++; }); }); } s.deleted = s.deleted || {}; s.trash = Array.isArray(s.trash) ? s.trash.filter(e => e && e.id && e.task) : []; s.templates = s.templates || []; s.tags = s.tags || []; s.fields = s.fields || [];
   if (!Array.isArray(s.infoFields)) { const ord = (Array.isArray(s.infoOrder) ? s.infoOrder : []).filter(k => INFO.some(i => i[0] === k)); INFO.forEach(([k]) => { if (!ord.includes(k)) ord.push(k); }); s.infoFields = ord.map(k => ({ id: k, name: INFO.find(i => i[0] === k)[1] })); }
   delete s.infoOrder; s.infoFields = s.infoFields.filter(f => f && f.id).map(f => ({ id: String(f.id), name: String(f.name || "Campo") }));
   if (!Array.isArray(s.models) || !s.models.length) s.models = defaultModels(s.infoFields);
@@ -2219,7 +2294,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261130.1855";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261204.0916";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -3574,13 +3649,11 @@ const MANUAL = () => {
     + `<p class="man-try-row">${go("Ir para os Relatórios", "view:relatorios")}</p>`,
     "Agora um assunto importante: onde seus dados ficam guardados.");
 
-  add("Visões", "notebook", "book", "Notebook (notas e diário)", "Um caderno completo dentro do app: diário, anotações de trabalho, faculdade e ideias, ligados às suas tarefas.",
-    step(`Abra a aba <b>Notebook</b>. À esquerda ficam os <b>cadernos</b> (Diário, Trabalho, Pessoal, Faculdade; crie os seus com <b>Novo caderno</b> e use o ✎ para trocar nome, ícone e cor).`, `Toque em <b>Nova nota</b> (a seta ▾ ao lado abre <b>modelos</b>: reunião, aula, passo a passo de TI, projeto…). Digite o título e escreva. Tudo é salvo sozinho.`, `Para o <b>diário</b>, toque em <b>Diário de hoje</b> ou em qualquer dia do <b>calendário</b>: a nota do dia é criada (ou aberta) já com um roteiro.`)
-    + grid(["Digite / para blocos", "Em qualquer linha, escreva <b>/</b> e escolha: títulos, listas, checklist, tabela, código, destaque, data, tarefa…"], ["Digite [[ para ligar notas", "<code>[[Nome da nota]]</code> cria um link, como no Obsidian. Em <b>Mencionada em</b> (rodapé da nota) você vê quem aponta para ela. Se mudar o título, os links nas outras notas são atualizados."], ["Ligue tarefas", "Use <code>[[#</code> e escolha um cartão do quadro. O botão <b>▢→</b> transforma a linha atual em tarefa nova e deixa o link."], ["Escrever, Dividir, Ler", "<b>Ler</b> mostra a nota formatada e deixa marcar os checklists com um toque. <b>Dividir</b> (computador) mostra texto e resultado lado a lado."], ["Arrastar arquivos .md", "Arraste arquivos <b>.md</b> ou <b>.txt</b> do computador para a tela do Notebook: cada arquivo vira uma nota. O título vem do cabeçalho do arquivo (title:) ou do nome do arquivo, e as tags (tags: [...]) e o caderno/seção (caderno:, secao:) também são lidos. Solte sobre um caderno ou seção na lateral para guardar a nota ali. Também funciona pelo botão ⬆ Importar .md / .txt."], ["Mapa de notas", "Veja suas notas como um grafo: pontos são notas, linhas são links. Arraste, passe o mouse para destacar, clique para abrir."], ["Organize", "★ favorita, 📌 fixar no topo, ícone e capa (clique no emoji ao lado do título), #tags no texto e busca. Apagadas ficam 30 dias na <b>Lixeira</b>."])
-    + tip(`<b>Seções (como num fichário):</b> dentro de um caderno, as abas coloridas no topo da lista são as <b>seções</b>. Toque em <b>＋ Seção</b> para criar; a seção ativa mostra <b>✎ Editar seção</b> (nome, cor, ◀ ▶ para reordenar, Excluir). A nota nova entra na seção aberta, e na própria nota você troca de seção ou de caderno. Excluir uma seção não apaga as notas: elas ficam em <b>Sem seção</b>.`)
-    + tip(`<b>Cores:</b> selecione um trecho e use <b>A</b> (cor do texto) ou <b>🖍</b> (marca-texto colorido) na barra: são 8 cores, e há a opção de tirar. Fica escrito como <code>[cor=vermelho]texto[/cor]</code> e <code>[fundo=amarelo]texto[/fundo]</code> e funciona em tema claro e escuro. O <b>▐</b> continua sendo o destaque amarelo simples.`)
-    + tip(`<b>Botão direito nas notas:</b> clique com o botão direito (ou segure o dedo no celular) numa nota para abrir o menu: favoritar, fixar, recortar, copiar, duplicar, <b>colar</b>, mover para outro caderno ou seção, exportar e excluir. Botão direito num <b>caderno</b> na lateral permite adicionar divisória (ou criar as sugeridas), criar/colar nota, renomear e excluir o caderno. Botão direito numa aba de seção permite criar/colar nota ali, renomear, reordenar e excluir. <b>Arrastar e soltar:</b> arraste uma nota da lista para uma aba de seção ou para um caderno na lateral (durante o arraste as seções de todos os cadernos aparecem); solte em <b>Favoritas</b> ou <b>Lixeira</b> para favoritar ou apagar. Segure <b>Ctrl</b> ao soltar para copiar em vez de mover.`)
-    + tip(`<b>Imagens:</b> copie uma imagem ou tire um print e use Ctrl+V no texto da nota (ou arraste o arquivo para lá). Ela aparece em <b>Dividir</b> ou <b>Ler</b>; clique nela para ampliar. As imagens ficam guardadas neste navegador, não vão no .json nem para outro aparelho. Ctrl+B negrito, Ctrl+I itálico, Ctrl+K liga a uma nota, Tab recua item de lista, Enter continua a lista. O botão ⛶ abre o <b>modo escrita</b> (Esc sai). Exporte uma nota ou tudo em <b>.md</b> (compatível com Obsidian) e importe arquivos .md/.txt.`)
+  add("Visões", "notebook", "book", "Notebook (estilo OneNote)", "Um caderno completo dentro do app, organizado como o OneNote: cadernos, seções, divisórias, subdivisórias e páginas com subpáginas, ligadas entre si e às suas tarefas.",
+    step(`Abra a aba <b>Notebook</b>. À esquerda fica a <b>árvore</b>: <b>Caderno › Seção › Divisória › Subdivisória</b>. A setinha ▸ abre e fecha cada nível; o <b>＋</b> ao lado de um item cria um nível abaixo dele e o <b>✎</b> renomeia, troca a cor, move (↑ ↓ ⇤ ⇥) ou exclui.`, `No topo da lista, as <b>abas coloridas</b> são as seções do caderno. Ao escolher uma seção aparecem as <b>Divisórias</b> e <b>Subdivisórias</b> dela em pílulas, com <b>＋</b> para criar mais.`, `Toque em <b>＋ Página</b> (ou <b>Nova página</b>; a seta ▾ abre <b>modelos</b>). Digite o título e escreva: tudo é salvo sozinho.`)
+    + grid(["Páginas e subpáginas", "Dentro de uma seção as páginas ficam em ordem manual, como no OneNote. Use <b>＋ Subpágina</b>, os botões <b>⇤ ⇥</b> (promover / tornar subpágina) e <b>↑ ↓</b>, ou, com a página selecionada na lista, <b>Tab</b>, <b>Shift+Tab</b> e <b>Alt+↑/↓</b>. Arraste uma página sobre outra: metade de cima coloca antes, metade de baixo depois, e mais para a direita vira subpágina. A setinha ▸ recolhe as subpáginas."], ["Editor visual", "O texto aparece já formatado enquanto você escreve. A faixa de cima tem <b>Estilo</b> (Normal, Títulos, Citação, Código), <b>N I S ab</b>, <b>marca-texto</b> 🖍 e <b>cor do texto</b> A (a setinha ▾ escolhe a cor), limpar formatação, marcadores, numeração, lista de tarefas ☑, recuo, destaque 💡, tabela, linha, código, ligar página e transformar a linha em tarefa."], ["Atalhos de escrita", "Comece a linha com <code>#</code>, <code>##</code>, <code>-</code>, <code>1.</code>, <code>[]</code> ou <code>&gt;</code> e um espaço para virar título, lista, checklist ou citação. <b>/</b> abre os blocos. Ctrl+B/I/U, Ctrl+Shift+X riscado, Ctrl+Alt+H marca-texto, Ctrl+Alt+1/2/3 títulos (0 volta ao normal), Ctrl+1 checklist, Ctrl+. marcadores, Ctrl+/ numeração. Tab recua listas e, na tabela, vai para a próxima célula (na última cria uma linha)."], ["Grifos que se ligam", "O marca-texto é contínuo: trechos grifados lado a lado viram uma faixa só, mesmo quebrando a linha. No rodapé de cada página aparecem os <b>Grifos desta página</b>, e em <b>🖍 Grifos de todas as páginas</b> (lateral) você vê tudo o que marcou, por cor, com link para a página de origem."], ["Ligações automáticas", "<code>[[</code> abre a lista de páginas para ligar (e <code>[[#</code> liga tarefas do quadro). Além disso, quando você escreve o <b>título de outra página</b>, ele vira link sozinho ao sair do texto (desligue no menu ⋯ em <b>Ligar menções automaticamente</b>). Clique num link para abrir a página."], ["Conexões (como no Obsidian)", "No rodapé de cada página, <b>🕸️ Conexões</b> desenha a página no centro, as que ela liga (seta cheia), as que ligam para ela (tracejado), as tarefas e um 2º nível mais claro. Clique num ponto para abrir. <b>Mapa completo</b> mostra todas as páginas."], ["Janelas ajustáveis", "Arraste as <b>bordas entre as colunas</b> (cadernos, lista de páginas e texto) para mudar a largura, como no OneNote. Arrastando até o fim a coluna some; o ☰ ou o <b>‹ Páginas</b> trazem de volta. Duplo clique na borda volta ao tamanho padrão."], ["Visual ou Markdown", "No topo da página, <b>Visual</b> é o editor formatado e <b>Markdown</b> mostra o texto puro (com Escrever, Dividir e Ler). Os dois editam a mesma página, e o arquivo exportado continua em .md (compatível com Obsidian)."])
+    + tip(`<b>Botão direito</b> numa página: abrir, favoritar, recortar, copiar, colar, <b>nova subpágina</b>, tornar subpágina, mover para qualquer seção, divisória ou subdivisória, exportar e excluir. Numa seção ou divisória: nova página, nova divisória dentro, renomear, subir, descer, mudar de nível e excluir (as páginas vão para o nível de cima, nada se perde). Arraste uma página para um item da árvore para movê-la (as subpáginas vão junto); segure <b>Ctrl</b> para copiar.`)
+    + tip(`<b>Diário:</b> <b>Diário de hoje</b> ou um dia do <b>calendário</b> criam (ou abrem) a página do dia. <b>Imagens:</b> cole com Ctrl+V ou arraste para o texto; duplo clique amplia. Elas ficam guardadas neste navegador. <b>Arquivos .md/.txt</b> arrastados para o Notebook viram páginas. O botão ⛶ abre o <b>modo escrita</b> (Esc sai).`)
     + warn("As notas ficam salvas com o resto dos dados (navegador, arquivo e GitHub). Elas não têm senha própria: use o bloqueio do app para proteger.")
     + `<p class="man-try-row">${go("Abrir o Notebook", "view:notas")}</p>`,
     "Veja também subtarefas e dependências.");
@@ -3889,7 +3962,56 @@ const NB_CMDS = [
   { f: "task", n: "Criar tarefa desta linha", k: "tarefa cartao criar", i: "▢" }, { f: "live", n: "Tarefas de hoje (ao vivo)", k: "tarefas hoje ao vivo", i: "⚡" }
 ];
 const NB = { sel: null, nb: "all", q: "", mode: null, pane: "list", graph: false, focus: false, cal: null, tpl: false, emo: false, menu: null, side: false, editBook: null, sec: "", editSec: null, tag: "", codes: [] };
-const nbSecs = id => state.nsec.filter(x => x.nb === id), nbSecOf = n => n && n.sec ? state.nsec.find(x => x.id === n.sec) : null;
+/* ---------- hierarquia como no OneNote: Caderno › Seção › Divisória › Subdivisória ---------- */
+const NB_LV = ["Seção", "Divisória", "Subdivisória"], nbLvName = d => NB_LV[Math.max(0, Math.min(2, d))];
+const nbSecById = id => id ? state.nsec.find(x => x.id === id) || null : null;
+const nbSecs = id => state.nsec.filter(x => x.nb === id), nbSecOf = n => n && n.sec ? nbSecById(n.sec) : null;
+const nbKids = (nbId, p) => state.nsec.filter(x => x.nb === nbId && (x.parent || "") === (p || ""));
+function nbDepth(s) { let d = 0, x = s; while (x && x.parent && d < 6) { x = nbSecById(x.parent); d++; } return d; }
+function nbSecPath(id) { const r = []; let x = nbSecById(id), g = 0; while (x && g++ < 6) { r.unshift(x); x = x.parent ? nbSecById(x.parent) : null; } return r; }
+function nbDesc(id) { const o = [], w = p => state.nsec.forEach(x => { if (x.parent === p && !o.includes(x.id)) { o.push(x.id); w(x.id); } }); w(id); return o; }
+function nbTreeFlat(nbId) { const r = [], w = (p, d) => { if (d > 2) return; nbKids(nbId, p).forEach(x => { r.push([x, d]); w(x.id, d + 1); }); }; w("", 0); return r; }
+const nbSubH = s => nbKids(s.nb, s.id).reduce((h, k) => Math.max(h, 1 + nbSubH(k)), 0);
+/* páginas e subpáginas: ordem manual (ord) e recuo (lvl 0–2) dentro de cada seção, como no OneNote */
+const nbFoldL = () => Array.isArray(state.settings.nbFold) ? state.settings.nbFold : (state.settings.nbFold = []);
+const nbIsFold = id => nbFoldL().includes(id);
+function nbFoldTog(id, v) { const f = nbFoldL(), i = f.indexOf(id), on = v === undefined ? i < 0 : v; if (on && i < 0) f.push(id); if (!on && i >= 0) f.splice(i, 1); save(); }
+function nbPages(nbId, sec) { const a = nbLive().filter(n => n.nb === nbId && (n.sec || "") === (sec || "")).sort((x, y) => ((x.ord ?? 1e9) - (y.ord ?? 1e9)) || (x.created - y.created)); let p = -1; a.forEach(n => { let l = Math.max(0, Math.min(2, n.lvl | 0)); if (l > p + 1) l = p + 1; n.lvl = l; p = l; }); return a; }
+const nbBlockEnd = (a, i) => { let j = i + 1; while (j < a.length && a[j].lvl > a[i].lvl) j++; return j; };
+const nbReord = a => a.forEach((n, i) => { n.ord = i; });
+const nbNextOrd = (nbId, sec) => nbPages(nbId, sec).reduce((m, n) => Math.max(m, (n.ord ?? 0) + 1), 0);
+const nbHier = () => !!nbBook(NB.nb) && !!NB.sec && !NB.q.trim() && !NB.tag;
+const nbCont = () => NB.sec === "none" ? "" : NB.sec;
+function nbPgCtx(id) { const n = nbGet(id || NB.sel); if (!n || n.trashed) return null; const a = nbPages(n.nb, n.sec || ""), i = a.indexOf(n); return i < 0 ? null : { n, a, i, e: nbBlockEnd(a, i) }; }
+function nbParents(n) { const c = nbPgCtx(n.id); if (!c) return []; const r = []; let lv = c.n.lvl; for (let k = c.i - 1; k >= 0 && lv > 0; k--) if (c.a[k].lvl < lv) { r.unshift(c.a[k]); lv = c.a[k].lvl; } return r; }
+function nbPlace(n, afterId, lvl) { const a = nbPages(n.nb, n.sec || ""), k = a.indexOf(n); if (k >= 0) a.splice(k, 1); const t = a.findIndex(x => x.id === afterId); if (t < 0) a.push(n); else a.splice(nbBlockEnd(a, t), 0, n); n.lvl = lvl || 0; nbReord(a); }
+function nbListRefresh(focusId) { const l = $("#nb-items"); if (l) l.innerHTML = nbItems(); const f = focusId && $(`.nb-item[data-id="${focusId}"]`); if (f) f.focus({ preventScroll: true }); }
+function nbPgLv(id, d) {
+  const c = nbPgCtx(id); if (!c) return toast("Abra uma seção para organizar as páginas"); const { n, a, i, e } = c;
+  if (d > 0) { if (!i) return toast("A primeira página da seção não pode virar subpágina"); if (n.lvl >= 2) return toast("Limite: página › subpágina › sub-subpágina"); if (n.lvl > a[i - 1].lvl) return toast("Ela já é subpágina da página de cima");
+    for (let k = i - 1; k >= 0; k--) if (a[k].lvl === n.lvl) { nbFoldTog(a[k].id, false); break; } for (let k = i; k < e; k++) a[k].lvl = Math.min(2, a[k].lvl + 1); }
+  else { if (!n.lvl) return toast("Esta página já está no primeiro nível"); for (let k = i; k < e; k++) a[k].lvl = Math.max(0, a[k].lvl - 1); }
+  nbReord(a); save(); nbListRefresh(n.id); nbCrumbRefresh();
+}
+function nbPgMv(id, d) {
+  const c = nbPgCtx(id); if (!c) return; const { n, a, i, e } = c, blk = a.slice(i, e);
+  if (d < 0) { let j = i - 1; while (j >= 0 && a[j].lvl > n.lvl) j--; if (j < 0 || a[j].lvl < n.lvl) return; a.splice(i, e - i); a.splice(j, 0, ...blk); }
+  else { if (e >= a.length || a[e].lvl < n.lvl) return; const e2 = nbBlockEnd(a, e); a.splice(i, e - i); a.splice(e2 - blk.length, 0, ...blk); }
+  nbReord(a); save(); nbListRefresh(n.id);
+}
+function nbPgDrop(id, tid, pos) {
+  const n = nbGet(id), t = nbGet(tid); if (!n || !t || n === t || n.trashed) return;
+  if (n.nb !== t.nb || (n.sec || "") !== (t.sec || "")) return nbMoveTo(n.id, t.nb, t.sec || "", false);
+  const a = nbPages(t.nb, t.sec || ""), i = a.indexOf(n), e = nbBlockEnd(a, i), blk = a.slice(i, e); if (blk.includes(t)) return;
+  const base = n.lvl; a.splice(i, e - i); const ti = a.indexOf(t); let at, lv;
+  if (pos === "b") { at = ti; lv = t.lvl; } else if (pos === "c") { at = ti + 1; lv = Math.min(2, t.lvl + 1); nbFoldTog(t.id, false); } else { at = nbBlockEnd(a, ti); lv = t.lvl; }
+  blk.forEach(x => { x.lvl = Math.max(0, Math.min(2, x.lvl - base + lv)); }); a.splice(at, 0, ...blk); nbReord(a); save(); render();
+}
+function nbCrumbRefresh() { const n = nbGet(NB.sel), c = $(".nb-crumb"); if (n && c) c.outerHTML = nbCrumb(n); }
+function nbCrumb(n) {
+  const b = nbBook(n.nb), path = nbSecPath(n.sec), par = nbParents(n);
+  return `<nav class="nb-crumb" aria-label="Local da página"><button type="button" data-act="nbBook" data-id="${n.nb}" style="--ch:${b ? b.hue : 190}">${b ? b.icon + " " + esc(b.name) : "Caderno"}</button>${path.map(x => `<i>›</i><button type="button" data-act="nbSec" data-id="${x.id}" style="--ch:${x.hue}">${esc(x.name)}</button>`).join("")}${par.map(p => `<i>›</i><button type="button" class="pg" data-act="nbGo" data-id="${p.id}">${esc(nbTitle(p))}</button>`).join("")}</nav>`;
+}
 const nbLive = () => state.notes.filter(n => !n.trashed);
 const nbBook = id => state.notebooks.find(b => b.id === id);
 const nbGet = id => state.notes.find(n => n.id === id);
@@ -3912,18 +4034,18 @@ const nbFill = s => s.replace(/\{\{data\}\}/g, new Date().toLocaleDateString("pt
 
 /* ---------- Markdown → HTML (tudo escapado antes) ---------- */
 const NB_CORES = [["vermelho", "Vermelho", 25], ["laranja", "Laranja", 55], ["amarelo", "Amarelo", 95], ["verde", "Verde", 150], ["azul", "Azul", 250], ["roxo", "Roxo", 300], ["rosa", "Rosa", 350], ["cinza", "Cinza", 260]];
-function nbInline(raw) {
+function nbInline(raw, ve) {
   const codes = []; let h = esc(raw);
   h = h.replace(/`([^`\n]+)`/g, (_, c) => "\u0001" + (codes.push(c) - 1) + "\u0002");
-  h = h.replace(/\[\[#([^\]\n|]+?)(?:\|([^\]\n]+?))?\]\]/g, (_, a, b) => { const t = nbTaskFind(unesc(a)); return t ? `<button type="button" class="nb-tk${isDone(t) ? " dn" : ""}" data-act="open" data-id="${t.id}">${isDone(t) ? "✓" : "▢"} ${b || (t.ticket ? "#" + esc(t.ticket) + " " : "") + esc(t.title)}</button>` : `<span class="nb-tk miss" title="Tarefa não encontrada">${b || a}</span>`; });
-  h = h.replace(/\[\[([^\]\n]+?)\]\]/g, (_, a) => { const p = a.split("|"), nm = p[0].trim(), n = nbResolve(unesc(nm)); return n ? `<a href="#notas" class="nb-wl" data-act="nbGo" data-id="${n.id}">${p[1] || nm}</a>` : `<a href="#notas" class="nb-wl miss" data-act="nbMake" data-v="${nm}" title="Nota ainda não existe: clique para criar">${p[1] || nm}</a>`; });
-  h = h.replace(/!\[([^\]\n]*)\]\(nbimg:([\w-]+)\)/g, '<img class="nb-img nb-loc" data-nbimg="$2" data-act="nbImgOpen" alt="$1" loading="lazy">');
+  h = h.replace(/\[\[#([^\]\n|]+?)(?:\|([^\]\n]+?))?\]\]/g, (_, a, b) => { const t = nbTaskFind(unesc(a)); if (ve) return `<span class="nb-tk${t && isDone(t) ? " dn" : ""}${t ? "" : " miss"}" contenteditable="false" data-ref="${a}"${b ? ` data-al="${b}"` : ""}${t ? ` data-act="open" data-id="${t.id}"` : ""}>${t ? (isDone(t) ? "✓" : "▢") + " " + (b || (t.ticket ? "#" + esc(t.ticket) + " " : "") + esc(t.title)) : b || a}</span>`; return t ? `<button type="button" class="nb-tk${isDone(t) ? " dn" : ""}" data-act="open" data-id="${t.id}">${isDone(t) ? "✓" : "▢"} ${b || (t.ticket ? "#" + esc(t.ticket) + " " : "") + esc(t.title)}</button>` : `<span class="nb-tk miss" title="Tarefa não encontrada">${b || a}</span>`; });
+  h = h.replace(/\[\[([^\]\n]+?)\]\]/g, (_, a) => { const p = a.split("|"), nm = p[0].trim(), n = nbResolve(unesc(nm)); if (ve) return `<a class="nb-wl${n ? "" : " miss"}" data-wl="${nm}">${p[1] || nm}</a>`; return n ? `<a href="#notas" class="nb-wl" data-act="nbGo" data-id="${n.id}">${p[1] || nm}</a>` : `<a href="#notas" class="nb-wl miss" data-act="nbMake" data-v="${nm}" title="Nota ainda não existe: clique para criar">${p[1] || nm}</a>`; });
+  h = h.replace(/!\[([^\]\n]*)\]\(nbimg:([\w-]+)\)/g, ve ? '<img class="nb-img nb-loc" data-nbimg="$2" alt="$1">' : '<img class="nb-img nb-loc" data-nbimg="$2" data-act="nbImgOpen" alt="$1" loading="lazy">');
   h = h.replace(/!\[([^\]\n]*)\]\((https?:\/\/[^)\s]+)\)/g, '<img class="nb-img" loading="lazy" alt="$1" src="$2">');
   h = h.replace(/\[([^\]\n]+)\]\(((?:https?:\/\/|mailto:)[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
   const nbColRe = /\[(cor|fundo)=([a-zà-ú]+)\]([\s\S]*?)\[\/\1\]/gi;
   for (let r = 0; r < 3 && /\[(cor|fundo)=/i.test(h); r++) h = h.replace(nbColRe, (m, k, c, t) => NB_CORES.some(x => x[0] === c.toLowerCase()) ? `<span class="nb${k.toLowerCase() === "cor" ? "c" : "h"} nbk-${c.toLowerCase()}">${t}</span>` : m);
-  h = h.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<i>$2</i>").replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,!?:;]|$)/g, "$1<i>$2</i>").replace(/~~([^~\n]+)~~/g, "<s>$1</s>").replace(/==([^=\n]+)==/g, "<mark>$1</mark>");
-  h = h.replace(/(^|[\s(>])#([\p{L}][\p{L}\p{N}_-]*)/gu, '$1<a href="#notas" class="nb-tg" data-act="nbTag" data-v="$2">#$2</a>');
+  h = h.replace(/\*\*([^*\n]+)\*\*/g, "<b>$1</b>").replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g, "$1<i>$2</i>").replace(/(^|[\s(])_([^_\n]+)_(?=[\s).,!?:;]|$)/g, "$1<i>$2</i>").replace(/~~([^~\n]+)~~/g, "<s>$1</s>").replace(/\+\+([^+\n]+)\+\+/g, "<u>$1</u>").replace(/==([^=\n]+)==/g, "<mark>$1</mark>");
+  if (!ve) h = h.replace(/(^|[\s(>])#([\p{L}][\p{L}\p{N}_-]*)/gu, '$1<a href="#notas" class="nb-tg" data-act="nbTag" data-v="$2">#$2</a>');
   return h.replace(/\u0001(\d+)\u0002/g, (_, i) => "<code>" + codes[+i] + "</code>");
 }
 /* imagens coladas (Ctrl+V / arrastar) ficam guardadas no navegador; a nota guarda só a referência ![imagem](nbimg:ID) */
@@ -3937,10 +4059,12 @@ async function nbImgShrink(f) {
     const b = await new Promise(r => c.toBlob(r, "image/jpeg", .86)); return b && b.size < f.size ? b : f; } catch { return f; }
 }
 async function nbPasteImgs(ta, files) {
-  const n = nbGet(NB.sel); if (!n || n.trashed) return; const refs = [];
+  const n = nbGet(NB.sel); if (!n || n.trashed) return; const refs = [], ids = [];
   for (const f of files) { if (f.size > 25 * 1048576) { toast("Imagem maior que 25 MB não foi colada"); continue; } const b = await nbImgShrink(f), id = uid();
-    try { await kvSet("nbimg_" + id, b); } catch { toast("Não foi possível guardar a imagem neste navegador"); continue; } refs.push(`![imagem](nbimg:${id})`); }
-  if (!refs.length) return; nbBlock(ta, refs.join("\n") + "\n"); nbPaint(true);
+    try { await kvSet("nbimg_" + id, b); } catch { toast("Não foi possível guardar a imagem neste navegador"); continue; } refs.push(`![imagem](nbimg:${id})`); ids.push(id); }
+  if (!refs.length) return;
+  if (!ta) { const ve = $("#nb-ve"); if (!ve) return; nbVeRestore(); document.execCommand("insertHTML", false, ids.map(id => `<img class="nb-img nb-loc" data-nbimg="${id}" alt="imagem">`).join("") + "<p><br></p>"); nbImgFill(ve); nbVeInput(); try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {} return toast((refs.length > 1 ? "Imagens coladas" : "Imagem colada") + ". Duplo clique amplia"); }
+  nbBlock(ta, refs.join("\n") + "\n"); nbPaint(true);
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
   if (NB.mode === "edit") toast(`${refs.length > 1 ? "Imagens coladas" : "Imagem colada"}. Em “Escrever” aparece só o código`, "Ver", () => acts.nbMode({ dataset: { v: "read" } })); else toast(refs.length > 1 ? "Imagens coladas" : "Imagem colada");
 }
@@ -3986,18 +4110,350 @@ function nbMd(src) {
   return o.join("") || `<p class="meta">Nada para mostrar ainda. Escreva à esquerda…</p>`;
 }
 
+/* ---------- editor visual (WYSIWYG, como no OneNote): edita formatado e guarda em Markdown ---------- */
+const nbVisual = () => state.settings.nbEd !== "md";
+const nbHlc = () => state.settings.nbHlc || "amarelo", nbFcc = () => state.settings.nbFcc || "vermelho";
+const NB_SEN = {}; NB_CORES.forEach(([k], i) => { NB_SEN["c" + k] = `rgb(1, ${i + 3}, 7)`; NB_SEN["h" + k] = `rgb(1, ${i + 3}, 9)`; });
+const nbSenFind = (kind, v) => { v = String(v || "").replace(/\s/g, ""); if (!v) return null; const c = NB_CORES.find(([k]) => NB_SEN[kind + k].replace(/\s/g, "") === v); return c ? c[0] : null; };
+const NB_CALL = { tip: ["💡", "Dica", 150], info: ["ℹ️", "Info", 225], warn: ["⚠️", "Atenção", 75], aviso: ["⚠️", "Aviso", 75], important: ["❗", "Importante", 300], importante: ["❗", "Importante", 300], note: ["📝", "Nota", 190], nota: ["📝", "Nota", 190], danger: ["⛔", "Perigo", 25], ok: ["✅", "Ok", 150] };
+/* Markdown → HTML editável */
+function nbMdVE(src) {
+  const L = String(src || "").replace(/\r/g, "").split("\n"), o = []; let i = 0, m, blank = 0;
+  const I = s => nbInline(s, true), LI = /^(\s*)([-*+]|\d+[.)])\s+(?:\[( |x|X)\]\s+)?(.*)$/;
+  const put = h => { if (o.length) for (let k = 1; k < blank; k++) o.push("<p><br></p>"); blank = 0; o.push(h); };
+  while (i < L.length) {
+    const ln = L[i];
+    if (!ln.trim()) { blank++; i++; continue; }
+    if (/^\s*```/.test(ln)) { const buf = []; i++; while (i < L.length && !/^\s*```/.test(L[i])) buf.push(L[i++]); i++; put(`<pre>${esc(buf.join("\n")) || "<br>"}</pre>`); continue; }
+    if ((m = ln.match(/^(#{1,6})\s+(.*)$/))) { const h = m[1].length; put(`<h${h}>${I(m[2]) || "<br>"}</h${h}>`); i++; continue; }
+    if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(ln)) { put("<hr>"); i++; continue; }
+    if ((m = ln.trim().match(/^\{\{(tarefas-hoje|concluidas-hoje)\}\}$/))) { put(`<div class="nb-livebox" contenteditable="false" data-live="${m[1]}">${nbMd(ln.trim())}</div>`); i++; continue; }
+    if (ln.includes("|") && nbSep(L[i + 1])) {
+      const row = s => s.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim()), hd = row(ln); i += 2; const rows = []; while (i < L.length && L[i].trim() && L[i].includes("|")) rows.push(row(L[i++]));
+      put(`<table class="nb-vt"><tbody><tr>${hd.map(c => `<th>${I(c) || "<br>"}</th>`).join("")}</tr>${rows.map(r => `<tr>${hd.map((_, j) => `<td>${I(r[j] || "") || "<br>"}</td>`).join("")}</tr>`).join("")}</tbody></table>`); continue;
+    }
+    if (/^\s*>/.test(ln)) {
+      const buf = []; while (i < L.length && /^\s*>/.test(L[i])) buf.push(L[i++].replace(/^\s*>\s?/, ""));
+      const c = buf[0].match(/^\[!(\w+)\]\s*(.*)$/), lines = (c ? buf.slice(1) : buf).map(x => `<div>${I(x) || "<br>"}</div>`).join("") || "<div><br></div>";
+      if (c) { const ty = c[1].toLowerCase(), mt = NB_CALL[ty] || ["📝", c[1], 190]; put(`<div class="nb-call" data-k="${esc(ty)}" data-i="${mt[0]}" style="--ch:${mt[2]}"><div class="nb-ct">${I(c[2] || mt[1])}</div>${lines}</div>`); }
+      else put(`<blockquote>${lines}</blockquote>`);
+      continue;
+    }
+    if (LI.test(ln)) {
+      const its = []; let p = -1;
+      while (i < L.length && (m = L[i].match(LI))) { let lv = Math.floor(m[1].replace(/\t/g, "  ").length / 2); lv = Math.min(lv, p + 1); p = lv; its.push({ lv, ty: m[3] !== undefined ? "chk" : /\d/.test(m[2]) ? "ol" : "ul", ck: !!m[3] && m[3] !== " ", h: I(m[4]) }); i++; }
+      let h = ""; const st = [], op = t => { h += t === "ol" ? "<ol>" : t === "chk" ? '<ul class="nb-chk">' : "<ul>"; st.push(t); }, cl = () => { h += "</li>" + (st.pop() === "ol" ? "</ol>" : "</ul>"); };
+      its.forEach((it, k) => { if (!k || it.lv > st.length - 1) op(it.ty); else { while (st.length - 1 > it.lv) cl(); if (st[st.length - 1] !== it.ty) { cl(); op(it.ty); } else h += "</li>"; }
+        h += `<li${it.ty === "chk" ? ` data-ck="${it.ck ? 1 : 0}"` : ""}>${it.h || "<br>"}`; });
+      while (st.length) cl(); put(h); continue;
+    }
+    const buf = [ln]; i++;
+    while (i < L.length && L[i].trim() && !/^\s*(```|#{1,6}\s|>|[-*+]\s|\d+[.)]\s|\{\{)/.test(L[i]) && !(L[i].includes("|") && nbSep(L[i + 1]))) buf.push(L[i++]);
+    put(`<p>${buf.map(I).join("<br>")}</p>`);
+  }
+  return o.join("") || "<p><br></p>";
+}
+/* HTML (do editor ou colado de fora) → Markdown */
+const NB_SKIP = /^(SCRIPT|STYLE|META|LINK|TITLE|NOSCRIPT|TEMPLATE|SVG|HEAD|IFRAME|OBJECT|EMBED|BUTTON|INPUT|SELECT|TEXTAREA|CANVAS|VIDEO|AUDIO)$/;
+function nbVeMerge(root) {
+  $$("span.nbh, span.nbc, b, strong, i, em, u, s, mark", root).forEach(el => { if (!el.parentNode) return;
+    for (;;) { let nx = el.nextSibling; while (nx && nx.nodeType === 3 && nx.nodeValue === "") { const z = nx.nextSibling; nx.remove(); nx = z; }
+      if (!nx || nx.nodeType !== 1 || nx.tagName !== el.tagName || nx.className !== el.className || (nx.getAttribute("style") || "") !== (el.getAttribute("style") || "")) break;
+      while (nx.firstChild) el.appendChild(nx.firstChild); nx.remove(); } });
+}
+function nbHtmlMd(root) {
+  const c = root.cloneNode(true); nbVeMerge(c); const B = [];
+  const BLK = /^(P|DIV|H[1-6]|UL|OL|BLOCKQUOTE|PRE|TABLE|HR|SECTION|ARTICLE|HEADER|FOOTER|MAIN|ASIDE|NAV|FIGURE|DL|ADDRESS|DETAILS|FORM|FIELDSET|CENTER)$/;
+  const isB = n => n.nodeType === 1 && (BLK.test(n.tagName) || n.classList.contains("nb-livebox"));
+  const txt = n => n.nodeType === 3 ? n.nodeValue : n.nodeType !== 1 || NB_SKIP.test(n.tagName) ? "" : n.tagName === "BR" ? "\n" : [...n.childNodes].map((x, k) => (k && x.nodeType === 1 && /^(P|DIV)$/.test(x.tagName) ? "\n" : "") + txt(x)).join("");
+  const wrap = (s, a, b) => s.split("\n").map(l => { const m = l.match(/^(\s*)([\s\S]*?)(\s*)$/); return m[2] ? m[1] + a + m[2] + b + m[3] : l; }).join("\n");
+  const inl = n => {
+    if (n.nodeType === 3) return n.nodeValue.replace(/[​﻿]/g, "").replace(/ /g, " ").replace(/[\r\n\t]+/g, " ");
+    if (n.nodeType !== 1 || NB_SKIP.test(n.tagName)) return "";
+    const t = n.tagName, cl = n.classList, K = () => [...n.childNodes].map(inl).join("");
+    if (t === "BR") return "\n";
+    if (cl.contains("nb-tk")) return n.dataset.ref ? "[[#" + n.dataset.ref + (n.dataset.al ? "|" + n.dataset.al : "") + "]]" : n.textContent;
+    if (cl.contains("nb-wl")) { const tx = n.textContent.replace(/\s+/g, " ").trim(), tg = (n.dataset.wl || tx).trim(); return tx ? "[[" + (norm(tg) === norm(tx) ? tx : tg + "|" + tx) + "]]" : ""; }
+    if (t === "IMG") { const al = (n.getAttribute("alt") || "").replace(/[[\]\n]/g, ""), id = n.dataset.nbimg, s = n.getAttribute("src") || ""; return id ? `![${al || "imagem"}](nbimg:${id})` : /^https?:\/\//.test(s) ? `![${al}](${s.replace(/[()\s]/g, encodeURIComponent)})` : ""; }
+    if (t === "CODE" || t === "KBD" || t === "SAMP") { const s = n.textContent.replace(/`/g, "'").replace(/\s*\n\s*/g, " "); return s.trim() ? "`" + s + "`" : s; }
+    if (t === "A") { const h = n.getAttribute("href") || "", s = K(); return /^(https?:|mailto:)/i.test(h) && s.trim() ? "[" + s.replace(/[[\]]/g, "").trim() + "](" + h.replace(/[()\s]/g, encodeURIComponent) + ")" : s; }
+    let s = K();
+    if (t === "B" || t === "STRONG" || (t === "SPAN" && /^(bold|[6-9]00)$/.test(n.style.fontWeight))) s = wrap(s, "**", "**");
+    if (t === "I" || t === "EM" || (t === "SPAN" && n.style.fontStyle === "italic")) s = wrap(s, "*", "*");
+    if (t === "U" || t === "INS") s = wrap(s, "++", "++");
+    if (t === "S" || t === "STRIKE" || t === "DEL") s = wrap(s, "~~", "~~");
+    if (t === "MARK") s = wrap(s, "==", "==");
+    if (cl.contains("nbc") || cl.contains("nbh")) { const k = [...cl].find(x => x.startsWith("nbk-")), nm = k && k.slice(4); if (nm && NB_CORES.some(x => x[0] === nm)) s = cl.contains("nbh") ? wrap(s, `[fundo=${nm}]`, "[/fundo]") : wrap(s, `[cor=${nm}]`, "[/cor]"); }
+    if (/^(P|DIV|LI|H[1-6]|TR|BLOCKQUOTE|PRE|DT|DD)$/.test(t)) s += "\n";
+    return s;
+  };
+  const paraN = nodes => nodes.map(inl).join("").replace(/^\n+|\n+$/g, "").split("\n").map(x => x.replace(/\s+$/, "")).join("\n");
+  const lines = nodes => { const out = []; let cur = []; const fl = () => { if (cur.length) { out.push(...paraN(cur).split("\n")); cur = []; } };
+    nodes.forEach(x => { if (x.nodeType === 1 && /^(P|DIV|H[1-6]|LI|BLOCKQUOTE|PRE)$/.test(x.tagName)) { fl(); out.push(...paraN([...x.childNodes]).split("\n")); } else cur.push(x); }); fl(); return out; };
+  const add = (s, p) => B.push({ s, p });
+  const list = (el, lv, chk, out) => {
+    const isC = el.classList.contains("nb-chk") || (chk && el.tagName === "UL" && !el.classList.length), ord = el.tagName === "OL"; let k = +(el.getAttribute("start") || 1) || 1;
+    [...el.children].forEach(ch => {
+      if (/^(UL|OL)$/.test(ch.tagName)) return list(ch, lv + 1, isC, out); if (ch.tagName !== "LI") return;
+      const sub = [], parts = []; ch.childNodes.forEach(x => (x.nodeType === 1 && /^(UL|OL)$/.test(x.tagName) ? sub : parts).push(x));
+      out.push("  ".repeat(Math.min(lv, 6)) + (isC ? `- [${ch.dataset.ck === "1" ? "x" : " "}] ` : ord ? (k++) + ". " : "- ") + parts.map(inl).join("").replace(/\s*\n\s*/g, " ").trim());
+      sub.forEach(x => list(x, lv + 1, isC, out));
+    });
+  };
+  const block = n => {
+    const t = n.tagName, cl = n.classList;
+    if (cl.contains("nb-livebox")) return add("{{" + (n.dataset.live || "tarefas-hoje") + "}}", false);
+    if (cl.contains("nb-call")) { const ct = [...n.children].find(x => x.classList.contains("nb-ct")), ls = lines([...n.childNodes].filter(x => x !== ct)); while (ls.length && !ls[ls.length - 1].trim()) ls.pop();
+      return add((`> [!${(n.dataset.k || "tip").replace(/\W/g, "") || "tip"}] ` + (ct ? paraN([...ct.childNodes]).replace(/\n/g, " ") : "")).trimEnd() + ls.map(x => "\n> " + x).join(""), false); }
+    if (t === "BLOCKQUOTE") { const ls = lines([...n.childNodes]); while (ls.length && !ls[ls.length - 1].trim()) ls.pop(); return add(ls.length ? ls.map(x => "> " + x).join("\n") : "> ", false); }
+    if (/^H[1-6]$/.test(t)) { const s = paraN([...n.childNodes]).replace(/\n/g, " ").trim(); return add(s ? "#".repeat(+t[1]) + " " + s : "", !s); }
+    if (t === "UL" || t === "OL") { const out = []; list(n, 0, false, out); return out.length ? add(out.join("\n"), false) : 0; }
+    if (t === "PRE") return add("```\n" + txt(n).replace(/\n$/, "").replace(/```/g, "ˋˋˋ") + "\n```", false);
+    if (t === "TABLE") { const rows = [...n.querySelectorAll("tr")].map(r => [...r.children].filter(x => /^T[DH]$/.test(x.tagName)).map(x => paraN([...x.childNodes]).replace(/\n/g, " ").replace(/\|/g, "/").trim())).filter(r => r.length); if (!rows.length) return;
+      const w = Math.max(...rows.map(r => r.length)), f = r => "| " + Array.from({ length: w }, (_, j) => r[j] || " ").join(" | ") + " |"; return add([f(rows[0]), "|" + " --- |".repeat(w), ...rows.slice(1).map(f)].join("\n"), false); }
+    if (t === "HR") return add("---", false);
+    if ([...n.children].some(isB)) return walk(n);
+    return add(paraN([...n.childNodes]), true);
+  };
+  const walk = par => { let buf = []; const fl = () => { if (buf.length) { add(paraN(buf), true); buf = []; } };
+    [...par.childNodes].forEach(x => { if (isB(x)) { fl(); block(x); } else if (!(x.nodeType === 3 && !x.nodeValue.trim() && !buf.length) && !(x.nodeType === 1 && NB_SKIP.test(x.tagName))) buf.push(x); }); fl(); };
+  walk(c);
+  let out = "", prev = null, emp = 0;
+  B.forEach(b => { if (b.p && !b.s.trim()) { if (prev) emp++; return; } if (prev) out += "\n".repeat(2 + emp); out += b.s; prev = b; emp = 0; });
+  return out;
+}
+/* liga sozinho as menções a títulos de outras páginas (primeira ocorrência) */
+function nbAutoLink(md, self) {
+  if (state.settings.nbAuto === false || !md) return md;
+  const linked = new Set(nbLinkNames({ body: md }).map(x => norm(x)));
+  const cands = nbLive().filter(x => x.id !== self.id && (x.title || "").trim().length >= 4 && !linked.has(norm(x.title.trim()))).sort((a, b) => b.title.trim().length - a.title.trim().length);
+  if (!cands.length) return md;
+  const prot = [], P = s => "\u0003" + (prot.push(s) - 1) + "\u0004";
+  let s = md.replace(/```[\s\S]*?```|`[^`\n]*`|\[\[[^\]\n]*\]\]|!?\[[^\]\n]*\]\([^)\n]*\)|https?:\/\/\S+|\[\/?(?:cor|fundo)(?:=[a-zà-ú]+)?\]|\{\{[^}\n]*\}\}/gi, P);
+  cands.forEach(c => { const t = c.title.trim(), re = new RegExp("(^|[^\\p{L}\\p{N}_])(" + nbReEsc(t) + ")(?![\\p{L}\\p{N}_])", "iu"); s = s.replace(re, (m0, a, b) => a + P("[[" + (b === t ? t : t + "|" + b) + "]]")); });
+  for (let k = 0; k < 3 && /\u0003\d+\u0004/.test(s); k++) s = s.replace(/\u0003(\d+)\u0004/g, (_, i) => prot[+i]);
+  return s;
+}
+const nbVePh = ve => ve.classList.toggle("nb-ph", !ve.textContent.trim() && !ve.querySelector("img,hr,table,li,.nb-livebox,.nb-call,blockquote,pre,h1,h2,h3"));
+const nbTxtOf = n => n.nodeType === 3 ? n.nodeValue : n.nodeName === "BR" ? "\n" : [...n.childNodes].map((x, k) => (k && x.nodeType === 1 && /^(P|DIV)$/.test(x.tagName) ? "\n" : "") + nbTxtOf(x)).join("");
+function nbVeNew(ve) { const el = $("[data-nbnew]", ve); if (!el) return; el.removeAttribute("data-nbnew"); const t = el.matches("table") ? $("th, td", el) : $(".nb-call > div:not(.nb-ct)", el.parentNode) && el.querySelector("div:not(.nb-ct)") || el; if (el.matches("table")) { const r = document.createRange(); r.selectNodeContents(t); const s = getSelection(); s.removeAllRanges(); s.addRange(r); } else nbVeCaret(t, true); }
+function nbVeTail(ve) { const l = ve.lastElementChild; if (ve.isContentEditable && (!l || l.tagName !== "P")) ve.insertAdjacentHTML("beforeend", "<p><br></p>"); }
+function nbVeCaret(el, end) { if (!el) return; const r = document.createRange(), s = getSelection(); r.selectNodeContents(el); r.collapse(!end); s.removeAllRanges(); s.addRange(r); }
+function nbVeBlock() { const ve = $("#nb-ve"), s = getSelection(); if (!ve || !s.rangeCount) return null; let n = s.anchorNode; if (!n || !ve.contains(n)) return null; if (n.nodeType === 3) n = n.parentNode; while (n && n !== ve && !/^(P|H[1-6]|LI|PRE|BLOCKQUOTE|DIV|TD|TH)$/.test(n.tagName)) n = n.parentNode; return n === ve ? null : n; }
+function nbVeRestore() { const ve = $("#nb-ve"); if (!ve) return; if (document.activeElement !== ve) { ve.focus({ preventScroll: true }); if (NB.vr && ve.contains(NB.vr.startContainer)) { const s = getSelection(); s.removeAllRanges(); s.addRange(NB.vr); } } }
+function nbVeNorm(ve) {
+  const bad = $$("p, h1, h2, h3, h4, h5, h6", ve).filter(p => [...p.children].some(c => /^(UL|OL|TABLE|PRE|BLOCKQUOTE|DIV|P|H[1-6]|HR)$/.test(c.tagName))); if (!bad.length) return;
+  const s = getSelection(), an = s.rangeCount ? [s.anchorNode, s.anchorOffset, s.focusNode, s.focusOffset] : null;
+  bad.forEach(p => { const kids = [...p.childNodes].filter(c => !(c.nodeType === 1 && c.tagName === "BR" && p.childNodes.length > 1) && !(c.nodeType === 3 && !c.nodeValue.trim())); let run = null; kids.forEach(c => { if (c.nodeType === 1 && /^(UL|OL|TABLE|PRE|BLOCKQUOTE|DIV|P|H[1-6]|HR)$/.test(c.tagName)) { p.before(c); run = null; } else { if (!run) { run = document.createElement(p.tagName); p.before(run); } run.appendChild(c); } }); p.remove(); });
+  if (an && an[0] && ve.contains(an[0])) try { s.setBaseAndExtent(...an); } catch {}
+}
+function nbVeInput(ev) {
+  const ve = $("#nb-ve"), n = nbGet(NB.sel); if (!ve || !n || n.trashed) return;
+  nbVeNorm(ve);
+  if (ev && ev.inputType === "insertParagraph") { const b = nbVeBlock(); if (b) { const em = $$("span.nbh, span.nbc, mark, b, i, u, s, strong, em", b).filter(x => !x.textContent && !x.querySelector("img")); if (em.length) { em.forEach(x => x.replaceWith(...x.childNodes)); if (!b.firstChild) b.innerHTML = "<br>"; nbVeCaret(b); } } }
+  $$("ul.nb-chk ul:not(.nb-chk)", ve).forEach(u => u.classList.add("nb-chk"));
+  $$("ul.nb-chk > li", ve).forEach(li => { const v = li.dataset.ck === "1" && (li.textContent.trim() || li.querySelector("img,.nb-tk")) ? "1" : "0"; if (li.dataset.ck !== v) li.dataset.ck = v; });
+  nbVeTail(ve); nbVePh(ve);
+  const md = nbHtmlMd(ve); if (md !== n.body) { n.body = md; n.updated = Date.now(); nbSoon(); }
+  nbVeMenuCheck();
+}
+function nbVeFixColors(ve) {
+  $$("font[color]", ve).forEach(el => { const m = (el.getAttribute("color") || "").match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i), k = m && nbSenFind("c", `rgb(${parseInt(m[1], 16)},${parseInt(m[2], 16)},${parseInt(m[3], 16)})`), sp = document.createElement("span"); if (k) sp.className = "nbc nbk-" + k; while (el.firstChild) sp.appendChild(el.firstChild); el.replaceWith(sp); if (!k) sp.replaceWith(...sp.childNodes); });
+  $$("[style]", ve).forEach(el => {
+    const kc = nbSenFind("c", el.style.color), kh = nbSenFind("h", el.style.backgroundColor); if (!kc && !kh) return;
+    if (el.tagName !== "SPAN") { const sp = document.createElement("span"); sp.setAttribute("style", el.getAttribute("style")); el.removeAttribute("style"); while (el.firstChild) sp.appendChild(el.firstChild); el.appendChild(sp); el = sp; }
+    [["c", kc, "nbc", "nbh"], ["h", kh, "nbh", "nbc"]].forEach(([, k, cl, other]) => { if (!k) return;
+      if (el.classList.contains(other)) { const sp = document.createElement("span"); sp.className = cl + " nbk-" + k; while (el.firstChild) sp.appendChild(el.firstChild); el.appendChild(sp); }
+      else el.className = cl + " nbk-" + k; });
+    if (kc) el.style.color = ""; if (kh) el.style.backgroundColor = ""; if (!(el.getAttribute("style") || "").trim()) el.removeAttribute("style");
+  });
+  $$("span.nbh span.nbh, span.nbc span.nbc", ve).forEach(sp => { if (sp.parentElement && sp.parentElement.className === sp.className) sp.replaceWith(...sp.childNodes); });
+  $$("span.nbh, span.nbc", ve).forEach(sp => { if (!sp.textContent && !sp.querySelector("img")) sp.remove(); });
+  nbVeMerge(ve);
+}
+function nbVeUncolor(kind) {
+  const ve = $("#nb-ve"), s = getSelection(); if (!ve || !s.rangeCount) return; const r = s.getRangeAt(0); let hit = 0;
+  $$(kind === "c" ? "span.nbc" : "span.nbh, mark", ve).forEach(sp => { if (r.intersectsNode(sp)) { sp.replaceWith(...sp.childNodes); hit++; } });
+  if (!hit) toast("Nada " + (kind === "c" ? "colorido" : "grifado") + " na seleção"); nbVeInput();
+}
+function nbVeColor(kind, name) {
+  const ve = $("#nb-ve"); if (!ve || !ve.isContentEditable) return; nbVeRestore();
+  const s = getSelection(); if (!s.rangeCount || !ve.contains(s.anchorNode)) return;
+  if (!name) return nbVeUncolor(kind);
+  if (kind === "h") state.settings.nbHlc = name; else state.settings.nbFcc = name; nbRibSw();
+  if (s.isCollapsed) return toast(kind === "h" ? "Marca-texto " + name + " escolhido: selecione o trecho e clique em 🖍" : "Cor " + name + " escolhida: selecione o trecho e clique em A");
+  try { document.execCommand("styleWithCSS", false, true); document.execCommand(kind === "c" ? "foreColor" : "hiliteColor", false, NB_SEN[kind + name]); } catch {} finally { try { document.execCommand("styleWithCSS", false, false); } catch {} }
+  nbVeFixColors(ve); nbVeInput(); save();
+}
+function nbRibSw() { const h = $(".nb-hlsw"), c = $(".nb-fcsw"); if (h) h.className = "nb-hlsw nbh nbk-" + nbHlc(); if (c) c.className = "nb-fcsw nbc nbk-" + nbFcc(); }
+let nbRibT = 0;
+function nbRibState() {
+  if (nbRibT) return; nbRibT = requestAnimationFrame(() => { nbRibT = 0; const rib = $(".nb-rib"); if (!rib) return;
+    ["bold", "italic", "underline", "strikeThrough"].forEach(c => { const b = $(`[data-v="${c}"]`, rib); if (!b) return; let on = false; try { on = document.queryCommandState(c); } catch {} b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    const blk = nbVeBlock(), sty = $("#nb-sty"); if (!sty || !blk) return; const t = blk.tagName.toLowerCase(); sty.value = /^(h[1-3]|pre)$/.test(t) ? t : blk.closest("blockquote") ? "blockquote" : "p";
+    const L = blk.closest("ul,ol"); ["ul", "ol", "todo"].forEach(k => { const b = $(`[data-v="${k}"]`, rib); if (b) b.classList.toggle("on", !!L && (k === "ol" ? L.tagName === "OL" : k === "todo" ? L.classList.contains("nb-chk") : L.tagName === "UL" && !L.classList.contains("nb-chk"))); });
+  });
+}
+document.addEventListener("selectionchange", () => { const ve = $("#nb-ve"); if (!ve) return; const s = getSelection(); if (s.rangeCount && ve.contains(s.anchorNode)) { NB.vr = s.getRangeAt(0).cloneRange(); nbRibState(); } });
+const nbTkChip = t => `<span class="nb-tk${isDone(t) ? " dn" : ""}" contenteditable="false" data-ref="${esc(t.ticket || t.title)}" data-act="open" data-id="${t.id}">${isDone(t) ? "✓" : "▢"} ${t.ticket ? "#" + esc(t.ticket) + " " : ""}${esc(t.title)}</span>`;
+function nbVeTask() {
+  const blk = nbVeBlock(), s = getSelection(), sel = s.toString().split("\n")[0].trim(), title = (sel || (blk ? blk.textContent : "")).replace(/^[\s▢✓]+/, "").trim();
+  if (!title) return toast("Escreva o título da tarefa nesta linha e tente de novo");
+  const t = addTask(null, { title }); save();
+  if (blk && !sel) { blk.innerHTML = nbTkChip(t) + "&nbsp;"; nbVeCaret(blk, true); if (!blk.closest("li")) nbVeCmd("todo"); } else document.execCommand("insertHTML", false, nbTkChip(t) + "&nbsp;");
+  nbVeInput(); toast("Tarefa criada no quadro", "Abrir", () => openTask(t.id)); haptic(8);
+}
+function nbVeMkList(blk, k) {
+  const s = getSelection(), an = s.rangeCount ? [s.anchorNode, s.anchorOffset, s.focusNode, s.focusOffset] : null, L = document.createElement(k === "ol" ? "ol" : "ul"), li = document.createElement("li");
+  if (k === "todo") { L.className = "nb-chk"; li.dataset.ck = "0"; } while (blk.firstChild) li.appendChild(blk.firstChild); if (!li.textContent && !li.querySelector("img")) li.innerHTML = "<br>"; L.appendChild(li); blk.replaceWith(L);
+  try { if (an && li.contains(an[0])) s.setBaseAndExtent(...an); else nbVeCaret(li, true); } catch { nbVeCaret(li, true); }
+}
+function nbVeCmd(k) {
+  const ve = $("#nb-ve"); if (!ve || !ve.isContentEditable) return; nbVeRestore();
+  const X = (c, v) => { try { return document.execCommand(c, false, v); } catch { return false; } }, html = h => X("insertHTML", h), blk = nbVeBlock(), tag = blk ? blk.tagName : "";
+  if (/^(ul|ol|todo)$/.test(k) && blk && /^(P|DIV)$/.test(tag) && blk.parentElement === ve && (getSelection().isCollapsed || blk.contains(getSelection().focusNode))) { nbVeMkList(blk, k); nbVeInput(); return nbRibState(); }
+  switch (k) {
+    case "bold": case "italic": case "underline": case "strikeThrough": X(k); break;
+    case "h1": case "h2": case "h3": X("formatBlock", tag === k.toUpperCase() ? "<p>" : "<" + k + ">"); break;
+    case "p": if (blk && blk.closest("blockquote")) X("outdent"); X("formatBlock", "<p>"); break;
+    case "quote": case "blockquote": if (blk && blk.closest("blockquote")) X("outdent"); else X("formatBlock", "<blockquote>"); break;
+    case "pre": case "codeblock": X("formatBlock", tag === "PRE" ? "<p>" : "<pre>"); break;
+    case "code": { const t = getSelection().toString(); if (t && !t.includes("\n")) html("<code>" + esc(t) + "</code>&#8203;"); else X("formatBlock", tag === "PRE" ? "<p>" : "<pre>"); break; }
+    case "ul": { const L = blk && blk.closest("ul,ol"); if (L && L.classList.contains("nb-chk")) { L.classList.remove("nb-chk"); $$("li", L).forEach(li => li.removeAttribute("data-ck")); } else X("insertUnorderedList"); break; }
+    case "ol": X("insertOrderedList"); break;
+    case "todo": { const L = blk && blk.closest("ul,ol"); if (L && L.classList.contains("nb-chk")) { X("insertUnorderedList"); break; } if (!L || L.tagName !== "UL") X("insertUnorderedList"); const b2 = nbVeBlock(), L2 = b2 && b2.closest("ul"); if (L2) { L2.classList.add("nb-chk"); $$(":scope > li", L2).forEach(li => { if (li.dataset.ck !== "1") li.dataset.ck = "0"; }); } break; }
+    case "indent": X("indent"); break;
+    case "outdent": X("outdent"); break;
+    case "callout": case "warn": { const w = k === "warn"; html(`<div data-nbnew="1" class="nb-call" data-k="${w ? "warn" : "tip"}" data-i="${w ? "⚠️" : "💡"}" style="--ch:${w ? 75 : 150}"><div class="nb-ct">${w ? "Atenção" : "Dica"}</div><div><br></div></div><p><br></p>`); break; }
+    case "table": html(`<table data-nbnew="1" class="nb-vt"><tbody><tr><th>Coluna 1</th><th>Coluna 2</th></tr><tr><td><br></td><td><br></td></tr></tbody></table><p><br></p>`); break;
+    case "hr": X("insertHorizontalRule"); break;
+    case "date": X("insertText", new Date().toLocaleDateString("pt-BR")); break;
+    case "time": X("insertText", new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })); break;
+    case "link": case "wiki": X("insertText", "[["); break;
+    case "task": return nbVeTask();
+    case "live": html(`<div class="nb-livebox" contenteditable="false" data-live="tarefas-hoje">${nbMd("{{tarefas-hoje}}")}</div><p><br></p>`); break;
+    case "hl": return nbVeColor("h", nbHlc());
+    case "fc": return nbVeColor("c", nbFcc());
+    case "clear": { X("removeFormat"); const s = getSelection(), r = s.rangeCount && s.getRangeAt(0); if (r) $$("span.nbh, span.nbc, mark, u, code", ve).forEach(sp => { if (r.intersectsNode(sp)) sp.replaceWith(...sp.childNodes); }); if (/^(H[1-6]|PRE)$/.test(tag)) X("formatBlock", "<p>"); break; }
+  }
+  nbVeNew(ve); nbVeInput(); nbRibState();
+}
+function nbMenuItems(q, ve) {
+  if (q.startsWith("#")) { const k = norm(q.slice(1)); return state.tasks.filter(t => !t.archived && (!k || norm(t.title + " " + t.ticket).includes(k))).slice(0, 7).map(t => ({ n: (t.ticket ? "#" + t.ticket + " · " : "") + t.title, i: "▢", ins: "[[#" + (t.ticket || t.title) + "]]", tk: t })); }
+  const k = norm(q), items = nbLive().filter(x => x.id !== NB.sel && (!k || norm(nbTitle(x)).includes(k))).slice(0, 6).map(x => ({ n: nbTitle(x), i: x.icon || "📝", ins: "[[" + nbTitle(x) + "]]", wl: nbTitle(x) }));
+  if (q.trim() && !nbResolve(q.trim())) items.push({ n: "Nova página “" + q.trim() + "”", i: "＋", ins: "[[" + q.trim() + "]]", wl: q.trim(), miss: 1 });
+  return items;
+}
+function nbVeMenuCheck() {
+  const ve = $("#nb-ve"), s = getSelection(); if (!ve || !s.rangeCount || !s.isCollapsed) return nbMenuClose();
+  const nd = s.anchorNode; if (!nd || nd.nodeType !== 3 || !ve.contains(nd) || nd.parentNode.closest("pre,code,.nb-wl,a")) return nbMenuClose();
+  const pre = nd.nodeValue.slice(0, s.anchorOffset); let m;
+  if ((m = pre.match(/\[\[([^\]\n]*)$/))) NB.menu = { kind: "link", ve: 1, node: nd, from: pre.length - m[1].length - 2, items: nbMenuItems(m[1]), i: 0 };
+  else if ((m = pre.match(/(^|\s)\/([\p{L}0-9]*)$/u))) { const q = norm(m[2]); NB.menu = { kind: "slash", ve: 1, node: nd, from: pre.length - m[2].length - 1, items: NB_CMDS.filter(c => !q || norm(c.n + " " + c.k).includes(q)).slice(0, 8).map(c => ({ n: c.n, i: c.i, f: c.f })), i: 0 }; }
+  else return nbMenuClose();
+  if (!NB.menu.items.length) return nbMenuClose(); nbMenuPaint();
+}
+function nbVePick(i) {
+  const m = NB.menu; if (!m || !m.items[i]) return; const it = m.items[i], s = getSelection(); nbMenuClose(); nbVeRestore();
+  try { const r = document.createRange(); r.setStart(m.node, Math.max(0, Math.min(m.from, m.node.length))); r.setEnd(s.anchorNode, s.anchorOffset); s.removeAllRanges(); s.addRange(r); document.execCommand("delete"); } catch {}
+  if (m.kind === "link") { document.execCommand("insertHTML", false, (it.tk ? nbTkChip(it.tk) : `<a class="nb-wl${it.miss ? " miss" : ""}" data-wl="${esc(it.wl)}">${esc(it.wl)}</a>`) + "&nbsp;"); nbVeInput(); }
+  else { const f = { codeblock: "pre", quote: "quote" }[it.f] || it.f; nbVeCmd(f); }
+}
+function nbVeKey(e) {
+  const m = NB.menu;
+  if (m && m.ve && m.items.length) {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); m.i = (m.i + (e.key === "ArrowDown" ? 1 : m.items.length - 1)) % m.items.length; nbMenuPaint(); return; }
+    if (e.key === "Enter" || e.key === "Tab") { e.preventDefault(); e.stopPropagation(); nbVePick(m.i); return; }
+    if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); nbMenuClose(); return; }
+  }
+  if (e.key === "Escape" && NB.focus) { e.stopPropagation(); NB.focus = false; const el = $(".nb"); if (el) el.classList.remove("focus"); return; }
+  const mod = e.ctrlKey || e.metaKey, C = k => { e.preventDefault(); e.stopPropagation(); nbVeCmd(k); };
+  if (mod && e.altKey && !e.shiftKey && /^Digit[0-3]$/.test(e.code)) return C(e.code === "Digit0" ? "p" : "h" + e.code.slice(5));
+  if (mod && e.code === "KeyH" && (e.altKey || e.shiftKey)) return C("hl");
+  if (mod && !e.altKey && !e.shiftKey) { const k = { KeyK: "link", Digit1: "todo", Period: "ul", Slash: "ol", KeyU: "underline", KeyB: "bold", KeyI: "italic" }[e.code]; if (k) return C(k); }
+  if (mod && e.shiftKey && !e.altKey && e.code === "KeyX") return C("strikeThrough");
+  const blk = nbVeBlock(); if (!blk) return;
+  if (e.key === "Tab" && !mod) {
+    e.preventDefault(); const td = blk.closest("td,th");
+    if (td) { const cells = $$("td,th", td.closest("table")), nx = cells[cells.indexOf(td) + (e.shiftKey ? -1 : 1)]; if (nx) { const r = document.createRange(), s = getSelection(); r.selectNodeContents(nx); s.removeAllRanges(); s.addRange(r); return; } if (e.shiftKey) return; const tr = td.closest("tr"), nr = document.createElement("tr"); nr.innerHTML = [...tr.children].map(() => "<td><br></td>").join(""); tr.after(nr); nbVeCaret(nr.firstChild); return nbVeInput(); }
+    if (blk.closest("li")) return nbVeCmd(e.shiftKey ? "outdent" : "indent");
+    if (!e.shiftKey) document.execCommand("insertText", false, " "); return;
+  }
+  if (e.key === "Enter" && !e.shiftKey && !mod) {
+    if (blk.tagName === "PRE") { e.preventDefault(); const s = getSelection(), r = document.createRange(), r2 = document.createRange(); r.selectNodeContents(blk); r.setStart(s.anchorNode, s.anchorOffset); r2.selectNodeContents(blk); r2.setEnd(s.anchorNode, s.anchorOffset); const after = nbTxtOf(r.cloneContents()), before = nbTxtOf(r2.cloneContents());
+      if (!after.replace(/\n/g, "") && (!before || before.endsWith("\n"))) { blk.textContent = before.replace(/\n+$/, ""); if (!blk.textContent) blk.innerHTML = "<br>"; const p = document.createElement("p"); p.innerHTML = "<br>"; blk.after(p); nbVeCaret(p); return nbVeInput(); }
+      document.execCommand("insertLineBreak"); return; }
+    if (blk.classList.contains("nb-ct")) { e.preventDefault(); let nx = blk.nextElementSibling; if (!nx) { nx = document.createElement("div"); nx.innerHTML = "<br>"; blk.after(nx); } nbVeCaret(nx); return; }
+    const q = blk.parentElement && blk.parentElement.closest("blockquote, .nb-call");
+    if (q && blk.parentElement === q && blk === q.lastElementChild && !blk.textContent.trim() && !blk.querySelector("img")) { e.preventDefault(); blk.remove(); const p = document.createElement("p"); p.innerHTML = "<br>"; q.after(p); nbVeCaret(p); return nbVeInput(); }
+    if (blk.tagName === "P" && blk.parentElement === $("#nb-ve") && /^(-{3,}|\*{3,}|_{3,})$/.test(blk.textContent.trim())) { e.preventDefault(); blk.innerHTML = "<br>"; nbVeCaret(blk); return nbVeCmd("hr"); }
+  }
+  if (e.key === " " && !mod && /^(P|DIV)$/.test(blk.tagName) && blk.parentElement === $("#nb-ve")) {
+    const s = getSelection(); if (!s.isCollapsed) return; const r = document.createRange(); r.setStart(blk, 0); r.setEnd(s.anchorNode, s.anchorOffset); const pre = r.toString();
+    const k = { "#": "h1", "##": "h2", "###": "h3", "-": "ul", "*": "ul", "+": "ul", "1.": "ol", "1)": "ol", "[]": "todo", "[ ]": "todo", ">": "quote", "```": "pre" }[pre];
+    if (k) { e.preventDefault(); s.removeAllRanges(); s.addRange(r); document.execCommand("delete"); nbVeCmd(k); }
+  }
+}
+function nbVeClick(e) {
+  const ve = e.currentTarget, a = e.target.closest(".nb-wl");
+  if (a) { e.preventDefault(); const nm = (a.dataset.wl || a.textContent).trim(), n = nbResolve(nm); nbVeInput(); if (n) nbShow(n.id); else acts.nbMake({ dataset: { v: nm } }); return; }
+  const h = e.target.closest("a[href]"); if (h) { e.preventDefault(); if (/^(https?:|mailto:)/i.test(h.getAttribute("href"))) window.open(h.href, "_blank", "noopener"); return; }
+  const li = e.target.closest("ul.nb-chk > li");
+  if (li && e.target === li && ve.isContentEditable) { const r = li.getBoundingClientRect(); if (e.clientX - r.left < 26) { e.preventDefault(); li.dataset.ck = li.dataset.ck === "1" ? "0" : "1"; haptic(6); nbVeInput(); } }
+}
+function nbVePaste(e) {
+  const ve = e.currentTarget; if (!ve.isContentEditable) return; const cd = e.clipboardData; if (!cd) return;
+  const im = [...(cd.files || [])].filter(f => /^image\//.test(f.type)); if (im.length) { e.preventDefault(); e.stopPropagation(); return nbPasteImgs(null, im); }
+  const html = cd.getData("text/html"), txt = cd.getData("text/plain") || "", s = getSelection(); e.preventDefault();
+  if (/^https?:\/\/\S+$/.test(txt.trim()) && !s.isCollapsed) { document.execCommand("createLink", false, txt.trim()); return nbVeInput(); }
+  const md = (html ? nbHtmlMd(new DOMParser().parseFromString(html, "text/html").body) : txt.replace(/\r/g, "")).replace(/^\n+|\n+$/g, "");
+  if (!md.trim()) return;
+  const inPre = nbVeBlock() && nbVeBlock().tagName === "PRE";
+  if (inPre) (txt || md).replace(/\r/g, "").split("\n").forEach((l, k) => { if (k) document.execCommand("insertLineBreak"); if (l) document.execCommand("insertText", false, l); });
+  else if (!md.includes("\n") && !/^(#{1,6}\s|>|[-*+]\s|\d+[.)]\s|```|\|)/.test(md)) document.execCommand("insertHTML", false, nbInline(md, true));
+  else document.execCommand("insertHTML", false, nbMdVE(md));
+  nbImgFill(ve); nbVeInput();
+}
+function nbVeBind() {
+  const n = nbGet(NB.sel), ve = $("#nb-ve"); if (!n || !ve) return;
+  if (!n.trashed && state.settings.nbAuto !== false) { const md = nbAutoLink(n.body, n); if (md !== n.body) { n.body = md; save(); } }
+  try { document.execCommand("defaultParagraphSeparator", false, "p"); } catch {}
+  ve.innerHTML = nbMdVE(n.body); nbImgFill(ve); nbVeTail(ve); nbVePh(ve); nbPaint(true);
+  ve.addEventListener("input", nbVeInput); ve.addEventListener("keydown", nbVeKey); ve.addEventListener("paste", nbVePaste); ve.addEventListener("click", nbVeClick);
+  ve.addEventListener("keyup", e => { if (/^(Arrow|Home|End)/.test(e.key)) nbVeMenuCheck(); });
+  ve.addEventListener("dblclick", e => { const im = e.target.closest("img.nb-loc"); if (im && im.src) acts.nbImgOpen(im); });
+  ve.addEventListener("blur", e => { const rt = e.relatedTarget; if (rt && rt.closest && rt.closest(".nb-rib, #nbpal, #nb-menu")) return; setTimeout(() => { if (document.activeElement !== ve) nbMenuClose(); }, 150); nbAutoRun(); });
+  ve.addEventListener("dragover", e => { if (e.dataTransfer && [...e.dataTransfer.types].includes("Files") && ve.isContentEditable) e.preventDefault(); });
+  ve.addEventListener("drop", e => { const im = e.dataTransfer ? [...e.dataTransfer.files].filter(f => /^image\//.test(f.type)) : []; if (!im.length || !ve.isContentEditable) return; e.preventDefault(); e.stopPropagation(); const r = document.caretRangeFromPoint && document.caretRangeFromPoint(e.clientX, e.clientY); ve.focus(); if (r) { const s = getSelection(); s.removeAllRanges(); s.addRange(r); } nbPasteImgs(null, im); });
+  if (NB.fresh && !n.trashed) { NB.fresh = false; if (!n.title) { const t = $("#nb-title"); if (t) t.focus(); } else { ve.focus(); nbVeCaret(ve, true); } }
+}
+function nbAutoRun() {
+  const n = nbGet(NB.sel), ve = $("#nb-ve"); if (!n || n.trashed || !ve || state.settings.nbAuto === false) return;
+  const md = nbAutoLink(n.body, n); if (md === n.body) return; n.body = md; save();
+  setTimeout(() => { if (document.activeElement !== ve && $("#nb-ve") === ve) { ve.innerHTML = nbMdVE(n.body); nbImgFill(ve); nbVeTail(ve); nbPaint(true); } }, 0);
+}
+
 /* ---------- listas e telas ---------- */
 function nbList() {
+  if (nbHier()) return nbPages(NB.nb, nbCont());
   const q = norm(NB.q.trim()); let a = NB.nb === "trash" ? state.notes.filter(n => n.trashed) : nbLive();
-  if (NB.nb === "fav") a = a.filter(n => n.fav); else if (NB.nb !== "all" && NB.nb !== "trash") { a = a.filter(n => n.nb === NB.nb); if (NB.sec === "none") a = a.filter(n => !n.sec); else if (NB.sec) a = a.filter(n => n.sec === NB.sec); }
+  if (NB.nb === "fav") a = a.filter(n => n.fav); else if (NB.nb !== "all" && NB.nb !== "trash") { a = a.filter(n => n.nb === NB.nb); if (NB.sec === "none") a = a.filter(n => !n.sec); else if (NB.sec) { const ids = new Set([NB.sec, ...nbDesc(NB.sec)]); a = a.filter(n => ids.has(n.sec)); } }
   if (NB.tag) a = a.filter(n => nbTagsOf(n).includes(NB.tag));
   if (q) a = a.filter(n => norm(n.title + " " + n.body + " " + nbTagsOf(n).join(" ")).includes(q));
   return a.sort((x, y) => (+!!y.pin - +!!x.pin) || (y.updated - x.updated));
 }
+function nbItemHtml(n, h) {
+  const b = nbBook(n.nb), tg = nbTagsOf(n).slice(0, 2), tk = (n.body.match(/^\s*[-*+]\s+\[[ xX]\]/gm) || []).length, dn = (n.body.match(/^\s*[-*+]\s+\[[xX]\]/gm) || []).length, x = nbSecOf(n);
+  const fold = h ? (h.kids ? `<button type="button" class="nb-pf${h.fold ? "" : " op"}" data-act="nbPgFold" data-id="${n.id}" aria-label="${h.fold ? "Mostrar" : "Ocultar"} subpáginas" aria-expanded="${!h.fold}" title="${h.fold ? "Mostrar" : "Ocultar"} subpáginas">▸</button>` : `<span class="nb-pf"></span>`) : "";
+  return `<div role="button" tabindex="0" draggable="${n.trashed ? "false" : "true"}" class="nb-item${h ? " pg" : ""}${n.id === NB.sel ? " on" : ""}" data-act="nbSel" data-id="${n.id}" style="--ch:${x ? x.hue : b ? b.hue : 190}${h ? ";--lv:" + h.lv : ""}"${h ? ` aria-level="${h.lv + 1}"` : ""}>${fold}<span class="nb-ico">${n.icon || (b ? b.icon : "📝")}</span><span class="nb-it"><b>${n.pin && !h ? "📌 " : ""}${esc(nbTitle(n))}${n.fav ? ' <span class="nb-star">★</span>' : ""}${h && h.fold ? ` <span class="nb-subc">+${h.kids}</span>` : ""}</b>${h && h.lv ? "" : `<small>${esc(nbSnip(n))}</small>`}<span class="nb-im"><span>${nbWhen(n.updated)}</span>${b && !h ? `<span class="nb-bk">${esc(b.name)}${x ? " › " + esc(x.name) : ""}</span>` : ""}${tk ? `<span>☑ ${dn}/${tk}</span>` : ""}${tg.map(t => `<span class="nb-tg2">#${esc(t)}</span>`).join("")}</span></span></div>`;
+}
 function nbItems() {
-  const a = nbList();
-  return a.map(n => { const b = nbBook(n.nb), tg = nbTagsOf(n).slice(0, 2), tk = (n.body.match(/^\s*[-*+]\s+\[[ xX]\]/gm) || []).length, dn = (n.body.match(/^\s*[-*+]\s+\[[xX]\]/gm) || []).length;
-    return `<div role="button" tabindex="0" draggable="${n.trashed ? "false" : "true"}" class="nb-item${n.id === NB.sel ? " on" : ""}" data-act="nbSel" data-id="${n.id}" style="--ch:${b ? b.hue : 190}"><span class="nb-ico">${n.icon || (b ? b.icon : "📝")}</span><span class="nb-it"><b>${n.pin ? "📌 " : ""}${esc(nbTitle(n))}${n.fav ? ' <span class="nb-star">★</span>' : ""}</b><small>${esc(nbSnip(n))}</small><span class="nb-im"><span>${nbWhen(n.updated)}</span>${b ? `<span class="nb-bk">${esc(b.name)}${nbSecOf(n) ? " › " + esc(nbSecOf(n).name) : ""}</span>` : ""}${tk ? `<span>☑ ${dn}/${tk}</span>` : ""}${tg.map(t => `<span class="nb-tg2">#${esc(t)}</span>`).join("")}</span></span></div>`; }).join("") || `<div class="nb-none">${NB.q || NB.tag ? "Nenhuma nota encontrada." : NB.nb === "trash" ? "Lixeira vazia." : "Nenhuma nota aqui ainda."}${NB.nb !== "trash" ? `<br><button class="btn sm" data-act="nbNew">${ic("plus")}Criar nota</button>` : ""}</div>`;
+  const a = nbList(), hier = nbHier();
+  const none = `<div class="nb-none">${NB.q || NB.tag ? "Nenhuma página encontrada." : NB.nb === "trash" ? "Lixeira vazia." : hier ? "Nenhuma página aqui ainda." : "Nenhuma nota aqui ainda."}${NB.nb !== "trash" ? `<br><button class="btn sm" data-act="nbNew">${ic("plus")}${hier ? "Criar página" : "Criar nota"}</button>` : ""}</div>`;
+  if (!hier) return a.map(n => nbItemHtml(n)).join("") || none;
+  let hide = 99; const out = [];
+  a.forEach((n, i) => { if (n.lvl > hide) return; hide = 99; let kids = 0; for (let j = i + 1; j < a.length && a[j].lvl > n.lvl; j++) kids++; const fold = kids > 0 && nbIsFold(n.id); if (fold) hide = n.lvl; out.push(nbItemHtml(n, { lv: n.lvl, kids, fold })); });
+  return out.join("") || none;
 }
 function nbCal() {
   const base = new Date(NB.cal || Date.now()); base.setDate(1); const y = base.getFullYear(), mo = base.getMonth(), first = (base.getDay() + 6) % 7, days = new Date(y, mo + 1, 0).getDate(), has = {}, dn = {}, tk = dkey(Date.now());
@@ -4009,73 +4465,146 @@ function nbCal() {
 }
 function nbSide() {
   const live = nbLive(), cnt = id => live.filter(n => n.nb === id).length, tags = {}; live.forEach(n => nbTagsOf(n).forEach(t => tags[t] = (tags[t] || 0) + 1));
-  const on = k => (NB.nb === k && !NB.graph ? " on" : ""), trash = state.notes.filter(n => n.trashed).length;
+  const sc = {}; live.forEach(n => { if (n.sec) nbSecPath(n.sec).forEach(x => { sc[x.id] = (sc[x.id] || 0) + 1; }); });
+  const on = k => (NB.nb === k && !NB.graph && !NB.sec ? " on" : ""), trash = state.notes.filter(n => n.trashed).length;
   const tg = Object.entries(tags).sort((a, b) => b[1] - a[1]).slice(0, 16);
-  return `<div class="nb-new"><button class="btn main" data-act="nbNew">${ic("plus")}Nova nota</button><button class="btn" data-act="nbTplToggle" aria-label="Modelos de nota" title="Modelos">▾</button></div>
+  const fb = (id, open, lbl) => `<button type="button" class="nb-tf${open ? " op" : ""}" data-act="nbTreeFold" data-id="${id}" aria-label="${open ? "Recolher" : "Expandir"} ${esc(lbl)}" aria-expanded="${open}">▸</button>`;
+  const tree = b => {
+    const open = !nbIsFold(b.id); let rows = "";
+    if (open) {
+      let hide = 99;
+      nbTreeFlat(b.id).forEach(([x, d]) => { if (d > hide) return; hide = 99; const kids = nbKids(b.id, x.id).length, fo = kids > 0 && nbIsFold(x.id); if (fo) hide = d;
+        rows += `<div class="nb-trow" style="--d:${d + 1}">${kids ? fb(x.id, !fo, x.name) : `<span class="nb-tf"></span>`}<button class="nb-row sub${NB.sec === x.id && !NB.graph ? " on" : ""}" style="--ch:${x.hue}" data-act="nbSec" data-id="${x.id}" title="${nbLvName(d)}: ${esc(x.name)}"><span data-secl="${x.id}">${esc(x.name)}</span><small>${sc[x.id] || 0}</small></button>${d < 2 ? `<button class="nb-bed" data-act="nbSecAdd" data-p="${x.id}" data-nb="${b.id}" aria-label="Nova ${nbLvName(d + 1).toLowerCase()} em ${esc(x.name)}" title="Nova ${nbLvName(d + 1).toLowerCase()}">＋</button>` : ""}<button class="nb-bed" data-act="nbSecEdit" data-id="${x.id}" aria-label="Editar ${esc(x.name)}" title="Renomear, cor, mover">✎</button></div>`; });
+      const loose = live.filter(n => n.nb === b.id && !n.sec).length;
+      if (loose && nbKids(b.id, "").length) rows += `<div class="nb-trow" style="--d:1"><span class="nb-tf"></span><button class="nb-row sub loose${NB.nb === b.id && NB.sec === "none" ? " on" : ""}" style="--ch:0" data-act="nbSec" data-id="none" data-nb="${b.id}"><span>Páginas soltas</span><small>${loose}</small></button></div>`;
+      if (NB.nb === b.id) rows += `<div class="nb-trow" style="--d:1"><span class="nb-tf"></span><button class="nb-row sub add" data-act="nbSecAdd" data-p="" data-nb="${b.id}"><span>＋ Nova seção</span></button></div>`;
+    }
+    return `<div class="nb-brow">${fb(b.id, open, b.name)}<button class="nb-row${on(b.id)}" style="--ch:${b.hue}" data-act="nbBook" data-id="${b.id}"><span>${b.icon}</span>${esc(b.name)}<small>${cnt(b.id)}</small></button><button class="nb-bed" data-act="nbSecAdd" data-p="" data-nb="${b.id}" aria-label="Nova seção em ${esc(b.name)}" title="Nova seção">＋</button><button class="nb-bed" data-act="nbBookEdit" data-id="${b.id}" aria-label="Editar caderno ${esc(b.name)}">✎</button></div>
+      ${NB.editBook === b.id ? `<div class="nb-bedit"><input class="inp" value="${esc(b.name)}" data-in="nbBookName" data-id="${b.id}" aria-label="Nome do caderno"><div class="nb-emo-g">${NB_EMO.slice(0, 14).map(e => `<button type="button" data-act="nbBookIcon" data-id="${b.id}" data-v="${e}">${e}</button>`).join("")}</div><div class="nb-hues">${NB_COV.map(h => `<button type="button" style="--ch:${h}" class="${h === b.hue ? "on" : ""}" data-act="nbBookHue" data-id="${b.id}" data-v="${h}" aria-label="Cor"></button>`).join("")}</div><button class="btn sm ghost" data-act="nbBookDel" data-id="${b.id}">Excluir caderno</button></div>` : ""}${rows ? `<div class="nb-tree">${rows}</div>` : ""}`;
+  };
+  return `<div class="nb-new"><button class="btn main" data-act="nbNew">${ic("plus")}Nova página</button><button class="btn" data-act="nbTplToggle" aria-label="Modelos de página" title="Modelos">▾</button></div>
   ${NB.tpl ? `<div class="nb-tpls">${NB_TPL.map(t => `<button type="button" data-act="nbNew" data-v="${t.k}"><span>${t.i}</span>${t.n}</button>`).join("")}</div>` : ""}
   <button class="nb-hoje" data-act="nbDaily"><span>📔</span><span><b>Diário de hoje</b><small>${new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "short" })}</small></span></button>
   <nav class="nb-nav" aria-label="Cadernos">
-    <button class="nb-row${on("all")}" data-act="nbBook" data-id="all"><span>🗂️</span>Todas as notas<small>${live.length}</small></button>
+    <button class="nb-row${on("all")}" data-act="nbBook" data-id="all"><span>🗂️</span>Todas as páginas<small>${live.length}</small></button>
     <button class="nb-row${on("fav")}" data-act="nbBook" data-id="fav"><span>⭐</span>Favoritas<small>${live.filter(n => n.fav).length}</small></button>
-    <div class="nb-lbl">Cadernos</div>
-    ${state.notebooks.map(b => `<div class="nb-brow"><button class="nb-row${on(b.id)}" style="--ch:${b.hue}" data-act="nbBook" data-id="${b.id}"><span>${b.icon}</span>${esc(b.name)}<small>${cnt(b.id)}</small></button><button class="nb-bed" data-act="nbBookEdit" data-id="${b.id}" aria-label="Editar caderno ${esc(b.name)}">✎</button></div>
-      ${nbSecs(b.id).map(x => `<button class="nb-row sub${NB.sec === x.id ? " on" : ""}${NB.nb === b.id ? "" : " off"}" style="--ch:${x.hue}" data-act="nbSec" data-id="${x.id}"><span>▸</span><span data-secl="${x.id}">${esc(x.name)}</span><small>${live.filter(n => n.sec === x.id).length}</small></button>`).join("")}${NB.nb === b.id ? `<button class="nb-row sub add" data-act="nbSecAdd"><span>＋</span>Nova divisória</button>` : ""}
-      ${NB.editBook === b.id ? `<div class="nb-bedit"><input class="inp" value="${esc(b.name)}" data-in="nbBookName" data-id="${b.id}" aria-label="Nome do caderno"><div class="nb-emo-g">${NB_EMO.slice(0, 14).map(e => `<button type="button" data-act="nbBookIcon" data-id="${b.id}" data-v="${e}">${e}</button>`).join("")}</div><div class="nb-hues">${NB_COV.map(h => `<button type="button" style="--ch:${h}" class="${h === b.hue ? "on" : ""}" data-act="nbBookHue" data-id="${b.id}" data-v="${h}" aria-label="Cor"></button>`).join("")}</div><button class="btn sm ghost" data-act="nbBookDel" data-id="${b.id}">Excluir caderno</button></div>` : ""}`).join("")}
+    <div class="nb-lbl">Cadernos <span>Caderno › Seção › Divisória › Subdivisória</span></div>
+    ${state.notebooks.map(tree).join("")}
     <button class="nb-row add" data-act="nbBookAdd"><span>＋</span>Novo caderno</button>
     <button class="nb-row${on("trash")}" data-act="nbBook" data-id="trash"><span>🗑️</span>Lixeira<small>${trash}</small></button>
   </nav>
   ${tg.length ? `<div class="nb-lbl">Tags</div><div class="nb-tags">${tg.map(([t, c]) => `<button type="button" class="chip${NB.tag === t ? " on" : ""}" data-act="nbTag" data-v="${esc(t)}">#${esc(t)} <small>${c}</small></button>`).join("")}</div>` : ""}
   <div class="nb-lbl">Calendário</div><div class="nb-cal">${nbCal()}</div>
-  <div class="nb-tools"><button class="${NB.graph ? "on" : ""}" data-act="nbGraph">🕸️ Mapa de notas</button><button data-act="nbImport">⬆ Importar .md / .txt</button><button data-act="nbExportAll">⬇ Exportar tudo (.md)</button></div>`;
+  <div class="nb-tools"><button class="${NB.graph === true ? "on" : ""}" data-act="nbGraph">🕸️ Mapa de notas</button><button class="${NB.graph === "hl" ? "on" : ""}" data-act="nbHl">🖍 Grifos de todas as páginas</button><button data-act="nbImport">⬆ Importar .md / .txt</button><button data-act="nbExportAll">⬇ Exportar tudo (.md)</button></div>`;
 }
-/* seções: as "abas" de cada caderno, como no OneNote (Caderno › Seção › Nota) */
+/* seções no topo da lista (abas coloridas, como no OneNote) + divisórias e subdivisórias */
+function nbSecEdHtml(ed) {
+  const d = nbDepth(ed);
+  return `<div class="nb-bedit nb-secedit"><div class="nb-seh">${nbLvName(d)}</div><input class="inp" id="nbsec_${ed.id}" value="${esc(ed.name)}" data-in="nbSecName" data-id="${ed.id}" aria-label="Nome da ${nbLvName(d).toLowerCase()}"><div class="nb-hues">${NB_COV.map(h => `<button type="button" style="--ch:${h}" class="${h === ed.hue ? "on" : ""}" data-act="nbSecHue" data-id="${ed.id}" data-v="${h}" aria-label="Cor"></button>`).join("")}</div>
+    <div class="set-row nb-seb"><button class="btn sm" data-act="nbSecMove" data-id="${ed.id}" data-d="-1" title="Subir na lista" aria-label="Subir">↑</button><button class="btn sm" data-act="nbSecMove" data-id="${ed.id}" data-d="1" title="Descer na lista" aria-label="Descer">↓</button><button class="btn sm" data-act="nbSecLv" data-id="${ed.id}" data-d="-1" title="Subir um nível" aria-label="Subir um nível" ${d ? "" : "disabled"}>⇤</button><button class="btn sm" data-act="nbSecLv" data-id="${ed.id}" data-d="1" title="Colocar dentro da de cima" aria-label="Colocar dentro da de cima" ${d < 2 ? "" : "disabled"}>⇥</button>${d < 2 ? `<button class="btn sm" data-act="nbSecAdd" data-p="${ed.id}" data-nb="${ed.nb}">＋ ${nbLvName(d + 1)}</button>` : ""}<button class="btn sm main" data-act="nbSecEdit" data-id="${ed.id}">Pronto</button><button class="btn sm ghost" data-act="nbSecDel" data-id="${ed.id}">Excluir</button></div></div>`;
+}
 function nbSecBar() {
   const b = nbBook(NB.nb);
-  if (!b) return NB.nb === "all" || NB.nb === "fav" ? `<div class="nb-sechint"><b>🗂️ Divisórias</b><span>As divisórias (abas) ficam dentro de cada caderno. Escolha um caderno para criar, renomear, editar ou apagar divisórias:</span><div class="chips">${state.notebooks.map(k => `<button type="button" class="chip" data-act="nbBook" data-id="${k.id}">${k.icon} ${esc(k.name)}</button>`).join("")}</div></div>` : "";
-  const ss = nbSecs(b.id), live = nbLive().filter(n => n.nb === b.id), loose = live.filter(n => !n.sec).length;
-  const tab = (id, label, n, ch) => `<button type="button" class="nb-tab${NB.sec === id ? " on" : ""}" style="--ch:${ch}" data-act="nbSec" data-id="${id}" role="tab" aria-selected="${NB.sec === id}"><span data-secl="${id}">${esc(label)}</span><small>${n}</small></button>`;
-  const ed = ss.find(x => x.id === NB.editSec);
+  if (!b) return NB.nb === "all" || NB.nb === "fav" ? `<div class="nb-sechint"><b>🗂️ Seções e divisórias</b><span>Como no OneNote: cada caderno tem seções, que podem ter divisórias e subdivisórias. Escolha um caderno:</span><div class="chips">${state.notebooks.map(k => `<button type="button" class="chip" data-act="nbBook" data-id="${k.id}">${k.icon} ${esc(k.name)}</button>`).join("")}</div></div>` : "";
+  const top = nbKids(b.id, ""), live = nbLive().filter(n => n.nb === b.id), loose = live.filter(n => !n.sec).length, path = NB.sec && NB.sec !== "none" ? nbSecPath(NB.sec) : [], t0 = path[0];
+  const cnt = x => { const ids = new Set([x.id, ...nbDesc(x.id)]); return live.filter(n => ids.has(n.sec)).length; };
+  const tab = (id, label, n, ch, on) => `<button type="button" class="nb-tab${on ? " on" : ""}" style="--ch:${ch}" data-act="nbSec" data-id="${id}" data-nb="${b.id}" role="tab" aria-selected="${on}"><span${id && id !== "none" ? ` data-secl="${id}"` : ""}>${esc(label)}</span><small>${n}</small></button>`;
   const SUG = nbSug(b.id);
-  const hint = !ss.length ? `<div class="nb-sechint"><b>🗂️ Divisórias do caderno ${esc(b.name)}</b><span>Este caderno ainda não tem divisórias (como as abas de um fichário). Crie as suas:</span><div class="chips">${SUG.map(x => `<button type="button" class="chip" data-act="nbSecQuick" data-v="${esc(x)}">＋ ${esc(x)}</button>`).join("")}<button type="button" class="chip on" data-act="nbSecQuick" data-v="${SUG.map(esc).join("|")}">Criar todas</button><button type="button" class="chip" data-act="nbSecAdd">＋ Outra…</button></div></div>` : "";
-  const act = ss.find(x => x.id === NB.sec), tc = act ? act.hue : NB.sec === "none" ? 0 : b.hue;
-  return `<div class="nb-tabs" style="--tc:${tc}" role="tablist" aria-label="Seções de ${esc(b.name)}">${tab("", "Todas", live.length, b.hue)}${ss.map(x => tab(x.id, x.name, live.filter(n => n.sec === x.id).length, x.hue)).join("")}${ss.length && loose ? tab("none", "Sem seção", loose, 0) : ""}<button type="button" class="nb-tab add" data-act="nbSecAdd" title="Nova seção" aria-label="Nova seção">＋ Seção</button></div>
-  ${hint}
-  ${NB.sec && NB.sec !== "none" && ss.some(x => x.id === NB.sec) && !ed ? `<div class="nb-secact"><button type="button" class="btn sm ghost" data-act="nbSecEdit" data-id="${NB.sec}">✎ Editar seção</button></div>` : ""}
-  ${ed ? `<div class="nb-bedit nb-secedit"><input class="inp" id="nbsec_${ed.id}" value="${esc(ed.name)}" data-in="nbSecName" data-id="${ed.id}" aria-label="Nome da seção"><div class="nb-hues">${NB_COV.map(h => `<button type="button" style="--ch:${h}" class="${h === ed.hue ? "on" : ""}" data-act="nbSecHue" data-id="${ed.id}" data-v="${h}" aria-label="Cor"></button>`).join("")}</div><div class="set-row" style="flex-wrap:wrap"><button class="btn sm" data-act="nbSecMove" data-id="${ed.id}" data-d="-1" aria-label="Mover para a esquerda">◀</button><button class="btn sm" data-act="nbSecMove" data-id="${ed.id}" data-d="1" aria-label="Mover para a direita">▶</button><button class="btn sm main" data-act="nbSecEdit" data-id="${ed.id}">Pronto</button><button class="btn sm ghost" data-act="nbSecDel" data-id="${ed.id}">Excluir seção</button></div></div>` : ""}`;
+  const hint = !top.length ? `<div class="nb-sechint"><b>🗂️ Seções do caderno ${esc(b.name)}</b><span>Organize como no OneNote: <b>Seção › Divisória › Subdivisória</b>, e páginas com subpáginas. Crie as primeiras seções:</span><div class="chips">${SUG.map(x => `<button type="button" class="chip" data-act="nbSecQuick" data-v="${esc(x)}">＋ ${esc(x)}</button>`).join("")}<button type="button" class="chip on" data-act="nbSecQuick" data-v="${SUG.map(esc).join("|")}">Criar todas</button><button type="button" class="chip" data-act="nbSecAdd" data-p="" data-nb="${b.id}">＋ Outra…</button></div></div>` : "";
+  let subs = "";
+  if (t0) {
+    for (let lv = 1; lv <= 2; lv++) {
+      const par = path[lv - 1]; if (!par) break; const ks = nbKids(b.id, par.id), canAdd = lv === path.length; if (!ks.length && !canAdd) continue;
+      subs += `<div class="nb-subs" style="--ch:${par.hue}"><span class="nb-subl">${lv === 1 ? "Divisórias" : "Subdivisórias"}</span>${ks.map(k => `<button type="button" class="nb-chip${path[lv] === k ? " on" : ""}" style="--ch:${k.hue}" data-act="nbSec" data-id="${k.id}"><span data-secl="${k.id}">${esc(k.name)}</span><small>${cnt(k)}</small></button>`).join("")}${canAdd ? `<button type="button" class="nb-chip add" data-act="nbSecAdd" data-p="${par.id}" data-nb="${b.id}" title="Nova ${nbLvName(lv).toLowerCase()} dentro de ${esc(par.name)}">＋ ${nbLvName(lv)}</button>` : ""}</div>`;
+    }
+  }
+  const ed = nbSecById(NB.editSec), cur = path[path.length - 1];
+  return `<div class="nb-tabs" style="--tc:${t0 ? t0.hue : NB.sec === "none" ? 0 : b.hue}" role="tablist" aria-label="Seções de ${esc(b.name)}">${tab("", "Todas", live.length, b.hue, !NB.sec)}${top.map(x => tab(x.id, x.name, cnt(x), x.hue, t0 === x)).join("")}${top.length && loose ? tab("none", "Soltas", loose, 0, NB.sec === "none") : ""}<button type="button" class="nb-tab add" data-act="nbSecAdd" data-p="" data-nb="${b.id}" title="Nova seção" aria-label="Nova seção">＋ Seção</button></div>
+  ${hint}${subs}
+  ${cur && (!ed || ed.nb !== b.id) ? `<div class="nb-secact"><button type="button" class="btn sm ghost" data-act="nbSecEdit" data-id="${cur.id}">✎ Editar ${nbLvName(path.length - 1).toLowerCase()}</button></div>` : ""}
+  ${ed && ed.nb === b.id ? nbSecEdHtml(ed) : ""}`;
 }
 function nbListHtml() {
-  const title = NB.nb === "all" ? "Todas as notas" : NB.nb === "fav" ? "Favoritas" : NB.nb === "trash" ? "Lixeira" : (nbBook(NB.nb) || {}).name || "Notas";
-  return `<div class="nb-lh"><button class="btn sm nb-sidebtn" data-act="nbSide" aria-label="Cadernos e filtros">☰</button><h2>${esc(title)}</h2>${NB.nb === "trash" ? `<button class="btn sm" data-act="nbEmpty">Esvaziar</button>` : `<button class="btn sm" data-act="nbNew" aria-label="Nova nota">${ic("plus")}</button>`}</div>
+  const b = nbBook(NB.nb), cur = NB.sec && NB.sec !== "none" ? nbSecById(NB.sec) : null, hier = nbHier();
+  const title = NB.nb === "all" ? "Todas as páginas" : NB.nb === "fav" ? "Favoritas" : NB.nb === "trash" ? "Lixeira" : cur ? cur.name : NB.sec === "none" ? "Páginas soltas" : b ? b.name : "Notas";
+  const sub = cur ? nbLvName(nbDepth(cur)) + " · " + (b ? b.name : "") : b && NB.sec === "none" ? b.name : b ? "Caderno" : "";
+  const pgtb = hier ? `<div class="nb-pgtb" role="toolbar" aria-label="Organizar páginas"><button type="button" class="btn sm" data-act="nbNew">${ic("plus")}Página</button><button type="button" class="btn sm" data-act="nbPgSub" title="Nova subpágina da página aberta">↳ Subpágina</button><span class="spacer"></span><button type="button" class="btn sm nb-ib" data-act="nbPgLv" data-d="-1" title="Promover (Shift+Tab)" aria-label="Promover página">⇤</button><button type="button" class="btn sm nb-ib" data-act="nbPgLv" data-d="1" title="Tornar subpágina (Tab)" aria-label="Tornar subpágina">⇥</button><button type="button" class="btn sm nb-ib" data-act="nbPgMv" data-d="-1" title="Subir (Alt+↑)" aria-label="Subir página">↑</button><button type="button" class="btn sm nb-ib" data-act="nbPgMv" data-d="1" title="Descer (Alt+↓)" aria-label="Descer página">↓</button></div>` : "";
+  return `<div class="nb-lh"><button class="btn sm nb-sidebtn" data-act="nbSide" aria-label="Cadernos e filtros">☰</button><h2>${sub ? `<small>${esc(sub)}</small>` : ""}<span>${esc(title)}</span></h2>${NB.nb === "trash" ? `<button class="btn sm" data-act="nbEmpty">Esvaziar</button>` : `<button class="btn sm" data-act="nbNew" aria-label="Nova página" title="Nova página">${ic("plus")}</button>`}</div>
   ${nbSecBar()}
-  <div class="nb-sr"><span>${ic("search")}</span><input class="inp" id="nb-q" type="search" placeholder="Buscar nas notas…" value="${esc(NB.q)}" data-in="nbQ" aria-label="Buscar nas notas">${NB.tag ? `<button class="chip on" data-act="nbTag" data-v="${esc(NB.tag)}">#${esc(NB.tag)} ✕</button>` : ""}</div>
-  <div class="nb-items" id="nb-items">${nbItems()}</div>`;
+  <div class="nb-sr"><span>${ic("search")}</span><input class="inp" id="nb-q" type="search" placeholder="Buscar nas páginas…" value="${esc(NB.q)}" data-in="nbQ" aria-label="Buscar nas páginas">${NB.tag ? `<button class="chip on" data-act="nbTag" data-v="${esc(NB.tag)}">#${esc(NB.tag)} ✕</button>` : ""}</div>
+  ${pgtb}
+  <div class="nb-items${hier ? " pgs" : ""}" id="nb-items">${nbItems()}</div>`;
+}
+/* grifos (marca-texto) */
+const nbPlain = s => String(s).replace(/\[\/?(cor|fundo)(=[a-zà-ú]+)?\]/gi, "").replace(/\[\[#?([^\]|\n]*)(?:\|([^\]\n]*))?\]\]/g, (_, a, b) => b || a).replace(/\*\*|~~|\+\+|==|`/g, "").replace(/(^|[^*])\*([^*\n]+)\*/g, "$1$2").replace(/\s+/g, " ").trim();
+function nbHlOf(n) { const r = []; String(n.body).replace(/```[\s\S]*?```/g, "").replace(/\[fundo=([a-zà-ú]+)\]([\s\S]*?)\[\/fundo\]/gi, (_, c, t) => { r.push({ c: c.toLowerCase(), t: nbPlain(t) }); return ""; }).replace(/==([^=\n]+)==/g, (_, t) => { r.push({ c: "amarelo", t: nbPlain(t) }); return ""; }); return r.filter(x => x.t && NB_CORES.some(c => c[0] === x.c)); }
+function nbHlHtml() {
+  const all = []; nbLive().forEach(n => nbHlOf(n).forEach(h => all.push(Object.assign({ n }, h)))); const by = {}; all.forEach(h => (by[h.c] = by[h.c] || []).push(h)); const f = NB.hlf || "";
+  return `<div class="nb-bar"><button class="btn sm nb-back" data-act="nbHl" aria-label="Fechar">‹</button><b>🖍 Grifos de todas as páginas</b><span class="meta">${all.length}</span><span class="spacer"></span><button class="btn sm" data-act="nbHl">Fechar</button></div>
+  <div class="nb-scroll"><div class="nb-page nb-hlv"><p class="meta">Tudo o que você marcou com o marca-texto, reunido por cor e ligado à página de onde veio. Clique num grifo para abrir a página.</p>
+  <div class="chips"><button type="button" class="chip${f ? "" : " on"}" data-act="nbHlF" data-v="">Todas as cores</button>${NB_CORES.filter(c => by[c[0]]).map(([k, nm]) => `<button type="button" class="chip${f === k ? " on" : ""}" data-act="nbHlF" data-v="${k}"><span class="nbh nbk-${k}">${nm}</span> ${by[k].length}</button>`).join("")}</div>
+  ${NB_CORES.filter(c => by[c[0]] && (!f || f === c[0])).map(([k, nm]) => `<h3 class="nb-h"><span class="nbh nbk-${k}">${nm}</span> <small class="meta">${by[k].length}</small></h3><div class="nb-hlg">${by[k].map(h => `<button type="button" class="nb-hli" data-act="nbGo" data-id="${h.n.id}"><span><span class="nbh nbk-${k}">${esc(h.t)}</span></span><small>${h.n.icon || "📝"} ${esc(nbTitle(h.n))}</small></button>`).join("")}</div>`).join("") || `<div class="nb-none">Nenhum grifo ainda. Selecione um trecho numa página e use o 🖍 da barra.</div>`}</div></div>`;
+}
+/* conexões da página (estilo Obsidian, só os vizinhos) */
+function nbLocalGraph(n, out, inn, tk) {
+  const N = [], seen = new Map(), E = [], hue = x => (nbBook(x.nb) || {}).hue ?? 190;
+  const add = o => { if (seen.has(o.key)) return seen.get(o.key); const i = N.push(o) - 1; seen.set(o.key, i); return i; };
+  const c = add({ key: n.id, lbl: nbTitle(n), hue: hue(n), kind: "cur", ring: 0 });
+  out.slice(0, 14).forEach(x => { const i = add({ key: x.id, id: x.id, lbl: nbTitle(x), hue: hue(x), kind: inn.includes(x) ? "both" : "out", act: "nbGo", ring: 1 }); E.push([c, i, N[i].kind]); });
+  inn.slice(0, 14).forEach(x => { if (seen.has(x.id)) return; const i = add({ key: x.id, id: x.id, lbl: nbTitle(x), hue: hue(x), kind: "in", act: "nbGo", ring: 1 }); E.push([c, i, "in"]); });
+  tk.slice(0, 8).forEach(t => { const i = add({ key: "t" + t.id, id: t.id, lbl: (isDone(t) ? "✓ " : "▢ ") + t.title, hue: 300, kind: "task", act: "open", ring: 1 }); E.push([c, i, "task"]); });
+  let extra = 0; N.filter(z => z.ring === 1 && z.kind !== "task").forEach(z => { const x = nbGet(z.id), zi = seen.get(z.key); if (!x) return;
+    [...nbLinkNames(x).map(nbResolve), ...nbBack(x)].forEach(y => { if (!y || y.id === n.id) return; if (seen.has(y.id)) { const j = seen.get(y.id); if (j !== zi && !E.some(e => (e[0] === zi && e[1] === j) || (e[0] === j && e[1] === zi))) E.push([zi, j, "far"]); return; } if (extra >= 12) return; const j = add({ key: y.id, id: y.id, lbl: nbTitle(y), hue: hue(y), kind: "far", act: "nbGo", ring: 2, par: zi }); extra++; E.push([zi, j, "far"]); }); });
+  const W = 640, H = 300, cx = W / 2, cy = H / 2, r1 = N.filter(z => z.ring === 1);
+  N[c].x = cx; N[c].y = cy; r1.forEach((z, k) => { const a = -Math.PI / 2 + k * 2 * Math.PI / Math.max(1, r1.length); z.a = a; z.x = cx + Math.cos(a) * 175; z.y = cy + Math.sin(a) * 92; });
+  const r2 = {}; N.filter(z => z.ring === 2).forEach(z => (r2[z.par] = r2[z.par] || []).push(z));
+  Object.entries(r2).forEach(([p, arr]) => { const pa = N[+p].a ?? 0; arr.forEach((z, k) => { const a = pa + (k - (arr.length - 1) / 2) * .3; z.x = Math.max(40, Math.min(W - 40, cx + Math.cos(a) * 290)); z.y = Math.max(16, Math.min(H - 22, cy + Math.sin(a) * 132)); }); });
+  const short = s => s.length > 20 ? s.slice(0, 19) + "…" : s;
+  return `<svg class="nb-lg" viewBox="0 0 ${W} ${H}" role="group" aria-label="Conexões desta página"><defs><marker id="nbar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L8 4L0 8z" class="nb-lga"/></marker></defs>
+  <g>${E.map(([a, b, k]) => `<line class="nb-le ${k}" x1="${N[a].x.toFixed(1)}" y1="${N[a].y.toFixed(1)}" x2="${N[b].x.toFixed(1)}" y2="${N[b].y.toFixed(1)}"${k === "out" || k === "both" ? ' marker-end="url(#nbar)"' : k === "in" ? ' marker-start="url(#nbar)"' : ""}/>`).join("")}</g>
+  <g>${N.map(z => `<g class="nb-gn ${z.kind}"${z.act ? ` data-act="${z.act}" data-id="${z.id}" tabindex="0" role="button" aria-label="${esc(z.lbl)}"` : ""} style="--ch:${z.hue}" transform="translate(${z.x.toFixed(1)} ${z.y.toFixed(1)})"><circle r="${z.kind === "cur" ? 11 : z.ring === 2 ? 5 : 8}"/><text y="${z.kind === "cur" ? 27 : (z.y < cy - 8 ? -1 : 1) * (z.ring === 2 ? 11 : 14) + (z.y < cy - 8 ? 0 : 6)}" text-anchor="middle">${esc(short(z.lbl))}</text></g>`).join("")}</g></svg>
+  <div class="nb-lgl meta"><span><i class="o"></i>esta página liga</span><span><i class="i"></i>liga para esta</span><span><i class="t"></i>tarefa</span><span><i class="f"></i>2º grau</span></div>`;
 }
 function nbFoot(n) {
   if (n.trashed) return "";
-  const bl = nbBack(n), un = nbUnlinked(n), tk = [...new Set(nbTaskRefs(n))].map(nbTaskFind).filter(Boolean);
-  if (!bl.length && !un.length && !tk.length) return `<div class="nb-fh">🔗 Ligações</div><p class="meta">Nenhuma nota aponta para esta ainda. Em outra nota, escreva <code>[[${esc(nbTitle(n))}]]</code> para ligar. Use <code>[[#</code> para ligar tarefas.</p>`;
-  return `${bl.length ? `<div class="nb-fh">🔗 Mencionada em (${bl.length})</div><div class="nb-bl">${bl.map(m => `<button type="button" data-act="nbGo" data-id="${m.id}"><b>${m.icon || "📝"} ${esc(nbTitle(m))}</b><small>${esc(nbSnip(m))}</small></button>`).join("")}</div>` : ""}
+  const bl = nbBack(n), un = nbUnlinked(n), tk = [...new Set(nbTaskRefs(n))].map(nbTaskFind).filter(Boolean), out = [...new Map(nbLinkNames(n).map(nbResolve).filter(x => x && x.id !== n.id).map(x => [x.id, x])).values()], hl = nbHlOf(n);
+  const conn = out.length || bl.length || tk.length;
+  return `<div class="nb-fh nb-fhc">🕸️ Conexões ${conn ? `<span class="meta">${out.length} saem · ${bl.length} chegam${tk.length ? " · " + tk.length + " tarefa" + (tk.length > 1 ? "s" : "") : ""}</span>` : ""}<span class="spacer"></span><button class="btn sm ghost" data-act="nbGraph">Mapa completo</button></div>
+  ${conn ? nbLocalGraph(n, out, bl, tk) : `<p class="meta">Nenhuma ligação ainda. Digite <code>[[</code> e escolha uma página, ou escreva o título de outra página: ${state.settings.nbAuto === false ? "ligue “Ligar menções automaticamente” no menu ⋯ para conectar sozinho" : "a ligação é criada sozinha ao sair do texto"}. Use <code>[[#</code> para ligar tarefas.</p>`}
+  ${hl.length ? `<div class="nb-fh">🖍 Grifos desta página (${hl.length}) <span class="spacer"></span><button class="btn sm ghost" data-act="nbHl">Ver todos</button></div><div class="nb-hls">${hl.map(h => `<span class="nbh nbk-${h.c}">${esc(h.t)}</span>`).join("")}</div>` : ""}
+  ${bl.length ? `<div class="nb-fh">🔗 Mencionada em (${bl.length})</div><div class="nb-bl">${bl.map(m => `<button type="button" data-act="nbGo" data-id="${m.id}"><b>${m.icon || "📝"} ${esc(nbTitle(m))}</b><small>${esc(nbSnip(m))}</small></button>`).join("")}</div>` : ""}
   ${tk.length ? `<div class="nb-fh">▢ Tarefas ligadas (${tk.length})</div><div class="nb-bl">${tk.map(t => `<button type="button" data-act="open" data-id="${t.id}"><b>${isDone(t) ? "✓ " : ""}${esc(t.title)}</b><small>${esc(col(t.col) ? col(t.col).name : "")}${t.due ? " · " + esc(dueInfo(t) ? dueInfo(t).label : "") : ""}</small></button>`).join("")}</div>` : ""}
-  ${un.length ? `<div class="nb-fh">💬 Menciona o título, sem link (${un.length})</div><div class="nb-bl">${un.map(m => `<div class="nb-ul"><span>${m.icon || "📝"} ${esc(nbTitle(m))}</span><button class="btn sm" data-act="nbLink" data-id="${m.id}" data-v="${n.id}">Vincular</button></div>`).join("")}</div>` : ""}`;
+  ${un.length ? `<div class="nb-fh">💬 Citam o título sem link (${un.length}) <span class="spacer"></span>${un.length > 1 ? `<button class="btn sm ghost" data-act="nbLinkAll" data-v="${n.id}">Vincular todas</button>` : ""}</div><div class="nb-bl">${un.map(m => `<div class="nb-ul"><span>${m.icon || "📝"} ${esc(nbTitle(m))}</span><button class="btn sm" data-act="nbLink" data-id="${m.id}" data-v="${n.id}">Vincular</button></div>`).join("")}</div>` : ""}`;
 }
 function nbEditor() {
   const n = nbGet(NB.sel);
-  if (!n) return `<div class="nb-empty"><div class="nb-big">📓</div><h2>Seu caderno</h2><p class="meta">Escolha uma nota ao lado ou comece algo novo.</p><div class="nb-ebtn"><button class="btn main" data-act="nbNew">${ic("plus")}Nova nota</button><button class="btn" data-act="nbDaily">📔 Diário de hoje</button></div></div>`;
-  const b = nbBook(n.nb), ro = !!n.trashed;
-  return `<div class="nb-bar"><button class="btn sm nb-back" data-act="nbBack" aria-label="Voltar para a lista">‹ Notas</button>
-    <div class="seg nb-seg" role="group" aria-label="Modo de edição"><button class="${NB.mode === "edit" ? "on" : ""}" data-act="nbMode" data-v="edit">Escrever</button><button class="nb-splitbtn ${NB.mode === "split" ? "on" : ""}" data-act="nbMode" data-v="split">Dividir</button><button class="${NB.mode === "read" ? "on" : ""}" data-act="nbMode" data-v="read">Ler</button></div><span class="spacer"></span>
-    ${ro ? "" : `<button class="btn sm nb-ib${n.fav ? " on" : ""}" data-act="nbFav" title="Favorita" aria-label="Favorita" aria-pressed="${!!n.fav}">${n.fav ? "★" : "☆"}</button><button class="btn sm nb-ib${n.pin ? " on" : ""}" data-act="nbPin" title="Fixar no topo da lista" aria-label="Fixar" aria-pressed="${!!n.pin}">📌</button>`}
+  if (!n) return `<div class="nb-empty"><div class="nb-big">📓</div><h2>Seu caderno</h2><p class="meta">Escolha uma página ao lado ou comece algo novo.</p><div class="nb-ebtn"><button class="btn main" data-act="nbNew">${ic("plus")}Nova página</button><button class="btn" data-act="nbDaily">📔 Diário de hoje</button></div></div>`;
+  const b = nbBook(n.nb), ro = !!n.trashed, vis = nbVisual();
+  const R = (v, l, t) => `<button type="button" data-act="nbV" data-v="${v}" title="${t}" aria-label="${t.replace(/ \(.*\)$/, "")}">${l}</button>`;
+  const rib = ro ? "" : `<div class="nb-rib" role="toolbar" aria-label="Formatação">
+    <div class="nb-rg"><select class="inp nb-sty" id="nb-sty" data-in="nbSty" aria-label="Estilo do parágrafo" title="Estilo (Ctrl+Alt+1, 2, 3; Ctrl+Alt+0 volta ao normal)"><option value="p">Normal</option><option value="h1">Título 1</option><option value="h2">Título 2</option><option value="h3">Título 3</option><option value="blockquote">Citação</option><option value="pre">Código</option></select></div>
+    <div class="nb-rg">${R("bold", "<b>N</b>", "Negrito (Ctrl+B)")}${R("italic", "<i>I</i>", "Itálico (Ctrl+I)")}${R("underline", "<u>S</u>", "Sublinhado (Ctrl+U)")}${R("strikeThrough", "<s>ab</s>", "Riscado (Ctrl+Shift+X)")}</div>
+    <div class="nb-rg"><span class="nb-sb">${R("hl", `<span class="nb-hlsw nbh nbk-${nbHlc()}">ab</span>`, "Marca-texto (Ctrl+Alt+H)")}<button type="button" class="nb-dd" data-act="nbPal" data-v="h" title="Cor do marca-texto" aria-label="Escolher cor do marca-texto" aria-haspopup="true">▾</button></span><span class="nb-sb">${R("fc", `<span class="nb-fcsw nbc nbk-${nbFcc()}">A</span>`, "Cor do texto")}<button type="button" class="nb-dd" data-act="nbPal" data-v="c" title="Escolher cor do texto" aria-label="Escolher cor do texto" aria-haspopup="true">▾</button></span>${R("clear", "🧹", "Limpar formatação")}</div>
+    <div class="nb-rg">${R("ul", "•≡", "Marcadores (Ctrl+.)")}${R("ol", "1≡", "Numeração (Ctrl+/)")}${R("todo", "☑", "Lista de tarefas (Ctrl+1)")}${R("outdent", "⇤", "Diminuir recuo (Shift+Tab)")}${R("indent", "⇥", "Aumentar recuo (Tab)")}</div>
+    <div class="nb-rg">${R("callout", "💡", "Caixa de destaque")}${R("table", "▦", "Tabela (Tab cria linha)")}${R("hr", "―", "Linha divisória")}${R("code", "&lt;/&gt;", "Código")}</div>
+    <div class="nb-rg">${R("link", "[[ ]]", "Ligar a outra página (Ctrl+K)")}${R("task", "▢→", "Transformar a linha em tarefa do quadro")}${R("date", "📅", "Data de hoje")}</div></div>`;
+  const tb = ro ? "" : `<div class="nb-tb" role="toolbar" aria-label="Formatação">${[["h1", "H1", "Título 1"], ["h2", "H2", "Título 2"], ["b", "<b>B</b>", "Negrito (Ctrl+B)"], ["i", "<i>I</i>", "Itálico (Ctrl+I)"], ["s", "<s>S</s>", "Riscado"], ["hl", "▐", "Destacar"], ["pal:c", '<span class="nb-tbc">A</span>', "Cor do texto"], ["pal:h", '<span class="nb-tbh">🖍</span>', "Marca-texto colorido"], ["ul", "•", "Lista"], ["ol", "1.", "Lista numerada"], ["todo", "☑", "Checklist"], ["quote", "❝", "Citação"], ["code", "&lt;/&gt;", "Código"], ["callout", "💡", "Destaque"], ["table", "▦", "Tabela"], ["link", "[[ ]]", "Ligar a uma nota (Ctrl+K)"], ["task", "▢→", "Transformar a linha em tarefa do quadro"]].map(([k, l, t]) => k.startsWith("pal:") ? `<button type="button" data-act="nbPal" data-v="${k.slice(4)}" title="${t}" aria-label="${t}" aria-haspopup="true">${l}</button>` : `<button type="button" data-act="nbFmt" data-v="${k}" title="${t}" aria-label="${t}">${l}</button>`).join("")}</div>`;
+  const tf = nbTreeFlat(n.nb);
+  return `<div class="nb-bar"><button class="btn sm nb-back" data-act="nbBack" aria-label="Voltar para a lista">‹ Páginas</button>${nbCrumb(n)}<span class="spacer"></span>
+    <div class="seg nb-seg nb-edm" role="group" aria-label="Tipo de editor"><button class="${vis ? "on" : ""}" data-act="nbEdMode" data-v="ve" title="Editor visual, como no OneNote">Visual</button><button class="${vis ? "" : "on"}" data-act="nbEdMode" data-v="md" title="Editar o texto em Markdown">Markdown</button></div>
+    ${vis ? "" : `<div class="seg nb-seg" role="group" aria-label="Modo de edição"><button class="${NB.mode === "edit" ? "on" : ""}" data-act="nbMode" data-v="edit">Escrever</button><button class="nb-splitbtn ${NB.mode === "split" ? "on" : ""}" data-act="nbMode" data-v="split">Dividir</button><button class="${NB.mode === "read" ? "on" : ""}" data-act="nbMode" data-v="read">Ler</button></div>`}
+    ${ro ? "" : `<button class="btn sm nb-ib${n.fav ? " on" : ""}" data-act="nbFav" title="Favorita" aria-label="Favorita" aria-pressed="${!!n.fav}">${n.fav ? "★" : "☆"}</button><button class="btn sm nb-ib${n.pin ? " on" : ""}" data-act="nbPin" title="Fixar no topo de “Todas as páginas”" aria-label="Fixar" aria-pressed="${!!n.pin}">📌</button>`}
     <button class="btn sm nb-ib" data-act="nbFocus" title="Modo escrita (tela cheia)" aria-label="Modo escrita">⛶</button>
-    <details class="menu nb-more"><summary class="btn sm nb-ib" aria-label="Mais ações">⋯</summary><div class="menu-body"><button data-act="nbCover">🎨 Trocar capa</button><button data-act="nbDup">⧉ Duplicar</button><button data-act="nbExport">⬇ Exportar .md</button><button data-act="nbCopyNote">⎘ Copiar texto</button>${ro ? `<button data-act="nbRestore">↩ Restaurar</button><button data-act="nbPurgeOne">✕ Excluir para sempre</button>` : `<button data-act="nbDel">🗑 Mover para a lixeira</button>`}</div></details></div>
-  <div class="nb-scroll"><div class="nb-ed" data-mode="${NB.mode}">
+    <details class="menu nb-more"><summary class="btn sm nb-ib" aria-label="Mais ações">⋯</summary><div class="menu-body">${ro ? "" : `<button data-act="nbPgSub">↳ Nova subpágina</button>`}<button data-act="nbEdMode" data-v="${vis ? "md" : "ve"}">${vis ? "⌨ Editar em Markdown" : "✎ Voltar ao editor visual"}</button><button data-act="nbCover">🎨 Trocar capa</button><button data-act="nbDup">⧉ Duplicar</button><button data-act="nbExport">⬇ Exportar .md</button><button data-act="nbCopyNote">⎘ Copiar texto (Markdown)</button><button data-act="nbAutoTog">${state.settings.nbAuto === false ? "☐" : "☑"} Ligar menções automaticamente</button>${ro ? `<button data-act="nbRestore">↩ Restaurar</button><button data-act="nbPurgeOne">✕ Excluir para sempre</button>` : `<button data-act="nbDel">🗑 Mover para a lixeira</button>`}</div></details></div>
+  <div class="nb-scroll"><div class="nb-ed" data-mode="${vis ? "ve" : NB.mode}">
     ${n.cover != null ? `<div class="nb-cover" style="--ch:${n.cover}"><button class="btn sm" data-act="nbCover" data-v="x">Remover capa</button></div>` : ""}
     <div class="nb-page">
-    ${ro ? `<div class="nb-trashbar">🗑 Esta nota está na lixeira (apagada sozinha após 30 dias). <button class="btn sm" data-act="nbRestore">Restaurar</button></div>` : ""}
-    <div class="nb-head"><button class="nb-icon" data-act="nbEmo" aria-label="Escolher ícone da nota">${n.icon || (b ? b.icon : "📝")}</button><input class="nb-title" id="nb-title" value="${esc(n.title)}" placeholder="Sem título" data-in="nbTitle" data-id="${n.id}" data-old="${esc(n.title)}" aria-label="Título da nota" ${ro ? "readonly" : ""}></div>
+    ${ro ? `<div class="nb-trashbar">🗑 Esta página está na lixeira (apagada sozinha após 30 dias). <button class="btn sm" data-act="nbRestore">Restaurar</button></div>` : ""}
+    <div class="nb-head"><button class="nb-icon" data-act="nbEmo" aria-label="Escolher ícone da página">${n.icon || (b ? b.icon : "📝")}</button><input class="nb-title" id="nb-title" value="${esc(n.title)}" placeholder="Sem título" data-in="nbTitle" data-id="${n.id}" data-old="${esc(n.title)}" aria-label="Título da página" ${ro ? "readonly" : ""}></div>
     ${NB.emo ? `<div class="nb-emo-g big">${NB_EMO.map(e => `<button type="button" data-act="nbIcon" data-v="${e}">${e}</button>`).join("")}<button type="button" class="btn sm" data-act="nbIcon" data-v="">Padrão</button></div>` : ""}
-    <div class="nb-meta"><select class="inp" data-in="nbMove" aria-label="Caderno da nota" ${ro ? "disabled" : ""}>${state.notebooks.map(x => `<option value="${x.id}" ${x.id === n.nb ? "selected" : ""}>${x.icon} ${esc(x.name)}</option>`).join("")}</select>${nbSecs(n.nb).length ? `<select class="inp" data-in="nbMoveSec" aria-label="Seção da nota" ${ro ? "disabled" : ""}><option value="">Sem seção</option>${nbSecs(n.nb).map(x => `<option value="${x.id}" ${x.id === n.sec ? "selected" : ""}>${esc(x.name)}</option>`).join("")}</select>` : ""}<span>Criada ${new Date(n.created).toLocaleDateString("pt-BR")}</span><span id="nb-stats"></span></div>
-    ${ro ? "" : `<div class="nb-tb" role="toolbar" aria-label="Formatação">${[["h1", "H1", "Título 1"], ["h2", "H2", "Título 2"], ["b", "<b>B</b>", "Negrito (Ctrl+B)"], ["i", "<i>I</i>", "Itálico (Ctrl+I)"], ["s", "<s>S</s>", "Riscado"], ["hl", "▐", "Destacar"], ["pal:c", '<span class="nb-tbc">A</span>', "Cor do texto"], ["pal:h", '<span class="nb-tbh">🖍</span>', "Marca-texto colorido"], ["ul", "•", "Lista"], ["ol", "1.", "Lista numerada"], ["todo", "☑", "Checklist"], ["quote", "❝", "Citação"], ["code", "&lt;/&gt;", "Código"], ["callout", "💡", "Destaque"], ["table", "▦", "Tabela"], ["link", "[[ ]]", "Ligar a uma nota (Ctrl+K)"], ["task", "▢→", "Transformar a linha em tarefa do quadro"]].map(([k, l, t]) => k.startsWith("pal:") ? `<button type="button" data-act="nbPal" data-v="${k.slice(4)}" title="${t}" aria-label="${t}" aria-haspopup="true">${l}</button>` : `<button type="button" data-act="nbFmt" data-v="${k}" title="${t}" aria-label="${t}">${l}</button>`).join("")}</div>`}
-    <div class="nb-split"><div class="nb-edwrap"><textarea id="nb-ta" class="nb-ta" spellcheck="true" placeholder="Comece a escrever…  Digite / para blocos e [[ para ligar notas" aria-label="Texto da nota" ${ro ? "readonly" : ""}>${esc(n.body)}</textarea><div id="nb-menu" class="nb-menu" role="listbox" hidden></div></div><article id="nb-pv" class="nb-pv" aria-label="Pré-visualização"></article></div>
+    <div class="nb-meta"><select class="inp" data-in="nbMove" aria-label="Caderno da página" ${ro ? "disabled" : ""}>${state.notebooks.map(x => `<option value="${x.id}" ${x.id === n.nb ? "selected" : ""}>${x.icon} ${esc(x.name)}</option>`).join("")}</select>${tf.length ? `<select class="inp" data-in="nbMoveSec" aria-label="Seção da página" ${ro ? "disabled" : ""}><option value="">Sem seção</option>${tf.map(([x, d]) => `<option value="${x.id}" ${x.id === n.sec ? "selected" : ""}>${" ".repeat(d)}${d ? "↳ " : ""}${esc(x.name)}</option>`).join("")}</select>` : ""}<span>Criada ${new Date(n.created).toLocaleDateString("pt-BR")}</span><span id="nb-stats"></span></div>
+    ${vis ? `${rib}<div class="nb-vwrap"><div id="nb-ve" class="nb-ve" contenteditable="${ro ? "false" : "true"}" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Texto da página" data-ph="Comece a escrever…  Digite / para blocos e [[ para ligar páginas"></div><div id="nb-menu" class="nb-menu" role="listbox" hidden></div></div>`
+      : `${tb}<div class="nb-split"><div class="nb-edwrap"><textarea id="nb-ta" class="nb-ta" spellcheck="true" placeholder="Comece a escrever…  Digite / para blocos e [[ para ligar notas" aria-label="Texto da nota" ${ro ? "readonly" : ""}>${esc(n.body)}</textarea><div id="nb-menu" class="nb-menu" role="listbox" hidden></div></div><article id="nb-pv" class="nb-pv" aria-label="Pré-visualização"></article></div>`}
     <div class="nb-foot" id="nb-foot"></div></div></div></div>`;
 }
 function renderNotes() {
@@ -4085,10 +4614,13 @@ function renderNotes() {
   const desk = matchMedia("(min-width: 761px)").matches, L = nbList();
   if (!NB.sel || !nbGet(NB.sel) || (nbGet(NB.sel).trashed && NB.nb !== "trash")) NB.sel = desk && L[0] ? L[0].id : null;
   if (!NB.sel) NB.pane = "list";
-  $("#view").innerHTML = `<div class="nb${ui.en}${NB.focus ? " focus" : ""}${NB.side ? " side-open" : ""}" data-pane="${NB.pane}"><aside class="nb-side">${nbSide()}</aside><section class="nb-list">${nbListHtml()}</section><section class="nb-main">${NB.graph ? nbGraphHtml() : nbEditor()}</section><div class="nb-scrim" data-act="nbSide"></div></div>`;
-  if (NB.graph) nbGraphStart(); else nbBind();
+  const S = state.settings, w1 = S.nbW1 ?? (innerWidth < 1100 ? 210 : 236), w2 = S.nbW2 ?? (innerWidth < 1100 ? 270 : 316);
+  $("#view").innerHTML = `<div class="nb${ui.en}${NB.focus ? " focus" : ""}${NB.side ? " side-open" : ""}${w1 ? "" : " nside"}${w2 ? "" : " nlist"}" data-pane="${NB.pane}" style="--nbw1:${w1}px;--nbw2:${w2}px"><aside class="nb-side">${nbSide()}</aside><section class="nb-list">${nbListHtml()}</section><section class="nb-main">${NB.graph === "hl" ? nbHlHtml() : NB.graph ? nbGraphHtml() : nbEditor()}</section><div class="nb-scrim" data-act="nbSide"></div><div class="nb-rz" data-rz="1" role="separator" aria-orientation="vertical" aria-label="Largura dos cadernos (arraste; duplo clique volta ao padrão)" tabindex="0" title="Arraste para ajustar · duplo clique volta ao padrão"></div><div class="nb-rz" data-rz="2" role="separator" aria-orientation="vertical" aria-label="Largura da lista de páginas (arraste; duplo clique volta ao padrão)" tabindex="0" title="Arraste para ajustar · duplo clique volta ao padrão"></div></div>`;
+  if (NB.graph === true) nbGraphStart(); else if (!NB.graph) nbBind();
 }
 function nbBind() {
+  const tt = $("#nb-title"); if (tt) tt.addEventListener("keydown", e => { if (e.key === "Enter" || (e.key === "ArrowDown" && !e.shiftKey)) { e.preventDefault(); const v = $("#nb-ve"), a = $("#nb-ta"); if (v) { v.focus(); nbVeCaret(v.firstElementChild || v); } else if (a) { a.focus(); a.setSelectionRange(0, 0); } } });
+  if (nbVisual()) return nbVeBind();
   const n = nbGet(NB.sel), ta = $("#nb-ta"); if (!n || !ta) return; nbPaint(true);
   ta.addEventListener("input", nbOnInput); ta.addEventListener("keydown", nbKey);
   ta.addEventListener("click", () => nbMenuClose()); ta.addEventListener("blur", () => setTimeout(nbMenuClose, 150));
@@ -4101,7 +4633,7 @@ function nbFit() { const ta = $("#nb-ta"); if (ta) { ta.style.height = "auto"; t
 function nbStats(n) { const w = nbWords(n.body), tk = (n.body.match(/^\s*[-*+]\s+\[[ xX]\]/gm) || []).length, dn = (n.body.match(/^\s*[-*+]\s+\[[xX]\]/gm) || []).length, el = $("#nb-stats"); if (el) el.textContent = `${w} palavra${w === 1 ? "" : "s"} · ${Math.max(1, Math.ceil(w / 200))} min de leitura${tk ? ` · ☑ ${dn}/${tk}` : ""}`; }
 function nbPaint(full) {
   const n = nbGet(NB.sel); if (!n) return; const pv = $("#nb-pv"); if (pv && NB.mode !== "edit") pv.innerHTML = nbMd(n.body);
-  nbImgFill(pv); nbStats(n); nbFit(); const f = $("#nb-foot"); if (f) f.innerHTML = nbFoot(n); if (!full) { const l = $("#nb-items"); if (l) l.innerHTML = nbItems(); }
+  nbImgFill(pv); nbStats(n); nbFit(); const f = $("#nb-foot"); if (f) f.innerHTML = nbFoot(n); if (!full) { const l = $("#nb-items"), fo = document.activeElement; if (l && !(fo && l.contains(fo))) l.innerHTML = nbItems(); }
 }
 const nbSoon = (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => { nbPaint(); save(); }, 220); }; })();
 function nbOnInput() { const n = nbGet(NB.sel), ta = $("#nb-ta"); if (!n || !ta || n.trashed) return; n.body = ta.value; n.updated = Date.now(); nbFit(); nbMenuCheck(ta); nbSoon(); }
@@ -4117,6 +4649,7 @@ function nbPalOpen(btn, kind) {
   p.style.left = Math.max(8, Math.min(r.left, innerWidth - p.offsetWidth - 8)) + "px"; p.style.top = Math.min(r.bottom + 6, Math.max(8, innerHeight - p.offsetHeight - 8)) + "px";
 }
 function nbColor(kind, name) {
+  if ($("#nb-ve")) return nbVeColor(kind, name);
   const ta = $("#nb-ta"); if (!ta || ta.readOnly) return; ta.focus(); const tg = kind === "c" ? "cor" : "fundo", v = ta.value; let s = ta.selectionStart, e = ta.selectionEnd, sel = v.slice(s, e);
   const open = new RegExp("^\\[" + tg + "=[a-zà-ú]+\\]"), close = "[/" + tg + "]", op = "[" + tg + "=" + name + "]";
   const before = v.slice(0, s).match(new RegExp("\\[" + tg + "=[a-zà-ú]+\\]$")), afterOk = v.slice(e, e + close.length) === close;
@@ -4180,12 +4713,14 @@ function nbMenuCheck(ta) {
 function nbMenuPaint(ta) {
   const el = $("#nb-menu"), m = NB.menu; if (!el || !m) return; el.hidden = false;
   el.innerHTML = `<div class="nb-mh">${m.kind === "slash" ? "Blocos" : "Ligar a…"}</div>` + m.items.map((it, i) => `<button type="button" role="option" class="${i === m.i ? "on" : ""}" data-act="nbPick" data-i="${i}"><span>${it.i}</span>${esc(it.n)}</button>`).join("");
-  const xy = nbCaret(ta || $("#nb-ta")), w = el.parentNode.clientWidth; el.style.left = Math.max(0, Math.min(xy.x, w - 250)) + "px"; el.style.top = xy.y + 4 + "px";
+  let xy; if (m.ve) { const s = getSelection(); let rc = s.rangeCount ? s.getRangeAt(0).getBoundingClientRect() : null; if (!rc || (!rc.top && !rc.left)) rc = (s.anchorNode && s.anchorNode.parentElement || el.parentNode).getBoundingClientRect(); const wr = el.parentNode.getBoundingClientRect(); xy = { x: rc.left - wr.left, y: rc.bottom - wr.top }; } else xy = nbCaret(ta || $("#nb-ta"));
+  const w = el.parentNode.clientWidth; el.style.left = Math.max(0, Math.min(xy.x, w - 250)) + "px"; el.style.top = xy.y + 4 + "px";
   const r = el.getBoundingClientRect(), vh = innerHeight; if (r.bottom > vh - 8) el.style.top = Math.max(0, xy.y - r.height - 30) + "px";
   const on = $(".on", el); if (on) on.scrollIntoView({ block: "nearest" });
 }
 function nbMenuClose() { NB.menu = null; const el = $("#nb-menu"); if (el) el.hidden = true; }
 function nbPick(i) {
+  if (NB.menu && NB.menu.ve) return nbVePick(i);
   const m = NB.menu; if (!m || !m.items[i]) return; const it = m.items[i], ta = $("#nb-ta"); nbMenuClose(); if (!ta) return; ta.focus(); nbDel(ta, m.from, ta.selectionStart);
   if (m.kind === "link") nbIns(ta, it.ins); else nbFmt(it.f);
 }
@@ -4195,9 +4730,9 @@ function nbPick(i) {
 const nbSug = id => ({ nb_diario: ["Trabalho", "Pessoal", "Ideias"], nb_trabalho: ["Reuniões", "Projetos", "Chamados"], nb_pessoal: ["Casa", "Finanças", "Saúde", "Viagens"], nb_faculdade: ["Matérias", "Provas", "Trabalhos"] }[id]) || ["Geral", "Ideias"];
 function nbCtxClose() { const m = $("#nbctx"); if (m) m.hidden = true; }
 function nbClipSet(n, cut) { NB.clip = { id: n.id, cut: !!cut }; try { navigator.clipboard.writeText(nbMdFile(n)).catch(() => {}); } catch {} toast(cut ? "Nota recortada. Use Colar na seção de destino" : "Nota copiada. Use Colar na seção de destino"); }
-function nbWhere(nbId, secId) { const b = nbBook(nbId), x = secId && state.nsec.find(y => y.id === secId); return (b ? b.name : "") + (x ? " › " + x.name : ""); }
+function nbWhere(nbId, secId) { const b = nbBook(nbId); return [b ? b.name : "", ...nbSecPath(secId).map(x => x.name)].filter(Boolean).join(" › "); }
 function nbCopyTo(n, nbId, secId, dup) {
-  const now = Date.now(), c = Object.assign(JSON.parse(JSON.stringify(n)), { id: "nt_" + uid(), nb: nbId, sec: secId, created: now, updated: now, pin: false, trashed: null, date: undefined });
+  const now = Date.now(), c = Object.assign(JSON.parse(JSON.stringify(n)), { id: "nt_" + uid(), nb: nbId, sec: secId, created: now, updated: now, pin: false, trashed: null, date: undefined, lvl: 0, ord: nbNextOrd(nbId, secId) });
   if (dup || (n.nb === nbId && (n.sec || "") === secId)) c.title = nbTitle(n) + " (cópia)";
   state.notes.unshift(c); save(); render(); toast("Cópia criada em " + nbWhere(nbId, secId), "Abrir", () => nbShow(c.id));
 }
@@ -4205,9 +4740,10 @@ function nbMoveTo(id, nbId, secId, copy) {
   const n = nbGet(id); if (!n || !nbBook(nbId)) return; if (secId && !state.nsec.some(x => x.id === secId && x.nb === nbId)) secId = "";
   if (copy) return nbCopyTo(n, nbId, secId, false);
   if (n.nb === nbId && (n.sec || "") === secId && !n.trashed) return;
-  const old = { nb: n.nb, sec: n.sec || "", trashed: n.trashed, updated: n.updated };
-  n.nb = nbId; n.sec = secId; n.trashed = null; n.updated = Date.now(); save(); render();
-  toast("Movida para " + nbWhere(nbId, secId), "Desfazer", () => { Object.assign(n, old); save(); render(); });
+  const a = n.trashed ? [] : nbPages(n.nb, n.sec || ""), i = a.indexOf(n), blk = i < 0 ? [n] : a.slice(i, nbBlockEnd(a, i)), base = n.lvl || 0, o = nbNextOrd(nbId, secId), now = Date.now();
+  const old = blk.map(x => ({ x, v: { nb: x.nb, sec: x.sec || "", trashed: x.trashed, updated: x.updated, lvl: x.lvl, ord: x.ord } }));
+  blk.forEach((x, k) => { x.nb = nbId; x.sec = secId; x.trashed = null; x.updated = now; x.lvl = Math.max(0, (x.lvl || 0) - base); x.ord = o + k; }); save(); render();
+  toast((blk.length > 1 ? `Movida com ${blk.length - 1} subpágina${blk.length > 2 ? "s" : ""} para ` : "Movida para ") + nbWhere(nbId, secId), "Desfazer", () => { old.forEach(({ x, v }) => Object.assign(x, v)); save(); render(); });
 }
 function nbTrashNote(n) { n.trashed = Date.now(); if (NB.sel === n.id) NB.sel = null; save(); render(); toast("Nota movida para a lixeira", "Desfazer", () => { n.trashed = null; save(); render(); }); }
 function nbPaste(nbId, secId) {
@@ -4229,7 +4765,8 @@ function nbCtxNote(id, x, y) {
   else {
     h += b("open", "📖", "Abrir") + b("fav", n.fav ? "★" : "☆", n.fav ? "Tirar dos favoritos" : "Favoritar") + b("pin", "📌", n.pin ? "Desafixar" : "Fixar no topo") + "<hr>"
       + b("cut", "✂", "Recortar") + b("copy", "⧉", "Copiar") + b("dup", "➕", "Duplicar") + b("paste", "📋", "Colar em " + esc(nbWhere(tg.nb, tg.sec)), tg.nb, tg.sec) + "<hr>"
-      + `<span class="lbl">Mover para</span><div class="nbc-mv">${state.notebooks.map(k => `<button type="button" role="menuitem" class="${n.nb === k.id && !n.sec ? "on" : ""}" data-act="nbC" data-k="mv" data-v="${k.id}"><span class="nbc-i">${k.icon}</span>${esc(k.name)}</button>${nbSecs(k.id).map(x => `<button type="button" role="menuitem" class="sub${n.sec === x.id ? " on" : ""}" style="--ch:${x.hue}" data-act="nbC" data-k="mv" data-v="${k.id}" data-w="${x.id}">${esc(x.name)}</button>`).join("")}`).join("")}</div><hr>`
+      + (n.sec !== undefined && nbPgCtx(n.id) ? b("pgsub", "↳", "Nova subpágina") + b("pglv", "⇥", "Tornar subpágina", 1) + (n.lvl ? b("pglv", "⇤", "Promover (subir um nível)", -1) : "") + "<hr>" : "")
+      + `<span class="lbl">Mover para</span><div class="nbc-mv">${state.notebooks.map(k => `<button type="button" role="menuitem" class="${n.nb === k.id && !n.sec ? "on" : ""}" data-act="nbC" data-k="mv" data-v="${k.id}"><span class="nbc-i">${k.icon}</span>${esc(k.name)}</button>${nbTreeFlat(k.id).map(([x, d]) => `<button type="button" role="menuitem" class="sub${n.sec === x.id ? " on" : ""}" style="--ch:${x.hue};--d:${d}" data-act="nbC" data-k="mv" data-v="${k.id}" data-w="${x.id}">${esc(x.name)}</button>`).join("")}`).join("")}</div><hr>`
       + b("exp", "⬇", "Exportar .md") + b("del", "🗑", "Excluir", undefined, undefined, "danger");
   }
   nbCtxOpen(h, x, y);
@@ -4238,15 +4775,16 @@ function nbTarget() { const nbId = state.notebooks.some(b => b.id === NB.nb) ? N
 function nbCtxSec(id, x, y) {
   const s = state.nsec.find(k => k.id === id); if (!s) return; NB.ctx = { id: null, nb: s.nb, sec: s.id };
   const b = (k, i, l, v, w, cls) => `<button type="button" role="menuitem"${cls ? ` class="${cls}"` : ""} data-act="nbC" data-k="${k}"${v !== undefined ? ` data-v="${v}"` : ""}${w !== undefined ? ` data-w="${w}"` : ""}><span class="nbc-i">${i}</span>${l}</button>`;
-  nbCtxOpen(`<div class="ctx-t" style="--pc:oklch(.6 .14 ${s.hue})">${esc(s.name)}</div>` + b("new", "➕", "Nova nota aqui", s.nb, s.id) + b("paste", "📋", "Colar nota aqui", s.nb, s.id) + "<hr>" + b("secedit", "✎", "Renomear / cor", s.id) + b("secmv", "◀", "Mover para a esquerda", s.id, -1) + b("secmv", "▶", "Mover para a direita", s.id, 1) + b("secdel", "🗑", "Excluir seção", s.id, undefined, "danger"), x, y);
+  const d = nbDepth(s), lv = nbLvName(d);
+  nbCtxOpen(`<div class="ctx-t" style="--pc:oklch(.6 .14 ${s.hue})">${lv}: ${esc(s.name)}</div>` + b("new", "➕", "Nova página aqui", s.nb, s.id) + b("paste", "📋", "Colar página aqui", s.nb, s.id) + (d < 2 ? b("secadd", "🗂️", "Nova " + nbLvName(d + 1).toLowerCase() + " dentro", s.id, s.nb) : "") + "<hr>" + b("secedit", "✎", "Renomear / cor", s.id) + b("secmv", "↑", "Subir na lista", s.id, -1) + b("secmv", "↓", "Descer na lista", s.id, 1) + (d ? b("seclv", "⇤", "Subir um nível", s.id, -1) : "") + (d < 2 ? b("seclv", "⇥", "Colocar dentro da de cima", s.id, 1) : "") + b("secdel", "🗑", "Excluir " + lv.toLowerCase(), s.id, undefined, "danger"), x, y);
 }
 function nbCtxBook(id, x, y) {
   const bk = nbBook(id); if (!bk) return; NB.ctx = { id: null, nb: id, sec: "" };
   const b = (k, i, l, v, w, cls) => `<button type="button" role="menuitem"${cls ? ` class="${cls}"` : ""} data-act="nbC" data-k="${k}"${v !== undefined ? ` data-v="${v}"` : ""}${w !== undefined ? ` data-w="${w}"` : ""}><span class="nbc-i">${i}</span>${l}</button>`;
-  const falt = nbSug(id).filter(z => !nbSecs(id).some(y => y.name === z));
-  nbCtxOpen(`<div class="ctx-t" style="--pc:oklch(.6 .14 ${bk.hue})">${bk.icon} ${esc(bk.name)}</div>` + b("bopen", "📖", "Abrir caderno", id) + b("bsec", "🗂️", "Adicionar divisória (aba)", id)
-    + (falt.length ? b("bsug", "✨", "Criar divisórias sugeridas (" + falt.map(esc).join(", ") + ")", id) : "") + "<hr>"
-    + b("new", "➕", "Nova nota neste caderno", id, "") + b("paste", "📋", "Colar nota aqui", id, "") + "<hr>"
+  const falt = nbKids(id, "").length ? [] : nbSug(id);
+  nbCtxOpen(`<div class="ctx-t" style="--pc:oklch(.6 .14 ${bk.hue})">${bk.icon} ${esc(bk.name)}</div>` + b("bopen", "📖", "Abrir caderno", id) + b("bsec", "🗂️", "Adicionar seção", id)
+    + (falt.length ? b("bsug", "✨", "Criar seções sugeridas (" + falt.map(esc).join(", ") + ")", id) : "") + "<hr>"
+    + b("new", "➕", "Nova página neste caderno", id, "") + b("paste", "📋", "Colar página aqui", id, "") + "<hr>"
     + b("bedit", "✎", "Renomear / ícone / cor", id) + b("bdel", "🗑", "Excluir caderno", id, undefined, "danger"), x, y);
 }
 function nbCtxList(x, y) { const tg = nbTarget(); NB.ctx = { id: null, nb: tg.nb, sec: tg.sec }; const w = esc(nbWhere(tg.nb, tg.sec));
@@ -4255,23 +4793,24 @@ function nbCtxList(x, y) { const tg = nbTarget(); NB.ctx = { id: null, nb: tg.nb
 /* destino de um arraste: devolve {nb, sec} | {fav} | {trash} | null */
 function nbDropTarget(el) {
   if (!el) return null; const a = el.dataset.act, id = el.dataset.id;
-  if (a === "nbSec") { if (id === "") return null; if (id === "none") return { nb: NB.nb, sec: "" }; const s = state.nsec.find(k => k.id === id); return s ? { nb: s.nb, sec: s.id } : null; }
+  if (a === "nbSec") { if (id === "") return el.dataset.nb && nbBook(el.dataset.nb) ? { nb: el.dataset.nb, sec: "" } : null; if (id === "none") { const k = el.dataset.nb || NB.nb; return nbBook(k) ? { nb: k, sec: "" } : null; } const s = nbSecById(id); return s ? { nb: s.nb, sec: s.id } : null; }
   if (a === "nbBook") { if (id === "trash") return { trash: 1 }; if (id === "fav") return { fav: 1 }; if (id === "all") return null; return nbBook(id) ? { nb: id, sec: "" } : null; }
   return null;
 }
 (function nbDnd() {
   let dragId = null, lp = 0, lpT = 0;
-  const tgt = e => e.target.closest && e.target.closest(".nb-tab[data-act='nbSec'], .nb-row[data-act='nbBook'], .nb-row.sub[data-act='nbSec']");
-  const clr = () => $$(".dropt").forEach(x => x.classList.remove("dropt"));
+  const tgt = e => e.target.closest && e.target.closest(".nb-tab[data-act='nbSec'], .nb-row[data-act='nbBook'], .nb-row.sub[data-act='nbSec'], .nb-chip[data-act='nbSec']");
+  const clr = () => $$(".dropt, .dropb, .dropa, .dropc").forEach(x => x.classList.remove("dropt", "dropb", "dropa", "dropc"));
+  const pgT = e => { if (!nbHier()) return null; const it = e.target.closest && e.target.closest(".nb-item.pg"); if (!it || it.dataset.id === dragId) return null; const c = nbPgCtx(dragId); if (c && c.a.slice(c.i, c.e).some(x => x.id === it.dataset.id)) return null; const r = it.getBoundingClientRect(), lv = +(getComputedStyle(it).getPropertyValue("--lv") || 0); return { it, pos: e.clientY < r.top + r.height / 2 ? "b" : e.clientX > r.left + 70 + lv * 18 ? "c" : "a" }; };
   document.addEventListener("dragstart", e => { const it = e.target.closest && e.target.closest(".nb-item"); if (!it || it.getAttribute("draggable") !== "true") return; dragId = it.dataset.id; nbCtxClose(); try { e.dataTransfer.setData("text/plain", "orbita-nb:" + dragId); e.dataTransfer.effectAllowed = "copyMove"; } catch {} it.classList.add("dragging"); const nv = $(".nb-nav"); if (nv) nv.classList.add("dragging"); });
   document.addEventListener("dragend", () => { dragId = null; clr(); $$(".nb-item.dragging").forEach(x => x.classList.remove("dragging")); const nv = $(".nb-nav"); if (nv) nv.classList.remove("dragging"); });
-  document.addEventListener("dragover", e => { if (!dragId) return; const t = tgt(e); clr(); if (t && nbDropTarget(t)) { e.preventDefault(); e.dataTransfer.dropEffect = e.ctrlKey ? "copy" : "move"; t.classList.add("dropt"); } });
-  document.addEventListener("drop", e => { if (!dragId) return; const t = tgt(e), d = nbDropTarget(t), id = dragId; clr(); if (!d) return; e.preventDefault(); dragId = null;
+  document.addEventListener("dragover", e => { if (!dragId) return; const p = pgT(e); clr(); if (p) { e.preventDefault(); e.dataTransfer.dropEffect = "move"; p.it.classList.add("drop" + p.pos); return; } const t = tgt(e); if (t && nbDropTarget(t)) { e.preventDefault(); e.dataTransfer.dropEffect = e.ctrlKey ? "copy" : "move"; t.classList.add("dropt"); } });
+  document.addEventListener("drop", e => { if (!dragId) return; const p = pgT(e); if (p) { const id = dragId; clr(); e.preventDefault(); dragId = null; return nbPgDrop(id, p.it.dataset.id, p.pos); } const t = tgt(e), d = nbDropTarget(t), id = dragId; clr(); if (!d) return; e.preventDefault(); dragId = null;
     if (d.trash) { const n = nbGet(id); if (n) nbTrashNote(n); } else if (d.fav) { const n = nbGet(id); if (n) { n.fav = true; save(); render(); toast("Nota nos favoritos"); } } else nbMoveTo(id, d.nb, d.sec, e.ctrlKey);
     const nv = $(".nb-nav"); if (nv) nv.classList.remove("dragging"); });
   document.addEventListener("contextmenu", e => {
-    if (ui.view !== "notas" || e.target.closest("input,textarea,#nb-ta")) return;
-    const it = e.target.closest(".nb-item"), tb = e.target.closest(".nb-tab[data-act='nbSec']"), sr = e.target.closest(".nb-row.sub[data-act='nbSec']"), ls = e.target.closest("#nb-items, .nb-lh");
+    if (ui.view !== "notas" || e.target.closest("input,textarea,#nb-ta,#nb-ve")) return;
+    const it = e.target.closest(".nb-item"), tb = e.target.closest(".nb-tab[data-act='nbSec'], .nb-chip[data-act='nbSec']"), sr = e.target.closest(".nb-row.sub[data-act='nbSec']"), ls = e.target.closest("#nb-items, .nb-lh");
     const bk = e.target.closest(".nb-brow, .nb-row[data-act='nbBook']"), bkId = bk && (bk.dataset.id || (bk.querySelector("[data-act='nbBook']") || {}).dataset && bk.querySelector("[data-act='nbBook']").dataset.id);
     if (bk && bkId && nbBook(bkId)) { e.preventDefault(); nbCtxBook(bkId, e.clientX, e.clientY); return; }
     if (it) { e.preventDefault(); nbCtxNote(it.dataset.id, e.clientX, e.clientY); }
@@ -4287,9 +4826,10 @@ function nbDropTarget(el) {
 })();
 function nbNew(k, props) {
   const t = NB_TPL.find(x => x.k === k) || NB_TPL[0], now = Date.now(), nbId = props && props.nb || t.nb || (state.notebooks.some(b => b.id === NB.nb) ? NB.nb : "nb_pessoal"), n = Object.assign({ id: "nt_" + uid(), title: nbFill(t.title || ""), body: nbFill(t.body), nb: nbBook(nbId) ? nbId : state.notebooks[0].id, sec: (nbId === NB.nb && NB.sec && NB.sec !== "none" && nbSecs(nbId).some(x => x.id === NB.sec)) ? NB.sec : "", tags: [], icon: "", cover: null, fav: false, pin: false, created: now, updated: now }, props || {});
-  state.notes.unshift(n); save(); nbShow(n.id, true); return n;
+  if (n.after) { const af = n.after; delete n.after; state.notes.unshift(n); nbPlace(n, af, n.lvl); } else { if (n.ord == null) n.ord = nbNextOrd(n.nb, n.sec); state.notes.unshift(n); }
+  save(); nbShow(n.id, true); return n;
 }
-function nbShow(id, fresh) { const n = nbGet(id); if (!n) return; NB.sel = id; NB.graph = false; NB.pane = "edit"; NB.side = false; NB.tpl = false; NB.emo = false; NB.fresh = !!fresh; if (n.trashed) NB.nb = "trash"; else if (NB.nb !== "all" && NB.nb !== "fav" && NB.nb !== n.nb) NB.nb = "all"; NB.q = ""; NB.tag = ""; if (ui.view !== "notas") location.hash = "notas"; else render(); }
+function nbShow(id, fresh) { const n = nbGet(id); if (!n) return; NB.sel = id; NB.graph = false; NB.pane = "edit"; NB.side = false; NB.tpl = false; NB.emo = false; NB.fresh = !!fresh; if (n.trashed) NB.nb = "trash"; else if (NB.nb !== "all" && NB.nb !== "fav" && (NB.nb !== n.nb || (NB.sec && nbHier() && nbCont() !== (n.sec || "")))) { NB.nb = n.nb; NB.sec = n.sec || (nbKids(n.nb, "").length ? "none" : ""); } NB.q = ""; NB.tag = ""; if (ui.view !== "notas") location.hash = "notas"; else render(); }
 function nbDaily(key) {
   key = key || dkey(Date.now()); let n = nbLive().find(x => x.date === key);
   if (!n) { n = nbNew("diario", { title: nbDateLong(key), date: key, nb: nbBook("nb_diario") ? "nb_diario" : state.notebooks[0].id, icon: "📔", cover: null }); return; }
@@ -4305,7 +4845,7 @@ function nbImportText(name, txt, dest) {
   if (dest && dest.nb) { nb = dest.nb; sec = dest.sec || ""; }
   if (!nb) nb = state.notebooks.some(b => b.id === NB.nb) ? NB.nb : (state.notebooks.find(b => b.id === "nb_pessoal") || state.notebooks[0] || {}).id;
   if (!sec && !dest && NB.sec && state.nsec.some(k => k.id === NB.sec && k.nb === nb)) sec = NB.sec;
-  const now = Date.now(), n = { id: "nt_" + uid(), title, body, nb, sec, tags, icon: "", cover: null, fav: false, pin: false, created: created || now, updated: now }; state.notes.unshift(n); return n;
+  const now = Date.now(), n = { id: "nt_" + uid(), title, body, nb, sec, tags, icon: "", cover: null, fav: false, pin: false, created: created || now, updated: now, lvl: 0, ord: nbNextOrd(nb, sec) }; state.notes.unshift(n); return n;
 }
 /* arrastar arquivos .md / .txt para o Notebook cria notas (soltar sobre um caderno ou seção coloca a nota lá) */
 (function () {
@@ -4351,9 +4891,32 @@ function nbGraphStart() {
   svg.onpointerleave = () => { svg.classList.remove("hov"); $$(".hi", svg).forEach(x => x.classList.remove("hi")); };
 }
 document.addEventListener("click", e => { const p = $("#nbpal"); if (p && !p.hidden && !e.target.closest("#nbpal, [data-act='nbPal']")) nbPalClose(); }, true);
-document.addEventListener("mousedown", e => { if (e.target.closest("#nb-menu, .nb-tb, .nb-emo-g button, #nbpal")) e.preventDefault(); });
+document.addEventListener("mousedown", e => { if (e.target.closest("#nb-menu, .nb-tb, .nb-emo-g button, #nbpal, .nb-rib button")) e.preventDefault(); });
 
 const nbSideRefresh = () => { const a = $(".nb-side"); if (a) a.innerHTML = nbSide(); };
+/* teclado na lista de páginas: Tab/Shift+Tab recuam, Alt+↑/↓ reordenam, ↑/↓ navegam */
+document.addEventListener("keydown", e => {
+  if (ui.view !== "notas") return; const t = e.target;
+  if (t && t.id && t.id.startsWith("nbsec_") && e.key === "Enter") { e.preventDefault(); return acts.nbSecEdit({ dataset: { id: t.id.slice(6) } }); }
+  const rz = t && t.closest && t.closest(".nb-rz"); if (rz && (e.key === "ArrowLeft" || e.key === "ArrowRight")) { e.preventDefault(); const k = rz.dataset.rz === "1" ? "nbW1" : "nbW2", cur = state.settings[k] ?? (k === "nbW1" ? 236 : 316); state.settings[k] = clamp(cur + (e.key === "ArrowRight" ? 16 : -16), k === "nbW1" ? 150 : 190, k === "nbW1" ? 460 : 620); save(); render(); const r2 = $(`.nb-rz[data-rz="${rz.dataset.rz}"]`); if (r2) r2.focus(); return; }
+  const it = t && t.closest && t.closest(".nb-item"); if (!it || t !== it) return;
+  if (e.key === "Tab" && nbHier()) { e.preventDefault(); NB.sel = it.dataset.id; return nbPgLv(it.dataset.id, e.shiftKey ? -1 : 1); }
+  if (e.altKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) { e.preventDefault(); if (nbHier()) { NB.sel = it.dataset.id; nbPgMv(it.dataset.id, e.key === "ArrowUp" ? -1 : 1); } return; }
+  if (!e.altKey && !e.ctrlKey && (e.key === "ArrowUp" || e.key === "ArrowDown")) { e.preventDefault(); const all = $$(".nb-item"), nx = all[all.indexOf(it) + (e.key === "ArrowUp" ? -1 : 1)]; if (nx) nx.focus(); }
+});
+/* alças para redimensionar as colunas do Notebook (como no OneNote) */
+(function nbRz() {
+  let d = null;
+  document.addEventListener("pointerdown", e => { const h = e.target.closest && e.target.closest(".nb-rz"); if (!h || e.button > 0) return; e.preventDefault(); const nb = h.closest(".nb"), cs = getComputedStyle(nb); d = { k: h.dataset.rz, x: e.clientX, w1: parseFloat(cs.getPropertyValue("--nbw1")) || 0, w2: parseFloat(cs.getPropertyValue("--nbw2")) || 0, nb, h, c: null }; try { h.setPointerCapture(e.pointerId); } catch {} h.classList.add("on"); nb.classList.add("rzing"); });
+  document.addEventListener("pointermove", e => { if (!d) return; const dx = e.clientX - d.x, tot = d.nb.clientWidth; let w1 = d.w1, w2 = d.w2;
+    if (d.k === "1") w1 = d.w1 + dx; else w2 = d.w2 + dx;
+    w1 = w1 < 100 ? 0 : clamp(w1, 150, 460); w2 = w2 < 110 ? 0 : clamp(w2, 190, 620);
+    if (tot - w1 - w2 < 380) { if (d.k === "1") w1 = Math.max(0, tot - 380 - w2); else w2 = Math.max(0, tot - 380 - w1); }
+    d.nb.style.setProperty("--nbw1", w1 + "px"); d.nb.style.setProperty("--nbw2", w2 + "px"); d.nb.classList.toggle("nside", !w1); d.nb.classList.toggle("nlist", !w2); d.c = [w1, w2]; });
+  const end = () => { if (!d) return; const c = d.c; d.h.classList.remove("on"); d.nb.classList.remove("rzing"); d = null; if (c) { state.settings.nbW1 = c[0]; state.settings.nbW2 = c[1]; save(); if (!c[0] || !c[1]) toast(!c[0] ? "Cadernos ocultos: arraste a borda ou use ☰ para mostrar" : "Lista de páginas oculta: arraste a borda ou use ‹ Páginas para mostrar"); } };
+  document.addEventListener("pointerup", end); document.addEventListener("pointercancel", end);
+  document.addEventListener("dblclick", e => { const h = e.target.closest && e.target.closest(".nb-rz"); if (!h) return; delete state.settings[h.dataset.rz === "1" ? "nbW1" : "nbW2"]; save(); render(); });
+})();
 const nbReEsc = x => String(x).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /* ---------- configurações, ajuda, pendências ---------- */
@@ -5131,22 +5694,42 @@ const acts = {
     if (k === "rest" && n) { n.trashed = null; save(); render(); return toast("Nota restaurada"); }
     if (k === "kill" && n) { snapshotUndo("Nota apagada de vez"); tomb(n.id); state.notes = state.notes.filter(x => x !== n); if (NB.sel === n.id) NB.sel = null; save(); return render(); }
     if (k === "bopen") return acts.nbBook({ dataset: { id: v } });
-    if (k === "bsec") { acts.nbBook({ dataset: { id: v } }); return acts.nbSecAdd(); }
-    if (k === "bsug") { acts.nbBook({ dataset: { id: v } }); return acts.nbSecQuick({ dataset: { v: nbSug(v).filter(x => !nbSecs(v).some(y => y.name === x)).join("|") } }); }
+    if (k === "bsec") return acts.nbSecAdd({ dataset: { p: "", nb: v } });
+    if (k === "bsug") { acts.nbBook({ dataset: { id: v } }); return acts.nbSecQuick({ dataset: { v: nbSug(v).join("|") } }); }
     if (k === "bedit") { NB.editBook = v; NB.side = true; return render(); }
     if (k === "bdel") return acts.nbBookDel({ dataset: { id: v } });
     if (k === "secedit") { NB.sec = v; NB.editSec = v; NB.pane = "list"; NB.sel = null; return render(); }
     if (k === "secmv") return acts.nbSecMove({ dataset: { id: v, d: w } });
     if (k === "secdel") return acts.nbSecDel({ dataset: { id: v } });
+    if (k === "secadd") return acts.nbSecAdd({ dataset: { p: v, nb: w } });
+    if (k === "seclv") return acts.nbSecLv({ dataset: { id: v, d: w } });
+    if (k === "pgsub" && n) { NB.sel = n.id; return acts.nbPgSub(); }
+    if (k === "pglv" && n) return nbPgLv(n.id, +v);
   },
-  nbSec: el => { NB.sec = el.dataset.id; NB.editSec = null; NB.pane = "list"; NB.sel = null; render(); },
-  nbSecQuick: el => { const b = nbBook(NB.nb); if (!b) return; const names = (el.dataset.v || "").split("|").filter(Boolean); if (!names.length) return; snapshotUndo(names.length > 1 ? "Divisórias criadas em " + b.name : "Divisória “" + names[0] + "” criada"); let first = null; names.forEach(nm => { const x = { id: "ns_" + uid(), nb: b.id, name: nm, hue: NB_COV[(nbSecs(b.id).length + 1) % NB_COV.length] }; state.nsec.push(x); first = first || x; }); NB.sec = first.id; save(); render(); },
-  nbSecAdd: () => { const b = nbBook(NB.nb); if (!b) return; const x = { id: "ns_" + uid(), nb: b.id, name: "Nova seção", hue: NB_COV[(nbSecs(b.id).length + 1) % NB_COV.length] }; state.nsec.push(x); NB.sec = x.id; NB.editSec = x.id; save(); render(); setTimeout(() => { const i = $("#nbsec_" + x.id); if (i) { i.focus(); i.select(); } }, 40); },
-  nbSecEdit: el => { NB.editSec = NB.editSec === el.dataset.id ? null : el.dataset.id; render(); if (NB.editSec) setTimeout(() => { const i = $("#nbsec_" + NB.editSec); if (i) i.focus(); }, 40); },
+  nbSec: el => { const id = el.dataset.id, x = nbSecById(id); if (x) NB.nb = x.nb; else if (el.dataset.nb && nbBook(el.dataset.nb)) NB.nb = el.dataset.nb; if (!nbBook(NB.nb)) return; NB.sec = id; if (NB.editSec && NB.editSec !== id) NB.editSec = null; NB.graph = false; NB.tag = ""; NB.q = ""; NB.side = false; NB.pane = "list"; NB.sel = null; if (x) nbSecPath(id).slice(0, -1).forEach(p => nbIsFold(p.id) && nbFoldTog(p.id, false)); render(); },
+  nbSecQuick: el => { const b = nbBook(NB.nb); if (!b) return; const names = (el.dataset.v || "").split("|").filter(Boolean); if (!names.length) return; snapshotUndo(names.length > 1 ? "Seções criadas em " + b.name : "Seção “" + names[0] + "” criada"); let first = null; names.forEach(nm => { const x = { id: "ns_" + uid(), nb: b.id, name: nm, parent: "", hue: NB_COV[(nbKids(b.id, "").length + 1) % NB_COV.length] }; state.nsec.push(x); first = first || x; }); NB.sec = first.id; save(); render(); },
+  nbSecAdd: el => { const ds = (el && el.dataset) || {}, nbId = ds.nb || NB.nb, b = nbBook(nbId); if (!b) return toast("Escolha um caderno primeiro"); let p = ds.p !== undefined ? ds.p : (NB.sec && NB.sec !== "none" && nbBook(NB.nb) && NB.nb === nbId ? NB.sec : ""); let ps = nbSecById(p); if (p && (!ps || ps.nb !== nbId)) { p = ""; ps = null; } let d = ps ? nbDepth(ps) + 1 : 0; if (d > 2) { p = ps.parent || ""; ps = nbSecById(p); d = 2; }
+    const x = { id: "ns_" + uid(), nb: b.id, name: ["Nova seção", "Nova divisória", "Nova subdivisória"][d], parent: p, hue: ps ? (ps.hue + 30 * (nbKids(b.id, p).length + 1)) % 360 : NB_COV[(nbKids(b.id, "").length + 1) % NB_COV.length] }; state.nsec.push(x); if (ps) nbFoldTog(ps.id, false); nbFoldTog(b.id, false); NB.nb = b.id; NB.sec = x.id; NB.editSec = x.id; NB.side = false; NB.graph = false; NB.pane = "list"; NB.sel = null; save(); render(); setTimeout(() => { const i = $("#nbsec_" + x.id); if (i) { i.focus(); i.select(); } }, 40); },
+  nbSecEdit: el => { const id = el.dataset.id, x = nbSecById(id); if (NB.editSec === id) { NB.editSec = null; return render(); } if (!x) return; NB.editSec = id; NB.nb = x.nb; NB.sec = id; NB.side = false; NB.graph = false; NB.pane = "list"; NB.sel = null; render(); setTimeout(() => { const i = $("#nbsec_" + id); if (i) i.focus(); }, 40); },
   nbSecHue: el => { const x = state.nsec.find(y => y.id === el.dataset.id); if (x) { x.hue = +el.dataset.v; save(); render(); } },
-  nbSecMove: el => { const x = state.nsec.find(y => y.id === el.dataset.id); if (!x) return; const ids = nbSecs(x.nb), i = ids.indexOf(x), j = i + +el.dataset.d; if (j < 0 || j >= ids.length) return; const a = state.nsec.indexOf(ids[i]), b = state.nsec.indexOf(ids[j]); [state.nsec[a], state.nsec[b]] = [state.nsec[b], state.nsec[a]]; save(); render(); },
-  nbSecDel: el => { const x = state.nsec.find(y => y.id === el.dataset.id); if (!x) return; snapshotUndo("Seção “" + x.name + "” excluída. As notas continuam no caderno, sem seção"); state.notes.forEach(n => { if (n.sec === x.id) { n.sec = ""; n.updated = Date.now(); } }); state.nsec = state.nsec.filter(y => y !== x); tomb(x.id); NB.sec = ""; NB.editSec = null; save(); render(); },
-  nbBook: el => { NB.sec = ""; NB.editSec = null; NB.nb = el.dataset.id; NB.graph = false; NB.tag = ""; NB.side = false; NB.pane = "list"; NB.sel = null; render(); },
+  nbSecMove: el => { const x = nbSecById(el.dataset.id); if (!x) return; const sib = nbKids(x.nb, x.parent), i = sib.indexOf(x), j = i + +el.dataset.d; if (j < 0 || j >= sib.length) return; const a = state.nsec.indexOf(sib[i]), b = state.nsec.indexOf(sib[j]); [state.nsec[a], state.nsec[b]] = [state.nsec[b], state.nsec[a]]; save(); render(); },
+  nbSecLv: el => { const x = nbSecById(el.dataset.id); if (!x) return; const d = +el.dataset.d;
+    if (d < 0) { if (!x.parent) return toast("Já está no primeiro nível (Seção)"); const p = nbSecById(x.parent); x.parent = (p && p.parent) || ""; state.nsec.splice(state.nsec.indexOf(x), 1); state.nsec.splice(state.nsec.indexOf(p) + 1, 0, x); }
+    else { const sib = nbKids(x.nb, x.parent), i = sib.indexOf(x); if (i < 1) return toast("Precisa haver uma " + nbLvName(nbDepth(x)).toLowerCase() + " acima para entrar nela"); if (nbDepth(x) + 1 + nbSubH(x) > 2) return toast("Limite: Seção › Divisória › Subdivisória"); x.parent = sib[i - 1].id; nbFoldTog(x.parent, false); }
+    save(); render(); toast("Agora é " + nbLvName(nbDepth(x)).toLowerCase()); },
+  nbSecDel: el => { const x = nbSecById(el.dataset.id); if (!x) return; const p = x.parent || "", pn = p ? (nbSecById(p) || {}).name : (nbBook(x.nb) || {}).name, now = Date.now(); snapshotUndo(`${nbLvName(nbDepth(x))} “${x.name}” excluída. Páginas e divisórias foram para “${pn}”`); let o = nbNextOrd(x.nb, p); nbPages(x.nb, x.id).forEach(n => { n.sec = p; n.ord = o++; n.updated = now; }); state.nsec.forEach(y => { if (y.parent === x.id) y.parent = p; }); state.nsec = state.nsec.filter(y => y !== x); tomb(x.id); NB.sec = p || ""; NB.editSec = null; save(); render(); },
+  nbBook: el => { NB.sec = ""; NB.editSec = null; NB.nb = el.dataset.id; NB.graph = false; NB.tag = ""; NB.side = false; NB.pane = "list"; NB.sel = null; if (nbBook(NB.nb)) nbFoldTog(NB.nb, false); render(); },
+  nbTreeFold: el => { nbFoldTog(el.dataset.id); nbSideRefresh(); },
+  nbPgFold: el => { nbFoldTog(el.dataset.id); nbListRefresh(); },
+  nbPgLv: el => nbPgLv(NB.sel, +el.dataset.d),
+  nbPgMv: el => nbPgMv(NB.sel, +el.dataset.d),
+  nbPgSub: () => { const n = nbGet(NB.sel); if (!n || n.trashed) return toast("Abra uma página primeiro"); if ((n.lvl || 0) >= 2) toast("Limite de 3 níveis: a nova página fica no mesmo nível"); nbNew("", { nb: n.nb, sec: n.sec || "", lvl: Math.min(2, (n.lvl || 0) + 1), after: n.id }); nbFoldTog(n.id, false); },
+  nbV: el => nbVeCmd(el.dataset.v),
+  nbEdMode: el => { const v = el.dataset.v === "md" ? "md" : "ve"; if ((state.settings.nbEd || "ve") === v) return; state.settings.nbEd = v; save(); render(); toast(v === "md" ? "Editor Markdown (texto puro)" : "Editor visual, como no OneNote"); },
+  nbHl: () => { NB.graph = NB.graph === "hl" ? false : "hl"; NB.side = false; NB.pane = "edit"; render(); },
+  nbHlF: el => { NB.hlf = el.dataset.v; render(); },
+  nbAutoTog: () => { state.settings.nbAuto = state.settings.nbAuto === false; save(); toast(state.settings.nbAuto ? "Menções a títulos de outras páginas viram links sozinhas" : "Ligação automática desligada"); if (state.settings.nbAuto) nbAutoRun(); render(); },
+  nbLinkAll: el => { const t = nbGet(el.dataset.v); if (!t) return; let c = 0; nbUnlinked(t).forEach(m => { const re = new RegExp(nbReEsc(t.title.trim()), "i"); if (re.test(m.body)) { m.body = m.body.replace(re, x => "[[" + (x === t.title.trim() ? x : t.title.trim() + "|" + x) + "]]"); m.updated = Date.now(); c++; } }); save(); nbPaint(true); toast(c + " página" + (c === 1 ? "" : "s") + " ligada" + (c === 1 ? "" : "s")); },
   nbBookEdit: el => { NB.editBook = NB.editBook === el.dataset.id ? null : el.dataset.id; nbSideRefresh(); },
   nbBookAdd: () => { const b = { id: "nb_" + uid(), name: "Novo caderno", icon: NB_EMO[(state.notebooks.length * 3) % NB_EMO.length], hue: NB_COV[state.notebooks.length % NB_COV.length] }; state.notebooks.push(b); NB.editBook = b.id; save(); nbSideRefresh(); setTimeout(() => { const i = $(".nb-bedit input"); if (i) { i.focus(); i.select(); } }, 30); },
   nbBookDel: el => { const b = nbBook(el.dataset.id); if (!b) return; if (state.notebooks.length < 2) return toast("Mantenha pelo menos um caderno"); const to = state.notebooks.find(x => x.id !== b.id); snapshotUndo("Caderno “" + b.name + "” excluído. As notas foram para “" + to.name + "”"); state.notes.forEach(n => { if (n.nb === b.id) { n.nb = to.id; n.sec = ""; n.updated = Date.now(); } }); state.notebooks = state.notebooks.filter(x => x !== b); tomb(b.id); state.nsec.filter(x => x.nb === b.id).forEach(x => tomb(x.id)); state.nsec = state.nsec.filter(x => x.nb !== b.id); NB.editBook = null; if (NB.nb === b.id) NB.nb = "all"; save(); render(); },
@@ -5159,7 +5742,7 @@ const acts = {
   nbFav: () => { const n = nbGet(NB.sel); if (n) { n.fav = !n.fav; save(); render(); } },
   nbPin: () => { const n = nbGet(NB.sel); if (n) { n.pin = !n.pin; save(); render(); } },
   nbFocus: () => { NB.focus = !NB.focus; const e = $(".nb"); if (e) e.classList.toggle("focus", NB.focus); },
-  nbMode: el => { NB.mode = el.dataset.v; const ed = $(".nb-ed"); if (ed) ed.dataset.mode = NB.mode; $$(".nb-seg button").forEach(b => b.classList.toggle("on", b.dataset.v === NB.mode)); nbPaint(true); },
+  nbMode: el => { NB.mode = el.dataset.v; const ed = $(".nb-ed"); if (ed) ed.dataset.mode = NB.mode; $$(".nb-seg:not(.nb-edm) button").forEach(b => b.classList.toggle("on", b.dataset.v === NB.mode)); nbPaint(true); },
   nbFmt: el => { nbPalClose(); nbFmt(el.dataset.v); },
   nbPal: el => { const p = $("#nbpal"); if (p && !p.hidden && p.dataset.k === el.dataset.v) return nbPalClose(); nbPalOpen(el, el.dataset.v); $("#nbpal").dataset.k = el.dataset.v; },
   nbColor: el => { nbColor(el.dataset.k, el.dataset.v); nbPalClose(); },
@@ -5172,14 +5755,14 @@ const acts = {
   nbRestore: () => { const n = nbGet(NB.sel); if (n) { n.trashed = null; NB.nb = "all"; save(); render(); toast("Nota restaurada"); } },
   nbPurgeOne: () => { const n = nbGet(NB.sel); if (!n) return; tomb(n.id); state.notes = state.notes.filter(x => x !== n); NB.sel = null; save(); render(); },
   nbEmpty: () => { const t = state.notes.filter(n => n.trashed); if (!t.length) return; snapshotUndo("Lixeira de notas esvaziada"); tomb(...t.map(n => n.id)); state.notes = state.notes.filter(n => !n.trashed); NB.sel = null; save(); render(); },
-  nbGraph: () => { NB.graph = !NB.graph; NB.side = false; NB.pane = "edit"; render(); },
+  nbGraph: () => { NB.graph = NB.graph === true ? false : true; NB.side = false; NB.pane = "edit"; render(); },
   nbExport: () => { const n = nbGet(NB.sel); if (n) saveFile(nbSlug(nbTitle(n)) + ".md", nbMdFile(n)); },
   nbExportAll: () => { const a = nbLive(); if (!a.length) return toast("Nenhuma nota para exportar"); saveFile("orbita-notas-" + dkey(Date.now()) + ".md", a.map(nbMdFile).join("\n\n<!-- ======== -->\n\n")); },
   nbImport: () => { const i = document.createElement("input"); i.type = "file"; i.multiple = true; i.accept = ".md,.markdown,.txt,text/plain,text/markdown"; i.onchange = async () => { let c = 0; for (const f of i.files) { try { nbImportText(f.name, await f.text()); c++; } catch {} } if (c) { save(); NB.nb = "all"; NB.sel = null; render(); toast(c + " nota(s) importada(s)"); } }; i.click(); },
-  nbSide: () => { NB.side = !NB.side; const e = $(".nb"); if (e) e.classList.toggle("side-open", NB.side); },
-  nbBack: () => { NB.pane = "list"; render(); },
+  nbSide: () => { if (matchMedia("(min-width: 761px)").matches && state.settings.nbW1 === 0) { delete state.settings.nbW1; save(); return render(); } NB.side = !NB.side; const e = $(".nb"); if (e) e.classList.toggle("side-open", NB.side); },
+  nbBack: () => { if (matchMedia("(min-width: 761px)").matches && state.settings.nbW2 === 0) { delete state.settings.nbW2; save(); return render(); } NB.pane = "list"; render(); },
   nbCalNav: el => { const d = new Date(NB.cal || Date.now()); d.setDate(1); d.setMonth(d.getMonth() + +el.dataset.v); NB.cal = +d; nbSideRefresh(); },
-  nbDup: () => { const n = nbGet(NB.sel); if (!n) return; const now = Date.now(), c = Object.assign(JSON.parse(JSON.stringify(n)), { id: "nt_" + uid(), title: nbTitle(n) + " (cópia)", date: undefined, created: now, updated: now, pin: false }); state.notes.unshift(c); save(); nbShow(c.id); },
+  nbDup: () => { const n = nbGet(NB.sel); if (!n) return; const now = Date.now(), c = Object.assign(JSON.parse(JSON.stringify(n)), { id: "nt_" + uid(), title: nbTitle(n) + " (cópia)", date: undefined, created: now, updated: now, pin: false }); state.notes.unshift(c); nbPlace(c, n.id, n.lvl || 0); save(); nbShow(c.id); },
   nbCopyNote: async () => { const n = nbGet(NB.sel); if (n && await copyText(n.body)) toast("Texto copiado"); },
   nbLink: el => { const m = nbGet(el.dataset.id), t = nbGet(el.dataset.v); if (!m || !t) return; const re = new RegExp(nbReEsc(t.title.trim()), "i"); if (!re.test(m.body)) return toast("Não consegui localizar o trecho exato"); m.body = m.body.replace(re, x => "[[" + x + "]]"); m.updated = Date.now(); save(); nbPaint(); toast("Link criado em “" + nbTitle(m) + "”"); },
   depDel: el => { const t = cur(); t.dep = (t.dep || []).filter(x => x !== el.dataset.id); save(); render(); renderDrawer(); },
@@ -5316,6 +5899,7 @@ const ins = {
   infoName: el => { el.value = el.value.replace(/\n/g, " "); fitName(el); el.title = (el.value || "Campo") + " (toque para renomear)"; const f = modelOf(cur()).fields.find(x => x.id === el.dataset.v); if (f) { f.name = el.value.trim() || "Campo"; save(); } },
   nbQ: el => { NB.q = el.value; const l = $("#nb-items"); if (l) l.innerHTML = nbItems(); },
   nbTitle: el => { const n = nbGet(el.dataset.id); if (!n) return; n.title = el.value; n.updated = Date.now(); nbSoon(); },
+  nbSty: el => { const v = el.value; nbVeCmd(v === "blockquote" ? "quote" : v); },
   nbSecName: el => { const x = state.nsec.find(y => y.id === el.dataset.id); if (!x) return; x.name = el.value.trim() || "Seção"; save(); $$(`[data-secl="${x.id}"]`).forEach(e => e.textContent = x.name); },
   nbBookName: el => { const b = nbBook(el.dataset.id); if (b) { b.name = el.value.trim() || "Caderno"; save(); } },
   mName: el => { const m = modelOf(cur()); m.name = el.value.trim() || "Modelo"; save(); const o = $("#d_model option:checked"); if (o) o.textContent = m.name; },
@@ -5374,8 +5958,8 @@ const chg = {
   cxDate: el => { const t = task(ctxId); if (!t) return; const tm = t.due.slice(11); t.due = el.value ? el.value + (tm ? "T" + tm : "") : ""; save(); render(); closeCtx(); },
   tBlock: el => { const t = cur(), b = blockOf(t); b[el.dataset.k] = el.dataset.k === "m" ? +el.value : el.value; if (!b.d || !b.s) return; t.block = b; save(); render(); renderDrawer(); },
   nbTitle: el => { const n = nbGet(el.dataset.id), old = (el.dataset.old || "").trim(), nw = el.value.trim(); if (!n || old === nw) return; let c = 0; if (old && nw) { const re = new RegExp("\\[\\[" + nbReEsc(old) + "(\\||\\]\\])", "gi"); state.notes.forEach(m => { if (m !== n && re.test(m.body)) { m.body = m.body.replace(re, (_, e) => "[[" + nw + e); m.updated = Date.now(); c++; } }); } el.dataset.old = el.value; save(); nbPaint(); if (c) toast("Links atualizados em " + c + " nota(s)"); },
-  nbMove: el => { const n = nbGet(NB.sel); if (n) { n.nb = el.value; n.sec = ""; n.updated = Date.now(); save(); render(); } },
-  nbMoveSec: el => { const n = nbGet(NB.sel); if (n) { n.sec = el.value; n.updated = Date.now(); save(); render(); } },
+  nbMove: el => { const n = nbGet(NB.sel); if (n) { n.nb = el.value; n.sec = ""; n.lvl = 0; n.ord = nbNextOrd(n.nb, ""); n.updated = Date.now(); NB.nb = n.nb; NB.sec = nbKids(n.nb, "").length ? "none" : ""; save(); render(); } },
+  nbMoveSec: el => { const n = nbGet(NB.sel); if (n) { n.sec = el.value; n.lvl = 0; n.ord = nbNextOrd(n.nb, n.sec); n.updated = Date.now(); if (nbBook(NB.nb)) { NB.nb = n.nb; NB.sec = n.sec || "none"; } save(); render(); } },
   nbCk: el => { const n = nbGet(NB.sel); if (!n) return; const L = n.body.split("\n"), i = +el.dataset.ln; if (L[i] === undefined) return; L[i] = el.checked ? L[i].replace(/\[ \]/, "[x]") : L[i].replace(/\[[xX]\]/, "[ ]"); n.body = L.join("\n"); n.updated = Date.now(); const ta = $("#nb-ta"); if (ta) ta.value = n.body; nbSoon(); haptic(6); },
   depAdd: el => { if (!el.value) return; const t = cur(); (t.dep = t.dep || []).push(el.value); save(); render(); renderDrawer(); },
   subDone: el => { const k = task(el.dataset.id); if (!k) return; const dc = cols(boardOf(k)).find(c => c.done), fc = cols(boardOf(k)).find(c => !c.done); setCol(k, el.checked ? (dc || fc).id : fc.id); save(); render(); renderDrawer(); },
