@@ -1313,6 +1313,7 @@ html:not([data-calm="on"]) :is(.logo, .ic-opt) svg .a-float { animation: aFloat 
 @media (min-width: 1441px) and (max-width: 1799px) { .top .search-btn kbd { display: none; } }
 @media (min-width: 721px) { .top .upd-btn { height: 38px; min-height: 38px; border-radius: 13px !important; } }
 @media (min-width: 721px) and (max-width: 1250px) { .top .tabs a { padding-inline: 9px; } .top .board-name { max-width: 150px; } }
+.tm-body { min-width: 290px; } .tm-cs { flex-wrap: wrap; } .tm-cs .cs-ctl { display: inline-flex; gap: 4px; flex: none; }
 
 /* ===== tema claro: limpo e nítido (superfícies sólidas, bordas finas, sombras curtas) ===== */
 html:root[data-theme="light"]{
@@ -2396,7 +2397,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261220.2119";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261220.2122";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,

@@ -313,3 +313,4 @@ html:not([data-calm="on"]) :is(.logo, .ic-opt) svg .a-float { animation: aFloat 
 @media (min-width: 1441px) and (max-width: 1799px) { .top .search-btn kbd { display: none; } }
 @media (min-width: 721px) { .top .upd-btn { height: 38px; min-height: 38px; border-radius: 13px !important; } }
 @media (min-width: 721px) and (max-width: 1250px) { .top .tabs a { padding-inline: 9px; } .top .board-name { max-width: 150px; } }
+.tm-body { min-width: 290px; } .tm-cs { flex-wrap: wrap; } .tm-cs .cs-ctl { display: inline-flex; gap: 4px; flex: none; }
