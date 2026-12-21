@@ -28,6 +28,7 @@ function nbGraphStart() {
   svg.onpointerleave = () => { svg.classList.remove("hov"); $$(".hi", svg).forEach(x => x.classList.remove("hi")); };
 }
 document.addEventListener("click", e => { const p = $("#nbpal"); if (p && !p.hidden && !e.target.closest("#nbpal, [data-act='nbPal']")) nbPalClose(); }, true);
+document.addEventListener("toggle", e => { const d = e.target; if (!d || d.id !== "top-more" || !d.open) return; const m = d.querySelector(".tm-body"); m.style.right = "0px"; m.style.left = "auto"; const r = m.getBoundingClientRect(); if (r.left < 8) m.style.right = (r.left - 8) + "px"; else if (r.right > innerWidth - 8) m.style.right = (r.right - innerWidth + 8) + "px"; }, true);
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".tm-body > .btn"); if (b) setTimeout(() => { const d = $("#top-more"); if (d) d.open = false; }, 0); else if ($("#top-more") && $("#top-more").open && !e.target.closest("#top-more")) $("#top-more").open = false; });
 document.addEventListener("mousedown", e => { if (e.target.closest("#nb-menu, .nb-tb, .nb-emo-g button, #nbpal, .nb-rib button")) e.preventDefault(); });
 
