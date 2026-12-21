@@ -381,9 +381,10 @@ const acts = {
   skinHide: el => { const v = el.dataset.v, d = SKIN_DEF[v]; if (!d) return; const h = new Set(state.settings.hiddenSkins || []); h.add(v); state.settings.hiddenSkins = [...h]; const was = state.settings.skin === v; if (was) state.settings.skin = ""; save(); if (was) { applySettings(); render(); } const g = $("#skin-grid"); if (g) g.innerHTML = skinGrid(); toast(`Tema “${d.n}” apagado${was ? ". Voltei para o Padrão" : ""}`, "Desfazer", () => { state.settings.hiddenSkins = (state.settings.hiddenSkins || []).filter(x => x !== v); if (was) state.settings.skin = v; save(); applySettings(); render(); const g2 = $("#skin-grid"); if (g2) g2.innerHTML = skinGrid(); }); },
   skinShow: el => { state.settings.hiddenSkins = (state.settings.hiddenSkins || []).filter(x => x !== el.dataset.v); save(); const g = $("#skin-grid"); if (g) g.innerHTML = skinGrid(); },
   skinShowAll: () => { state.settings.hiddenSkins = []; save(); const g = $("#skin-grid"); if (g) g.innerHTML = skinGrid(); },
+  doneFold: () => { ui.doneOpen = null; render(); },
   skTab: el => { skTab = el.dataset.v; skTab0 = false; const g = $("#skin-grid"); if (g) g.innerHTML = skinGrid(); },
   skinSet: el => { const v = el.dataset.v; state.settings.skin = v; save(); applySettings(); render(); const g = $("#skin-grid"); if (g) g.innerHTML = skinGrid(); },
-  setOpt: el => { const k = el.dataset.k, v = el.dataset.v; state.settings[k] = k === "accent" || k === "depth" ? +v : v; save(); applySettings(); openSettings(); },
+  setOpt: el => { const k = el.dataset.k, v = el.dataset.v; state.settings[k] = k === "accent" || k === "depth" ? +v : v; save(); applySettings(); if (k === "doneMini") { ui.doneOpen = null; render(); } openSettings(); },
   askNotif: async () => { try { const r = await Notification.requestPermission(); toast(r === "granted" ? "Avisos do navegador ativados" : "O navegador bloqueou os avisos aqui. As pendências continuam no sino"); } catch { toast("O navegador bloqueou os avisos aqui. As pendências continuam no sino"); } openSettings(); },
   tagsEdit: () => { const f = ui.drawer; ui.stab = "Tipos e tags"; closeLayer(); openSettings(); setTimeout(() => { const i = $(".modal .m-body section [data-in=tagName]"); if (i) i.scrollIntoView({ block: "center" }); }, 80); },
   tagAdd: () => { const g = { id: uid(), name: "Nova tag", hue: HUES[state.tags.length % HUES.length] }; state.tags.push(g); save(); render(); openSettings(); const i = $("#tg_" + g.id); if (i) { i.focus(); i.select(); } },
@@ -467,6 +468,7 @@ document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]");
   if (el) { if (el.tagName === "TR" || !el.disabled) { e.preventDefault(); const a = el.dataset.act; acts[a](el, e); if (inCtx && a !== "cxTag") closeCtx(); } return; }
   const card = e.target.closest(".card");
+  if (card && card.classList.contains("mini") && !e.target.closest("input,label,button,a")) { ui.doneOpen = card.dataset.id; render(); const n = $(`.card[data-id="${card.dataset.id}"]`); if (n) n.focus({ preventScroll: true }); return; }
   if (card && !e.target.closest("input,label,button,a")) return openTask(card.dataset.id);
   $$("details.menu[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; });
 });
