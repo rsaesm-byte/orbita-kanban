@@ -25,15 +25,6 @@ html:root[data-skin="lousa"][data-theme] .card .face { background: rgb(255 255 2
 html:root[data-skin="lousa"][data-theme] .card .face h3 { font-family: Caveat, "Segoe Print", cursive; font-size: 21px; font-weight: 700; line-height: 1.1; }
 html:root[data-skin="lousa"][data-theme] .card:hover .face { border-color: #f3e7a6; background: rgb(255 255 255 / .07); }
 html:root[data-skin="lousa"][data-theme] .btn.main { background: #f3e7a6; color: #2a2610; border: 0; }
-html:root[data-skin="noir"][data-theme] { --bg: #0d0d0d; --bg2: #111111; --surface: #161616; --surface2: #1f1f1f; --ink: #f2f2f2; --ink2: #c4c4c4; --ink3: #8a8a8a; --line: #2e2e2e; --edge: #000000; --accent: #e8e8e8; --accent-ink: #0d0d0d; --accent-soft: rgb(255 255 255 / .1); --sel: #d7263d; --sel-ink: #ffffff; --shadow: 0 0 0; --p0: #d7263d; --p1: #bdbdbd; --p2: #8f8f8f; --p3: #5f5f5f; --body: Inter, "Segoe UI", system-ui, sans-serif; --display: "Playfair Display", Georgia, serif; --r-card: 2px; --bg-img: radial-gradient(120% 80% at 50% 0%, #222 0, #0d0d0d 70%); }
-html:root[data-skin="noir"][data-theme] body::after { content: ""; position: fixed; inset: 0; z-index: 1; pointer-events: none; opacity: .09; mix-blend-mode: overlay; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"); }
-html:root[data-skin="noir"][data-theme] .col { background: #121212; border: 1px solid #2e2e2e; border-top: 3px solid #f2f2f2; border-radius: 0; }
-html:root[data-skin="noir"][data-theme] .col-name { font-family: "Playfair Display", Georgia, serif; font-size: 18px; font-style: italic; }
-html:root[data-skin="noir"][data-theme] .card .face { background: #181818; border: 1px solid #2e2e2e; border-left: 3px solid var(--pc); border-radius: 0; }
-html:root[data-skin="noir"][data-theme] .card .face h3 { font-family: "Playfair Display", Georgia, serif; font-weight: 700; }
-html:root[data-skin="noir"][data-theme] .card:hover .face { border-color: #f2f2f2; }
-html:root[data-skin="noir"][data-theme] .btn.main { background: #f2f2f2; color: #0d0d0d; border: 0; border-radius: 0; letter-spacing: .08em; text-transform: uppercase; font-size: 12px; }
-html:root[data-skin="noir"][data-theme] .tabs a.on { background: #f2f2f2; color: #0d0d0d; border-radius: 0; }
 html:root[data-skin="postit"][data-theme] { --bg: #efe6d6; --bg2: #e6dbc6; --surface: #fffdf6; --surface2: #f7f0e1; --ink: #2b2a26; --ink2: #4d4a42; --ink3: #7c776b; --line: #d9ccb2; --edge: #c4b494; --accent: #e8833a; --accent-ink: #ffffff; --accent-soft: rgb(232 131 58 / .14); --sel: #2b2a26; --sel-ink: #fffdf6; --shadow: 60 45 20; --p0: #e5484d; --p1: #e8833a; --p2: #3b82c4; --p3: #6b9e4a; --body: Nunito, "Segoe UI", system-ui, sans-serif; --display: Kalam, "Segoe Print", cursive; --r-card: 2px; --bg-img: radial-gradient(#d4c19f 1px, transparent 1.6px) 0 0 / 9px 9px, radial-gradient(#e2d3b8 1px, transparent 1.6px) 4px 5px / 9px 9px, #efe6d6; }
 html:root[data-skin="postit"][data-theme] .col { background: rgb(255 253 246 / .55); border: 1px solid #d9ccb2; border-radius: 4px; }
 html:root[data-skin="postit"][data-theme] .col-name { font-family: Kalam, "Segoe Print", cursive; font-size: 21px; font-weight: 700; }
@@ -79,3 +70,43 @@ html:root[data-skin="matcha"][data-theme] .tabs a.on { background: #5f8a3a; colo
 .sk-tabs .chip.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 .sk-sec { grid-column: 1 / -1; margin: 10px 0 0; font-size: 15px; display: flex; flex-direction: column; gap: 2px; }
 .sk-sec small { font-weight: 400; color: var(--ink3); font-size: 12px; }
+/* ===== Noir: Persiana ===== */
+html:root[data-skin="noirpersiana"][data-theme] { --bg: #14110d; --bg2: #18140f; --surface: #1f1a14; --surface2: #29221a; --ink: #efe6d6; --ink2: #c9bba3; --ink3: #8f8270; --line: #3a3126; --edge: #0a0806; --accent: #e0a64b; --accent-ink: #1a1206; --accent-soft: rgb(224 166 75 / .14); --sel: #e0a64b; --sel-ink: #1a1206; --shadow: 0 0 0; --p0: #d9534f; --p1: #e0a64b; --p2: #a89a82; --p3: #6f8a7a; --body: "Libre Franklin", "Segoe UI", system-ui, sans-serif; --display: "Courier Prime", "Courier New", monospace; --r-card: 3px; --bg-img: radial-gradient(55% 45% at 88% 8%, rgb(224 166 75 / .22), transparent 70%), repeating-linear-gradient(-35deg, transparent 0 4px, rgb(224 166 75 / .06) 10px 30px, transparent 36px 78px), linear-gradient(160deg, #1b160f, #0e0b08 70%); }
+html:root[data-skin="noirpersiana"][data-theme] .col { background: rgb(24 20 15 / .82); border: 1px solid #3a3126; border-radius: 4px; box-shadow: 0 20px 40px -24px #000; }
+html:root[data-skin="noirpersiana"][data-theme] .col-name { font-family: "Courier Prime", "Courier New", monospace; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: #e0a64b; }
+html:root[data-skin="noirpersiana"][data-theme] .card .face { background: linear-gradient(#f2e6cf0d, #f2e6cf05), #221c15; border: 1px solid #3d3428; border-left: 3px solid var(--pc); border-radius: 2px 2px 2px 10px; box-shadow: 0 6px 14px -8px #000; }
+html:root[data-skin="noirpersiana"][data-theme] .card .face h3 { font-family: "Courier Prime", "Courier New", monospace; font-weight: 700; }
+html:root[data-skin="noirpersiana"][data-theme] .card:hover .face { border-color: #e0a64b; box-shadow: 0 0 0 1px rgb(224 166 75 / .4), 0 10px 24px -12px rgb(224 166 75 / .35); }
+html:root[data-skin="noirpersiana"][data-theme] .btn.main { background: #e0a64b; color: #1a1206; border: 0; border-radius: 2px; font-family: "Courier Prime", "Courier New", monospace; font-weight: 700; }
+html:root[data-skin="noirpersiana"][data-theme] .tabs a.on { background: #e0a64b; color: #1a1206; border-radius: 2px; }
+/* ===== Noir: Chuva ===== */
+html:root[data-skin="noirchuva"][data-theme] { --bg: #0b1116; --bg2: #0e151b; --surface: #121b22; --surface2: #18242d; --ink: #e4edf2; --ink2: #a9bcc8; --ink3: #6f8594; --line: #22323d; --edge: #05080b; --accent: #ff4d5e; --accent-ink: #ffffff; --accent-soft: rgb(255 77 94 / .14); --sel: #5fd4e8; --sel-ink: #04222a; --shadow: 0 0 0; --p0: #ff4d5e; --p1: #ffb35c; --p2: #5fd4e8; --p3: #7c8ea0; --body: Inter, "Segoe UI", system-ui, sans-serif; --display: "Bebas Neue", Impact, sans-serif; --r-card: 6px; --bg-img: repeating-linear-gradient(103deg, transparent 0 46px, rgb(200 225 240 / .05) 46px 47px, transparent 47px 91px), radial-gradient(45% 22% at 22% 100%, rgb(255 77 94 / .28), transparent 70%), radial-gradient(40% 20% at 78% 100%, rgb(95 212 232 / .22), transparent 70%), linear-gradient(180deg, #070b0f, #0b1116 60%, #0f1820); }
+html:root[data-skin="noirchuva"][data-theme] .col { background: rgb(14 21 27 / .8); border: 1px solid #22323d; border-radius: 8px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+html:root[data-skin="noirchuva"][data-theme] .col-name { font-family: "Bebas Neue", Impact, sans-serif; font-size: 22px; font-weight: 400; letter-spacing: .06em; }
+html:root[data-skin="noirchuva"][data-theme] .card .face { background: linear-gradient(180deg, #16212a, #121b22); border: 1px solid #263844; border-left: 3px solid var(--pc); }
+html:root[data-skin="noirchuva"][data-theme] .card:hover .face { border-color: #5fd4e8; box-shadow: 0 8px 22px -10px rgb(95 212 232 / .45); }
+html:root[data-skin="noirchuva"][data-theme] .card.p0 .face { box-shadow: 0 0 0 1px rgb(255 77 94 / .35), 0 8px 22px -12px rgb(255 77 94 / .6); }
+html:root[data-skin="noirchuva"][data-theme] .btn.main { background: #ff4d5e; border: 0; box-shadow: 0 0 16px -4px rgb(255 77 94 / .8); }
+html:root[data-skin="noirchuva"][data-theme] .tabs a.on { background: rgb(95 212 232 / .16); color: #5fd4e8; box-shadow: inset 0 0 0 1px rgb(95 212 232 / .5); }
+/* ===== Noir: Sépia ===== */
+html:root[data-skin="noirsepia"][data-theme] { --bg: #1c1510; --bg2: #211912; --surface: #2a2018; --surface2: #33271d; --ink: #f0e2cc; --ink2: #cdb999; --ink3: #94805f; --line: #45362a; --edge: #110c08; --accent: #c89a63; --accent-ink: #1c1208; --accent-soft: rgb(200 154 99 / .15); --sel: #c89a63; --sel-ink: #1c1208; --shadow: 0 0 0; --p0: #c0533c; --p1: #c89a63; --p2: #9c8a6c; --p3: #7d8a63; --body: Lora, Georgia, serif; --display: "Cormorant Garamond", Georgia, serif; --r-card: 2px; --bg-img: radial-gradient(75% 65% at 50% 40%, #3b2b1d, #1c1510 75%, #120d09); }
+html:root[data-skin="noirsepia"][data-theme] .col { background: rgb(42 32 24 / .7); border: 1px solid #45362a; border-radius: 2px; box-shadow: inset 0 0 0 4px rgb(240 226 204 / .03); }
+html:root[data-skin="noirsepia"][data-theme] .col-name { font-family: "Cormorant Garamond", Georgia, serif; font-size: 21px; font-weight: 700; font-style: italic; color: #e3c79e; }
+html:root[data-skin="noirsepia"][data-theme] .card .face { background: #2f241b; border: 1px solid #4a3a2c; border-left: 1px solid #4a3a2c; border-radius: 2px; box-shadow: inset 0 0 0 5px #3a2c20, inset 0 0 0 6px rgb(240 226 204 / .12), 0 8px 16px -10px #000; padding-left: 14px; }
+html:root[data-skin="noirsepia"][data-theme] .card .face h3 { font-family: "Cormorant Garamond", Georgia, serif; font-size: 17px; font-weight: 700; }
+html:root[data-skin="noirsepia"][data-theme] .card .face::before { content: ""; position: absolute; left: 7px; top: 10px; bottom: 10px; width: 2px; background: var(--pc); }
+html:root[data-skin="noirsepia"][data-theme] .card .face { position: relative; }
+html:root[data-skin="noirsepia"][data-theme] .card:hover .face { border-color: #c89a63; }
+html:root[data-skin="noirsepia"][data-theme] .btn.main { background: #c89a63; color: #1c1208; border: 0; border-radius: 2px; }
+/* ===== Noir: Jornal (claro) ===== */
+html:root[data-skin="noirjornal"][data-theme] { --bg: #ece7dc; --bg2: #e4ded1; --surface: #f7f3ea; --surface2: #efeadf; --ink: #141414; --ink2: #3b3b3b; --ink3: #6e6a62; --line: #cfc8b8; --edge: #141414; --accent: #141414; --accent-ink: #f7f3ea; --accent-soft: rgb(20 20 20 / .08); --sel: #b3261e; --sel-ink: #ffffff; --shadow: 40 35 25; --p0: #b3261e; --p1: #4a4a4a; --p2: #7a7a7a; --p3: #a8a8a8; --body: "Old Standard TT", Georgia, serif; --display: "Playfair Display", Georgia, serif; --r-card: 0px; --bg-img: radial-gradient(rgb(20 20 20 / .05) .7px, transparent 1px) 0 0 / 4px 4px, #ece7dc; }
+html:root[data-skin="noirjornal"][data-theme] .col { background: transparent; border: 0; border-left: 1px solid #141414; border-radius: 0; padding-left: 10px; }
+html:root[data-skin="noirjornal"][data-theme] .col-h { background: transparent !important; border-top: 4px double #141414; border-bottom: 1px solid #141414; padding-top: 6px; }
+html:root[data-skin="noirjornal"][data-theme] .col-name { font-family: "Playfair Display", Georgia, serif; font-size: 20px; font-weight: 900; text-transform: uppercase; letter-spacing: .02em; }
+html:root[data-skin="noirjornal"][data-theme] .card .face { background: #f7f3ea; border: 0; border-bottom: 1px solid #141414; border-left: 0; border-radius: 0; box-shadow: none; }
+html:root[data-skin="noirjornal"][data-theme] .card .face h3 { font-family: "Playfair Display", Georgia, serif; font-weight: 700; font-size: 15px; line-height: 1.2; }
+html:root[data-skin="noirjornal"][data-theme] .card.p0 .face { box-shadow: inset 4px 0 0 #b3261e; }
+html:root[data-skin="noirjornal"][data-theme] .card:hover .face { background: #fffdf7; box-shadow: 4px 4px 0 #141414; }
+html:root[data-skin="noirjornal"][data-theme] .btn.main { background: #141414; color: #f7f3ea; border: 0; border-radius: 0; text-transform: uppercase; letter-spacing: .08em; font-size: 12px; }
+html:root[data-skin="noirjornal"][data-theme] .tabs a.on { background: #141414; color: #f7f3ea; border-radius: 0; }
+html:root[data-skin="noirjornal"][data-theme] .tag { border-radius: 0; border: 1px solid currentColor; background: transparent; }
