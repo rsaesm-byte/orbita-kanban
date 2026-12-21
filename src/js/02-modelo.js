@@ -145,13 +145,29 @@ function renderChrome() {
   const nx = nextUp(), f = ui.f, any = f.pri.size || f.tags.size || f.due;
   let h = "";
   if (nx) { const di = dueInfo(nx); h += `<button class="next p${nx.priority}" data-act="open" data-id="${nx.id}" title="Sugestão calculada por prioridade e prazo"><small>Próxima</small><b>${esc(nx.title)}</b>${nx.ticket ? `<span class="tk">#${esc(nx.ticket)}</span>` : ""}${di ? `<span class="due ${di.cls}">${di.label}</span>` : ""}</button>`; }
-  h += `<div class="chips">` + PRI.map((p, i) => `<button class="chip p${i} ${f.pri.has(i) ? "on" : ""}" data-act="fPri" data-v="${i}"><i></i>${p}</button>`).join("") +
-    [["over", "Atrasadas"], ["today", "Hoje"], ["week", "7 dias"]].map(([k, l]) => `<button class="chip ${f.due === k ? "on" : ""}" data-act="fDue" data-v="${k}">${l}</button>`).join("") +
+  const pl = [...f.pri].sort(), priL = !pl.length ? "Prioridade" : pl.length === 1 ? PRI[pl[0]] : "Prioridade <b>" + pl.length + "</b>", dueL = (DUE_F.find(x => x[0] === f.due) || [0, "Prazo"])[1];
+  h += `<div class="chips"><button class="chip fbtn ${pl.length ? "on" : ""}" data-act="fPop" data-v="pri" aria-haspopup="true" title="Filtrar por prioridade">${pl.length === 1 ? `<i class="pd p${pl[0]}"></i>` : "🚩 "}${priL} ▾</button>` +
+    `<button class="chip fbtn ${f.due ? "on" : ""}" data-act="fPop" data-v="due" aria-haspopup="true" title="Filtrar por prazo">⏰ ${dueL} ▾</button>` +
     `<button class="chip tagbtn ${f.tags.size ? "on" : ""}" data-act="tagPop" aria-haspopup="true" title="Escolher tags para filtrar">🏷 Tags${f.tags.size ? ` <b>${f.tags.size}</b>` : ""} ▾</button>` +
     tagsSorted().filter(t => f.tags.has(t.id)).map(t => `<button class="tag on" style="--h:${t.hue}" data-act="fTag" data-v="${t.id}" title="Tirar este filtro">${esc(t.name)} ✕</button>`).join("") +
     state.settings.savedF.filter(x => !x.board || x.board === ui.board).map(x => { const on = !!any && x.due === f.due && x.pri.length === f.pri.size && x.pri.every(i => f.pri.has(i)) && x.tags.length === f.tags.size && x.tags.every(i => f.tags.has(i)); return `<button class="chip saved ${on ? "on" : ""}" data-act="fApply" data-id="${x.id}" title="Filtro salvo">★ ${esc(x.name)}</button>`; }).join("") + (any ? `<button class="chip" data-act="fSave" title="Guardar este filtro como atalho">★ Salvar filtro</button><button class="chip" data-act="fClear">Limpar filtros</button>` : "") + `</div><span class="spacer"></span><button class="btn sm" id="reconnectBtn" data-act="fileReconnect" hidden>Reconectar arquivo</button><span id="sync" class="sync"></span>`;
   $("#strip").innerHTML = h; setSaveStatus();
 }
+/* ---------- seletores de prioridade e prazo do filtro (como o de tags) ---------- */
+const DUE_F = [["over", "Atrasadas"], ["today", "Hoje"], ["week", "Próximos 7 dias"]];
+function fPopFill() {
+  const p = $("#fpop"); if (!p || p.hidden) return; const k = p.dataset.k, f = ui.f, L = p.querySelector(".tp-list");
+  if (k === "pri") { L.innerHTML = PRI.map((n, i) => `<button type="button" class="tp-row${f.pri.has(i) ? " on" : ""}" role="menuitemcheckbox" aria-checked="${f.pri.has(i)}" data-act="fPri" data-v="${i}"><span class="tp-ck">${f.pri.has(i) ? "✓" : ""}</span><i class="pd p${i}"></i><span class="tp-n">${n}</span><small class="meta">${live().filter(t => t.priority === i && !isDone(t)).length}</small></button>`).join(""); p.querySelector(".tp-cnt").textContent = f.pri.size ? f.pri.size + " selecionada" + (f.pri.size > 1 ? "s" : "") : "Todas as prioridades"; }
+  else { L.innerHTML = [["", "Qualquer prazo"], ...DUE_F].map(([v, n]) => `<button type="button" class="tp-row${f.due === v ? " on" : ""}" role="menuitemradio" aria-checked="${f.due === v}" data-act="fDueSet" data-v="${v}"><span class="tp-ck">${f.due === v ? "●" : ""}</span><span class="tp-n">${n}</span></button>`).join(""); p.querySelector(".tp-cnt").textContent = f.due ? "1 filtro de prazo" : "Sem filtro de prazo"; }
+}
+function fPopClose() { const p = $("#fpop"); if (p) p.hidden = true; }
+function fPopOpen(btn, k) {
+  let p = $("#fpop"); if (!p) { p = document.createElement("div"); p.id = "fpop"; p.className = "tagpop"; p.setAttribute("role", "dialog"); p.innerHTML = `<div class="tp-h"></div><div class="tp-list" role="menu"></div><div class="tp-foot"><span class="tp-cnt meta"></span><button type="button" class="btn sm ghost" data-act="fPopClear">Limpar</button><button type="button" class="btn sm" data-act="fPopClose">Pronto</button></div>`; document.body.appendChild(p); }
+  tagPopClose(); p.dataset.k = k; p.querySelector(".tp-h").textContent = k === "pri" ? "Prioridade" : "Prazo"; p.hidden = false; fPopFill(); const r = btn.getBoundingClientRect(); p.style.left = "0px"; p.style.top = "0px";
+  p.style.left = Math.max(8, Math.min(r.left, innerWidth - p.offsetWidth - 8)) + "px"; p.style.top = Math.min(r.bottom + 6, Math.max(8, innerHeight - p.offsetHeight - 8)) + "px";
+}
+document.addEventListener("click", e => { const p = $("#fpop"); if (p && !p.hidden && !e.target.closest("#fpop, [data-act='fPop']")) fPopClose(); }, true);
+document.addEventListener("keydown", e => { if (e.key === "Escape") fPopClose(); });
 /* ---------- seletor de tags do filtro (lista com caixas de seleção) ---------- */
 function tagPopFill() {
   const p = $("#tagpop"); if (!p || p.hidden) return; const q = norm(($("#tagpopq") || {}).value || ""), l = p.querySelector(".tp-list");

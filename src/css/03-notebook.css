@@ -314,3 +314,8 @@ html:not([data-calm="on"]) :is(.logo, .ic-opt) svg .a-float { animation: aFloat 
 @media (min-width: 721px) { .top .upd-btn { height: 38px; min-height: 38px; border-radius: 13px !important; } }
 @media (min-width: 721px) and (max-width: 1250px) { .top .tabs a { padding-inline: 9px; } .top .board-name { max-width: 150px; } }
 .tm-body { min-width: 290px; } .tm-cs { flex-wrap: wrap; } .tm-cs .cs-ctl { display: inline-flex; gap: 4px; flex: none; }
+
+/* filtros de prioridade e prazo em seletores, como o de tags */
+.chip.fbtn { gap: 5px; } .chip.fbtn b { font-weight: 800; } .chip i.pd, .tp-row i.pd { width: 9px; height: 9px; border-radius: 50%; display: inline-block; flex: none; }
+i.pd.p0 { background: var(--p0); } i.pd.p1 { background: var(--p1); } i.pd.p2 { background: var(--p2); } i.pd.p3 { background: var(--p3); }
+#fpop .tp-h { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); padding: 8px 10px 2px; } #fpop .tp-row small { margin-left: auto; }

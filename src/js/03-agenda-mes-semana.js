@@ -150,7 +150,7 @@ const MANUAL = () => {
 
   add("Começando", "tela", "search", "Conhecendo a tela", "Tudo o que você precisa está em quatro áreas. Saber onde cada uma fica já resolve metade das dúvidas.",
     grid(["Barra do topo", "Nome do quadro (com a setinha para trocar ou criar quadros), as abas <b>Quadro, Órbita, Lista, Agenda, Foco do dia, Relatórios, Notebook e Manual</b>, busca, <b>Nova tarefa</b>, sino de pendências, olho (ver o fundo), Atualizar e o menu <b>⋯</b>. No <b>⋯</b> ficam Configurações, Bloquear, Modo calmo, Modo cena, Layout, <b>Colar chamado</b>, <b>Relatório do dia</b>, o Manual e o <b>tamanho dos cartões</b> (A− 100% A+)."],
-      ["Faixa de filtros", "Mostra a <b>próxima tarefa</b> sugerida e botões para filtrar por prioridade, tag e prazo. Clique de novo no botão para tirar o filtro."],
+      ["Faixa de filtros", "Mostra a <b>próxima tarefa</b> sugerida e três seletores: <b>🚩 Prioridade</b> (marque uma ou várias), <b>⏰ Prazo</b> (Atrasadas, Hoje ou Próximos 7 dias) e <b>🏷 Tags</b>. Cada um abre uma lista; <b>Limpar</b> tira o filtro."],
       ["Colunas", "Cada coluna é uma etapa. O número ao lado do nome é quantas tarefas ela tem. No celular, uma barra de chips no topo leva você de coluna em coluna."],
       ["Cartões", "Cada cartão resume uma tarefa: chamado, prioridade, título, tags, prazo, checklist e tempo. Clique nele para abrir tudo."])
     + trick(`Aperte ${k("?")} em qualquer tela para ver a lista rápida de atalhos.`),
