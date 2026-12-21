@@ -7,6 +7,7 @@ css/04-tema-claro-limpo-e-nitido-superficies-so.css
 css/05-spotlight-busca-no-estilo-do-macos.css
 css/06-matrix-escuro.css
 css/07-terra-e-via-lactea-webgl.css
+css/08-temas-estaticos.css
 2-meio.html
 js/00-inicio.js
 js/01-relatorio-do-dia-texto-pronto-para-manda.js
