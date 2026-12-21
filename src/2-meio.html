@@ -1,0 +1,57 @@
+</style>
+</head>
+<body>
+<div id="lockscreen" role="dialog" aria-modal="true" aria-label="App bloqueado"></div>
+<div id="crtfx" aria-hidden="true"></div>
+<header class="top">
+  <div class="brand"><span class="logo" aria-hidden="true"><svg viewBox="0 0 100 100"><defs><linearGradient id="lgG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#d4961f"/></linearGradient><linearGradient id="lgB" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2f7bff"/><stop offset="1" stop-color="#7cc4ff"/></linearGradient><clipPath id="lgC"><circle cx="50" cy="50" r="28"/></clipPath></defs><circle class="lg-orb" cx="50" cy="50" r="44" fill="none" stroke="url(#lgG)" stroke-width="1.2" stroke-dasharray="1 5" stroke-linecap="round" opacity=".7"/><g clip-path="url(#lgC)" fill="none" stroke="url(#lgB)" stroke-width="3.2" stroke-linecap="round"><path d="M20 36q15-4 30 0t30 0"/><path d="M20 46q15 4 30 0t30 0"/><path d="M20 57q15-4 30 0t30 0"/><path d="M20 67q15 4 30 0t30 0"/></g><circle cx="50" cy="50" r="28" fill="none" stroke="url(#lgG)" stroke-width="4"/><ellipse cx="62" cy="52" rx="5" ry="2.8" fill="none" stroke="url(#lgG)" stroke-width="2"/><g class="lg-moon"><circle cx="50" cy="6" r="4.2" fill="#050a18" stroke="url(#lgB)" stroke-width="2.4"/></g></svg></span>
+    <input class="board-name" id="board-name" aria-label="Nome do quadro" data-in="boardName">
+    <details class="menu" id="board-menu"><summary aria-label="Trocar de quadro" title="Trocar de quadro (role o mouse ou deslize aqui para alternar)" id="board-sum"></summary><div class="menu-body" id="board-list"></div></details></div>
+  <nav class="tabs" id="tabs" aria-label="Visões"></nav>
+  <span class="spacer"></span>
+  <button class="btn search-btn" data-act="palette" id="btn-search"></button>
+  <button class="btn main" data-act="newTask" id="btn-new"></button>
+  <button class="btn bell" data-act="bell" id="btn-bell" aria-label="Pendências"></button>
+  <button class="btn rest-btn" data-act="rest" id="btn-rest" aria-label="Ver o fundo" title="Ver só o fundo animado (esconde o quadro). Toque no olho de novo ou aperte Esc para voltar."></button>
+  <button class="btn upd-btn" data-act="appUpdate" id="btn-upd" aria-label="Atualizar app"></button>
+  <details class="menu top-more" id="top-more"><summary class="btn more-btn" aria-label="Mais opções" title="Mais opções">⋯</summary><div class="menu-body tm-body" role="menu">
+    <button class="btn" data-act="settings" id="btn-set" data-l="Configurações" aria-label="Configurações"></button>
+    <button class="btn lock-btn" data-act="lock" id="btn-lock" data-l="Bloquear o app" aria-label="Bloquear o app" title="Bloquear o app (Alt+L)"></button>
+    <button class="btn calm-btn" data-act="calm" id="btn-calm" data-l="Modo calmo" aria-label="Modo calmo" aria-pressed="false"></button>
+    <button class="btn scene-btn" data-act="scene" id="btn-scene" data-l="Modo cena" aria-label="Modo cena" aria-pressed="false"></button>
+    <button class="btn lay-btn" data-act="layout" id="btn-lay" data-l="Layout (celular / computador)" aria-label="Layout"></button>
+    <hr>
+    <button class="btn" data-act="tkPaste" data-l="Colar chamado" id="btn-tkp"></button>
+    <button class="btn" data-act="dayReport" data-l="Relatório do dia" id="btn-dr"></button>
+    <button class="btn" data-act="goManual" data-l="Manual do Usuário" id="btn-man"></button>
+    <div class="tm-cs" id="tm-cs"></div>
+  </div></details>
+</header>
+<canvas class="motes" id="motes" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"></div>
+<div class="floor" aria-hidden="true"></div>
+<div class="spot" id="spot" aria-hidden="true"></div>
+<div class="strip" id="strip"></div>
+<nav class="colnav" id="colnav" aria-label="Colunas"></nav>
+<main id="view"></main>
+<div id="layer"></div>
+<div class="lb" id="lb" hidden data-act="lbClose"><img alt="Anexo ampliado"></div>
+<input type="file" id="att-in" multiple hidden>
+<div class="ctx" id="ctx" hidden role="menu" aria-label="Ações da tarefa"></div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<div id="tip" hidden></div>
+<input type="file" id="file-in" accept=".json,application/json" hidden>
+
+<script>
+/* Layout escolhido pelo usuário: "auto" (o navegador decide), "mobile" ou "desktop".
+   Reescreve as regras @media de largura para valerem sempre (celular) ou nunca (computador). */
+(function () {
+  try {
+    const m = localStorage.getItem("orbita_layout") || "auto"; document.documentElement.dataset.layout = m; if (m === "auto") return;
+    const big = c => { if (/prefers|min-|orientation|hover/.test(c)) return false; const w = c.match(/max-width:\s*(\d+)px/g); return !!w && w.every(x => +x.match(/(\d+)/)[1] >= 640); };
+    for (const sh of document.styleSheets) { let rules; try { rules = sh.cssRules; } catch { continue; } for (const r of rules) if (r.type === 4 && r.media && /max-width/.test(r.media.mediaText) && r.media.mediaText.split(",").some(big)) r.media.mediaText = m === "mobile" ? "all" : "not all"; }
+    if (m === "desktop" && navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) <= 600) { const v = document.querySelector('meta[name="viewport"]'); if (v) v.content = "width=1200, viewport-fit=cover"; }
+  } catch (e) {}
+})();
+</script>
+<script>

@@ -44,3 +44,11 @@ e **toque longo no cartão** abre o menu (prioridade, prazo, mover para outra co
 - **Segurar o cartão e arrastar**: move entre colunas (rola sozinho ao chegar na borda). **Segurar e soltar parado** abre o menu rápido.
 - **Deslizar a gaveta da tarefa para a direita** (pelo topo ou pela borda esquerda) ou **janelas/menu para baixo**: fecha.
 - **Deslizar sobre a barra de baixo**: troca entre Quadro, Órbita, Lista e Relatórios.
+
+## Como o código está organizado
+
+- `src/` guarda o código em partes (CSS em `src/css/`, JavaScript em `src/js/`, e o HTML em 3 pedaços). A ordem está em `src/ORDEM.txt`.
+- `python3 build.py` junta as partes em `orbita-kanban.html` (o app continua sendo um arquivo único). Na montagem, o CSS de cada tema vai para um `<template>` e o app aplica só o do tema escolhido.
+- `python3 tests/smoke.py` abre o app num navegador invisível e confere as partes principais (visões, cartão, status, configurações, Notebook, colar chamado, relatório do dia e todos os temas).
+- `python3 release.py` faz tudo: monta, testa e só gera a versão se o teste passar.
+- `orbita-kanban.html` e `index.html` são gerados: edite sempre em `src/`.
