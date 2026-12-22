@@ -229,3 +229,57 @@ html:root[data-skin="herbario"][data-theme] .card:hover .face { border-color: #5
 html:root[data-skin="herbario"][data-theme] .btn.main { background: #5e7f4e; border: 0; border-radius: 999px; }
 html:root[data-skin="herbario"][data-theme] .tabs a.on { background: #5e7f4e; color: #fff; border-radius: 999px; }
 html:root[data-skin="herbario"][data-theme] .tag { background: transparent; border: 1px solid currentColor; border-radius: 3px; }
+
+/* ===== Código Escuro (inspirado no VS Code) ===== */
+html:root[data-skin="codigoescuro"][data-theme] { --bg: #1f1f1f; --bg2: #1a1a1a; --surface: #252526; --surface2: #2d2d2d; --ink: #cccccc; --ink2: #a6a6a6; --ink3: #7a7a7a; --line: #2b2b2b; --edge: #111; --accent: #0078d4; --accent-ink: #ffffff; --accent-soft: rgb(0 120 212 / .18); --sel: #0078d4; --sel-ink: #ffffff; --shadow: 0 0 0; --p0: #f14c4c; --p1: #cca700; --p2: #4fc1ff; --p3: #6a9955; --body: Inter, "Segoe UI", system-ui, sans-serif; --display: "JetBrains Mono", "Cascadia Code", Consolas, monospace; --r-card: 2px; --bg-img: #1f1f1f; }
+html:root[data-skin="codigoescuro"][data-theme] body { padding-bottom: 22px; }
+html:root[data-skin="codigoescuro"][data-theme] body::after { content: "⎇ main   ⟳   ⊗ 0  ⚠ 0          Ln 1, Col 1    Espaços: 2    UTF-8    LF    { } Kanban"; position: fixed; left: 0; right: 0; bottom: 0; height: 22px; z-index: 50; pointer-events: none; background: #0078d4; color: #fff; font: 12px/22px "Segoe UI", system-ui, sans-serif; padding: 0 10px; white-space: pre; overflow: hidden; }
+html:root[data-skin="codigoescuro"][data-theme] .top { background: #181818; border-bottom: 1px solid #2b2b2b; }
+html:root[data-skin="codigoescuro"][data-theme] .col { background: #1f1f1f; border: 1px solid #2b2b2b; border-radius: 0; box-shadow: none; }
+html:root[data-skin="codigoescuro"][data-theme] .col-h { background: #1f1f1f; margin: -1px -1px 6px; padding: 8px 12px; border-top: 2px solid #0078d4; border-bottom: 1px solid #2b2b2b; }
+html:root[data-skin="codigoescuro"][data-theme] .col-name { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 13px; font-weight: 400; color: #cccccc; } "; color: #dcdcaa; font-weight: 600; }
+html:root[data-skin="codigoescuro"][data-theme] .col-h .count { background: #616161; color: #fff; border-radius: 9px; }
+html:root[data-skin="codigoescuro"][data-theme] .col-list { counter-reset: ln; }
+html:root[data-skin="codigoescuro"][data-theme] .card { counter-increment: ln; }
+html:root[data-skin="codigoescuro"][data-theme] .card .face { position: relative; background: #252526; border: 1px solid transparent; border-left: 2px solid var(--pc); border-radius: 2px; box-shadow: none; padding-left: 36px; }
+html:root[data-skin="codigoescuro"][data-theme] .card-in { position: relative; }
+html:root[data-skin="codigoescuro"][data-theme] .card:not(.mini) .card-in::before { pointer-events: none;  content: counter(ln); position: absolute; left: 0; top: 0; bottom: 0; width: 26px; padding-top: 10px; text-align: right; padding-right: 6px; font: 12px "JetBrains Mono", Consolas, monospace; color: #6e7681; border-right: 1px solid #2b2b2b; z-index: 2; background: none; opacity: 1; inset: 0 auto 0 0; transform: none; }
+html:root[data-skin="codigoescuro"][data-theme] .card .face h3 { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 13px; font-weight: 600; color: #9cdcfe; }
+html:root[data-skin="codigoescuro"][data-theme] .card:hover .face { background: #2a2d2e; border-color: #2b2b2b; border-left-color: var(--pc); }
+html:root[data-skin="codigoescuro"][data-theme] .card:focus-visible .face, html:root[data-skin="codigoescuro"][data-theme] .card.done-open .face.front { outline: 1px solid #0078d4; outline-offset: -1px; }
+html:root[data-skin="codigoescuro"][data-theme] .tk { font-family: "JetBrains Mono", Consolas, monospace; color: #b5cea8; }
+html:root[data-skin="codigoescuro"][data-theme] .tag { background: transparent; color: #ce9178; border: 0; padding-left: 0; padding-right: 6px; font-family: "JetBrains Mono", Consolas, monospace; }
+html:root[data-skin="codigoescuro"][data-theme] .tag::before { content: '"'; } html:root[data-skin="codigoescuro"][data-theme] .tag::after { content: '"'; }
+html:root[data-skin="codigoescuro"][data-theme] .btn.main { background: #0078d4; color: #fff; border: 0; border-radius: 2px; }
+html:root[data-skin="codigoescuro"][data-theme] .btn.main:hover { background: #026ec1; }
+html:root[data-skin="codigoescuro"][data-theme] .tabs a.on { background: #1f1f1f; color: #cccccc; border-radius: 0; box-shadow: inset 0 2px 0 #0078d4; }
+html:root[data-skin="codigoescuro"][data-theme] .inp { border-radius: 2px; }
+html:root[data-skin="codigoescuro"][data-theme] .inp:focus { outline: 1px solid #0078d4; outline-offset: -1px; }
+html:root[data-skin="codigoescuro"][data-theme] .bnav { bottom: 22px; }
+
+/* ===== Código Claro (inspirado no VS Code) ===== */
+html:root[data-skin="codigoclaro"][data-theme] { --bg: #f8f8f8; --bg2: #f0f0f0; --surface: #ffffff; --surface2: #f3f3f3; --ink: #3b3b3b; --ink2: #616161; --ink3: #8b8b8b; --line: #e5e5e5; --edge: #cecece; --accent: #005fb8; --accent-ink: #ffffff; --accent-soft: rgb(0 95 184 / .1); --sel: #005fb8; --sel-ink: #ffffff; --shadow: 0 0 0; --p0: #e51400; --p1: #bf8803; --p2: #0070c1; --p3: #008000; --body: Inter, "Segoe UI", system-ui, sans-serif; --display: "JetBrains Mono", "Cascadia Code", Consolas, monospace; --r-card: 2px; --bg-img: #f8f8f8; }
+html:root[data-skin="codigoclaro"][data-theme] body { padding-bottom: 22px; }
+html:root[data-skin="codigoclaro"][data-theme] body::after { content: "⎇ main   ⟳   ⊗ 0  ⚠ 0          Ln 1, Col 1    Espaços: 2    UTF-8    LF    { } Kanban"; position: fixed; left: 0; right: 0; bottom: 0; height: 22px; z-index: 50; pointer-events: none; background: #005fb8; color: #fff; font: 12px/22px "Segoe UI", system-ui, sans-serif; padding: 0 10px; white-space: pre; overflow: hidden; }
+html:root[data-skin="codigoclaro"][data-theme] .top { background: #f8f8f8; border-bottom: 1px solid #e5e5e5; }
+html:root[data-skin="codigoclaro"][data-theme] .col { background: #ffffff; border: 1px solid #e5e5e5; border-radius: 0; box-shadow: none; }
+html:root[data-skin="codigoclaro"][data-theme] .col-h { background: #ffffff; margin: -1px -1px 6px; padding: 8px 12px; border-top: 2px solid #005fb8; border-bottom: 1px solid #e5e5e5; }
+html:root[data-skin="codigoclaro"][data-theme] .col-name { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 13px; font-weight: 400; color: #3b3b3b; } "; color: #795e26; font-weight: 600; }
+html:root[data-skin="codigoclaro"][data-theme] .col-h .count { background: #8b8b8b; color: #fff; border-radius: 9px; }
+html:root[data-skin="codigoclaro"][data-theme] .col-list { counter-reset: ln; }
+html:root[data-skin="codigoclaro"][data-theme] .card { counter-increment: ln; }
+html:root[data-skin="codigoclaro"][data-theme] .card .face { position: relative; background: #ffffff; border: 1px solid transparent; border-left: 2px solid var(--pc); border-radius: 2px; box-shadow: none; padding-left: 36px; }
+html:root[data-skin="codigoclaro"][data-theme] .card-in { position: relative; }
+html:root[data-skin="codigoclaro"][data-theme] .card:not(.mini) .card-in::before { pointer-events: none;  content: counter(ln); position: absolute; left: 0; top: 0; bottom: 0; width: 26px; padding-top: 10px; text-align: right; padding-right: 6px; font: 12px "JetBrains Mono", Consolas, monospace; color: #a0a0a0; border-right: 1px solid #e5e5e5; z-index: 2; background: none; opacity: 1; inset: 0 auto 0 0; transform: none; }
+html:root[data-skin="codigoclaro"][data-theme] .card .face h3 { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 13px; font-weight: 600; color: #001080; }
+html:root[data-skin="codigoclaro"][data-theme] .card:hover .face { background: #f2f2f2; border-color: #e5e5e5; border-left-color: var(--pc); }
+html:root[data-skin="codigoclaro"][data-theme] .card:focus-visible .face, html:root[data-skin="codigoclaro"][data-theme] .card.done-open .face.front { outline: 1px solid #005fb8; outline-offset: -1px; }
+html:root[data-skin="codigoclaro"][data-theme] .tk { font-family: "JetBrains Mono", Consolas, monospace; color: #098658; }
+html:root[data-skin="codigoclaro"][data-theme] .tag { background: transparent; color: #a31515; border: 0; padding-left: 0; padding-right: 6px; font-family: "JetBrains Mono", Consolas, monospace; }
+html:root[data-skin="codigoclaro"][data-theme] .tag::before { content: '"'; } html:root[data-skin="codigoclaro"][data-theme] .tag::after { content: '"'; }
+html:root[data-skin="codigoclaro"][data-theme] .btn.main { background: #005fb8; color: #fff; border: 0; border-radius: 2px; }
+html:root[data-skin="codigoclaro"][data-theme] .btn.main:hover { background: #0258a8; }
+html:root[data-skin="codigoclaro"][data-theme] .tabs a.on { background: #ffffff; color: #3b3b3b; border-radius: 0; box-shadow: inset 0 2px 0 #005fb8; }
+html:root[data-skin="codigoclaro"][data-theme] .inp { border-radius: 2px; }
+html:root[data-skin="codigoclaro"][data-theme] .inp:focus { outline: 1px solid #005fb8; outline-offset: -1px; }
+html:root[data-skin="codigoclaro"][data-theme] .bnav { bottom: 22px; }
