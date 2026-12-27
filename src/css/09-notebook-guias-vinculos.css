@@ -88,29 +88,34 @@
 .col.col-flash { animation: colFlash 1.4s ease; }
 @keyframes colFlash { 0%, 100% { box-shadow: none; } 25%, 60% { box-shadow: 0 0 0 3px var(--accent); } }
 
-/* ===== Animação: diário abrindo ===== */
-.nb-open-anim { position: fixed; inset: 0; z-index: 9500; display: grid; place-items: center; pointer-events: none; perspective: 1600px; background: radial-gradient(circle at 50% 50%, rgb(0 0 0 / .18), rgb(0 0 0 / .5)); animation: nboaBg 1.6s ease forwards; }
-.nboa-book { position: relative; width: 230px; height: 310px; transform-style: preserve-3d; animation: nboaZoom 1.6s cubic-bezier(.55, 0, .3, 1) forwards; }
-.nboa-back { position: absolute; inset: -4px -6px -4px -2px; border-radius: 6px 16px 16px 6px; background: linear-gradient(135deg, #5a2f1c, #2e160b); box-shadow: 0 30px 60px -20px rgb(0 0 0 / .7); }
-.nboa-pages { position: absolute; inset: 6px 4px 6px 2px; border-radius: 2px 10px 10px 2px; background: repeating-linear-gradient(transparent 0 23px, #cfdcec 23px 24px) 0 46px / 100% calc(100% - 60px) no-repeat, linear-gradient(90deg, #e9e1cc 0, #fffaf0 10%); box-shadow: inset 10px 0 18px -10px rgb(0 0 0 / .45), 2px 0 0 #e8dfc8, 4px 0 0 #ddd3b9; padding: 16px 20px; font: 600 13px/1.2 Georgia, serif; color: #8a5a3c; }
-.nboa-pages b { position: absolute; top: 18px; right: 18px; font-weight: 600; font-size: 11px; opacity: .8; }
-.nboa-pages i { display: block; height: 4px; border-radius: 4px; background: #3d5a80; opacity: .35; margin: 52px 0 -32px 4px; width: 70%; transform-origin: left; animation: nboaWrite .5s ease both; }
-.nboa-pages i:nth-child(2) { width: 82%; animation-delay: .78s; } .nboa-pages i:nth-child(3) { width: 58%; animation-delay: .86s; } .nboa-pages i:nth-child(4) { width: 76%; animation-delay: .94s; } .nboa-pages i:nth-child(5) { width: 64%; animation-delay: 1.02s; } .nboa-pages i:nth-child(6) { width: 40%; animation-delay: 1.1s; } .nboa-pages i:first-child { animation-delay: .7s; }
-.nboa-flip { position: absolute; inset: 6px 4px 6px 2px; border-radius: 2px 10px 10px 2px; background: linear-gradient(90deg, #efe7d2, #fffaf0 40%); transform-origin: left center; animation: nboaFlip 1.6s cubic-bezier(.4, .1, .3, 1) forwards; box-shadow: inset -6px 0 12px -8px rgb(0 0 0 / .3); }
-.nboa-flip.f2 { animation-delay: .07s; } .nboa-flip.f3 { animation-delay: .14s; }
-.nboa-cover { position: absolute; inset: -4px -6px -4px -2px; transform-origin: left center; transform-style: preserve-3d; animation: nboaOpen 1.6s cubic-bezier(.5, .05, .25, 1) forwards; }
-.nboa-front, .nboa-in { position: absolute; inset: 0; border-radius: 6px 16px 16px 6px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
-.nboa-front { display: grid; place-content: center; justify-items: center; gap: 6px; color: #f3d9a4; background: radial-gradient(120% 80% at 30% 20%, rgb(255 255 255 / .12), transparent 60%), repeating-radial-gradient(circle at 40% 60%, rgb(0 0 0 / .05) 0 2px, transparent 2px 5px), linear-gradient(135deg, #7a3e22, #4a2312 60%, #2f150a); box-shadow: inset 0 0 0 9px rgb(0 0 0 / .08), inset 0 0 0 10px rgb(243 217 164 / .35), inset 14px 0 20px -12px rgb(0 0 0 / .6); text-shadow: 0 1px 0 rgb(0 0 0 / .5); }
-.nboa-front b { font: italic 700 30px/1 Georgia, "Times New Roman", serif; letter-spacing: .02em; }
-.nboa-front small { font: 600 9.5px/1 Georgia, serif; letter-spacing: .06em; white-space: nowrap; text-transform: uppercase; opacity: .85; }
-.nboa-emb { font-size: 38px; filter: sepia(.6) saturate(.8) drop-shadow(0 2px 2px rgb(0 0 0 / .4)); margin-bottom: 4px; }
-.nboa-strap { position: absolute; top: 0; bottom: 0; right: 26px; width: 16px; background: linear-gradient(90deg, #1f0e06, #3b1d0e 40%, #1f0e06); box-shadow: 0 0 6px rgb(0 0 0 / .5); }
-.nboa-rib { position: absolute; bottom: -22px; left: 60px; width: 12px; height: 40px; background: #b3261e; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
-.nboa-in { transform: rotateY(180deg); background: linear-gradient(90deg, #fffaf0 60%, #e9e1cc); box-shadow: inset -10px 0 18px -10px rgb(0 0 0 / .45); display: grid; place-items: center; }
-.nboa-in span { font: italic 600 18px Georgia, serif; color: #8a5a3c; opacity: .6; }
-@keyframes nboaOpen { 0%, 14% { transform: rotateY(0); } 58%, 100% { transform: rotateY(-172deg); } }
-@keyframes nboaFlip { 0%, 22% { transform: rotateY(0); } 66%, 100% { transform: rotateY(-168deg); } }
+/* ===== Animação: diário abrindo em tela inteira ===== */
+.nb-open-anim { --bh: min(74vh, 620px, 118vw); --bw: calc(var(--bh) * .72); position: fixed; inset: 0; z-index: 9500; display: grid; place-items: center; pointer-events: auto; perspective: 2200px; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 45%, #3a2a1f 0, #1d140e 55%, #0c0806 100%); animation: nboaBg 2.4s ease forwards; }
+.nb-open-anim::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(92deg, rgb(255 255 255 / .018) 0 3px, transparent 3px 11px), radial-gradient(ellipse at 50% 120%, rgb(255 190 120 / .14), transparent 60%); }
+.nb-open-anim::after { content: ""; position: absolute; left: 50%; top: 50%; width: calc(var(--bw) * 2.6); height: calc(var(--bh) * .5); transform: translate(-50%, 40%); border-radius: 50%; background: radial-gradient(rgb(0 0 0 / .55), transparent 70%); filter: blur(10px); animation: nboaShadow 2.4s ease forwards; }
+.nboa-book { position: relative; z-index: 1; width: var(--bw); height: var(--bh); transform-style: preserve-3d; animation: nboaZoom 2.4s cubic-bezier(.55, 0, .25, 1) forwards; }
+.nboa-back { position: absolute; inset: -1.2% -2% -1.2% -.6%; border-radius: 6px 18px 18px 6px; background: linear-gradient(135deg, #5a2f1c, #2e160b); box-shadow: 0 40px 80px -24px rgb(0 0 0 / .8); }
+.nboa-pages { position: absolute; inset: 2% 1.5% 2% .6%; border-radius: 2px 12px 12px 2px; background: repeating-linear-gradient(transparent 0 calc(var(--bh) * .068), #cfdcec calc(var(--bh) * .068) calc(var(--bh) * .068 + 1px)) 0 calc(var(--bh) * .16) / 100% 78% no-repeat, linear-gradient(90deg, #e9e1cc 0, #fffaf0 10%); box-shadow: inset 14px 0 24px -12px rgb(0 0 0 / .45), 3px 0 0 #e8dfc8, 6px 0 0 #ddd3b9, 9px 0 0 #d2c7ab; padding: 7% 9%; }
+.nboa-pages b { position: absolute; top: 6%; right: 8%; font: italic 600 calc(var(--bh) * .028) Georgia, serif; color: #8a5a3c; opacity: .85; }
+.nboa-pages i { display: block; height: calc(var(--bh) * .011); border-radius: 4px; background: #3d5a80; opacity: .35; margin: calc(var(--bh) * .052) 0 0 2%; width: 70%; transform-origin: left; animation: nboaWrite .45s ease both; }
+.nboa-pages i:first-child { margin-top: calc(var(--bh) * .13); animation-delay: 1.15s; } .nboa-pages i:nth-child(2) { width: 84%; animation-delay: 1.25s; } .nboa-pages i:nth-child(3) { width: 58%; animation-delay: 1.35s; } .nboa-pages i:nth-child(4) { width: 78%; animation-delay: 1.45s; } .nboa-pages i:nth-child(5) { width: 66%; animation-delay: 1.55s; } .nboa-pages i:nth-child(6) { width: 42%; animation-delay: 1.65s; }
+.nboa-flip { position: absolute; inset: 2% 1.5% 2% .6%; border-radius: 2px 12px 12px 2px; background: linear-gradient(90deg, #efe7d2, #fffaf0 40%); transform-origin: left center; animation: nboaFlip 2.4s cubic-bezier(.4, .1, .3, 1) forwards; box-shadow: inset -8px 0 16px -10px rgb(0 0 0 / .3); }
+.nboa-flip.f2 { animation-delay: .09s; } .nboa-flip.f3 { animation-delay: .18s; }
+.nboa-cover { position: absolute; inset: -1.2% -2% -1.2% -.6%; transform-origin: left center; transform-style: preserve-3d; animation: nboaOpen 2.4s cubic-bezier(.5, .05, .25, 1) forwards; }
+.nboa-front, .nboa-in { position: absolute; inset: 0; border-radius: 6px 18px 18px 6px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.nboa-front { display: grid; place-content: center; justify-items: center; gap: calc(var(--bh) * .018); color: #f3d9a4; background: radial-gradient(120% 80% at 30% 20%, rgb(255 255 255 / .12), transparent 60%), repeating-radial-gradient(circle at 40% 60%, rgb(0 0 0 / .05) 0 2px, transparent 2px 5px), linear-gradient(135deg, #7a3e22, #4a2312 60%, #2f150a); box-shadow: inset 0 0 0 calc(var(--bh) * .03) rgb(0 0 0 / .08), inset 0 0 0 calc(var(--bh) * .032) rgb(243 217 164 / .35), inset 18px 0 26px -14px rgb(0 0 0 / .6); text-shadow: 0 1px 0 rgb(0 0 0 / .5); }
+.nboa-front b { font: italic 700 calc(var(--bh) * .09)/1 Georgia, "Times New Roman", serif; letter-spacing: .02em; }
+.nboa-front small { font: 600 calc(var(--bh) * .028)/1 Georgia, serif; letter-spacing: .1em; text-transform: uppercase; opacity: .85; white-space: nowrap; }
+.nboa-emb { font-size: calc(var(--bh) * .12); filter: sepia(.6) saturate(.8) drop-shadow(0 2px 2px rgb(0 0 0 / .4)); margin-bottom: 2%; }
+.nboa-strap { position: absolute; top: 0; bottom: 0; right: 11%; width: 6.5%; background: linear-gradient(90deg, #1f0e06, #3b1d0e 40%, #1f0e06); box-shadow: 0 0 8px rgb(0 0 0 / .5); }
+.nboa-rib { position: absolute; bottom: -7%; left: 26%; width: 5%; height: 13%; background: #b3261e; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+.nboa-in { transform: rotateY(180deg); background: linear-gradient(90deg, #fffaf0 60%, #e9e1cc); box-shadow: inset -14px 0 24px -12px rgb(0 0 0 / .45); display: grid; place-items: center; }
+.nboa-in span { font: italic 600 calc(var(--bh) * .05) Georgia, serif; color: #8a5a3c; opacity: .6; }
+/* 0–0,3s aparece · 0,35–1,2s capa abre · folhas viram · 1,15–1,9s escreve · 1,9–2,4s entra na página e mostra o app */
+@keyframes nboaOpen { 0%, 15% { transform: rotateY(0); } 50%, 100% { transform: rotateY(-174deg); } }
+@keyframes nboaFlip { 0%, 22% { transform: rotateY(0); } 56%, 100% { transform: rotateY(-170deg); } }
 @keyframes nboaWrite { from { transform: scaleX(0); } }
-@keyframes nboaZoom { 0% { transform: translateX(0) scale(.7) rotateX(14deg); opacity: 0; } 12% { transform: translateX(0) scale(1) rotateX(0); opacity: 1; } 58% { transform: translateX(115px) scale(1); opacity: 1; } 78% { transform: translateX(115px) scale(1.05); opacity: 1; } 100% { transform: translateX(115px) scale(2.6); opacity: 0; } }
-@keyframes nboaBg { 0% { opacity: 0; } 10%, 72% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes nboaZoom { 0% { transform: translateX(0) scale(.6) rotateX(18deg); opacity: 0; } 12% { transform: translateX(0) scale(1) rotateX(0); opacity: 1; } 48% { transform: translateX(calc(var(--bw) / 2)) scale(1); opacity: 1; } 78% { transform: translateX(calc(var(--bw) / 2)) scale(1.04); opacity: 1; } 100% { transform: translateX(calc(var(--bw) / 2)) scale(3.2); opacity: 0; } }
+@keyframes nboaShadow { 0%, 12% { opacity: 0; } 20%, 76% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes nboaBg { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .nb-open-anim { display: none; } }

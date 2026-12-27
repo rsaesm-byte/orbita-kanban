@@ -16,7 +16,7 @@ function nbBookAnim() {
   const o = document.createElement("div"); o.className = "nb-open-anim"; o.setAttribute("aria-hidden", "true");
   const dt = new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
   o.innerHTML = `<div class="nboa-book"><div class="nboa-back"></div><div class="nboa-pages"><i></i><i></i><i></i><i></i><i></i><i></i><b>${dt}</b></div><div class="nboa-flip"></div><div class="nboa-flip f2"></div><div class="nboa-flip f3"></div><div class="nboa-cover"><div class="nboa-front"><span class="nboa-emb">📓</span><b>Notebook</b><small>${dt}</small><span class="nboa-strap"></span><span class="nboa-rib"></span></div><div class="nboa-in"><span>devnaut</span></div></div></div>`;
-  document.body.appendChild(o); setTimeout(() => o.remove(), 1700);
+  document.body.appendChild(o); o.addEventListener("click", () => o.remove()); setTimeout(() => o.remove(), 2450);
 }
 { const _rn = renderNotes; renderNotes = function () { const enter = nbPrevV !== "notas"; _rn(); const tp = $(".nb-top"), nb = $(".nb"); if (tp && nb) nb.style.setProperty("--nbtop", tp.offsetHeight + "px"); if (enter) nbBookAnim(); }; }
 { const _rv = renderView; renderView = function () { _rv(); nbPrevV = ui.view; }; }
