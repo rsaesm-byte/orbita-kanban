@@ -17,18 +17,25 @@ function nbTopBar() {
 /* animação: um diário de capa de couro abrindo */
 let nbPrevV = null;
 const NB_PEN = `<svg viewBox="0 0 220 40" aria-hidden="true"><defs><linearGradient id="nbpB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset=".45" stop-color="#e8eef8" stop-opacity=".55"/><stop offset="1" stop-color="#b9c6dc" stop-opacity=".7"/></linearGradient><linearGradient id="nbpC" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b6be0"/><stop offset="1" stop-color="#10308f"/></linearGradient><linearGradient id="nbpM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f4f4"/><stop offset="1" stop-color="#9a9a9a"/></linearGradient></defs><path d="M2 20 L14 16.5 L14 23.5 Z" fill="url(#nbpM)"/><circle cx="2.2" cy="20" r="1.6" fill="#555"/><path d="M14 15 L30 12 L30 28 L14 25 Z" fill="url(#nbpB)" stroke="#9fb0cc" stroke-width=".8"/><rect x="30" y="11" width="150" height="18" rx="2" fill="url(#nbpB)" stroke="#9fb0cc" stroke-width=".8"/><line x1="30" y1="16" x2="180" y2="16" stroke="#ffffff" stroke-opacity=".8" stroke-width="1.2"/><line x1="30" y1="24" x2="180" y2="24" stroke="#8496b8" stroke-opacity=".45" stroke-width="1"/><rect x="24" y="18.6" width="150" height="2.8" rx="1.4" fill="#1d3fa8" opacity=".85"/><text x="100" y="23.2" font-family="Arial, sans-serif" font-size="6.4" font-weight="700" fill="#1d3fa8" opacity=".6" text-anchor="middle" letter-spacing="1.2">ORBITA</text><rect x="178" y="10" width="38" height="20" rx="4" fill="url(#nbpC)"/><rect x="186" y="6" width="24" height="5" rx="2" fill="url(#nbpC)"/><rect x="214" y="12" width="4" height="16" rx="1.6" fill="#0c2370"/></svg>`;
+function nbLastBook() {
+  const ok = id => id && nbBook(id) ? nbBook(id) : null;
+  let b = ok(state.settings.nbLastBook) || ok(NB.nb) || ok((nbGet(NB.sel) || {}).nb);
+  if (!b) { const r = palRecent().find(x => x[0] === "n" && nbGet(x[1]) && !nbGet(x[1]).trashed); if (r) b = ok(nbGet(r[1]).nb); }
+  if (!b) { const n = nbLive().slice().sort((x, y) => (y.updated || 0) - (x.updated || 0))[0]; if (n) b = ok(n.nb); }
+  return b || state.notebooks[0] || null;
+}
 function nbBookAnim() {
   if (document.documentElement.dataset.calm === "on" || matchMedia("(prefers-reduced-motion: reduce)").matches || state.settings.nbAnim === "off") return;
   const old = $(".nb-open-anim"); if (old) old.remove();
   const o = document.createElement("div"); o.className = "nb-open-anim"; o.setAttribute("aria-hidden", "true");
   const d = new Date(), dt = d.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }), wd = d.toLocaleDateString("pt-BR", { weekday: "long" }).replace(/-feira$/, "");
-  const hand = wd.charAt(0).toUpperCase() + wd.slice(1) + ", " + d.getDate() + " de " + d.toLocaleDateString("pt-BR", { month: "long" });
-  o.innerHTML = `<div class="nboa-book"><div class="nboa-back"></div><div class="nboa-pages"><b>${dt}</b><div class="nboa-write"><span class="nboa-hand">${esc(hand)}</span><span class="nboa-pen"><span class="nboa-penw">${NB_PEN}</span></span></div></div><div class="nboa-flip"></div><div class="nboa-flip f2"></div><div class="nboa-flip f3"></div><div class="nboa-cover"><div class="nboa-front"><span class="nboa-emb">📓</span><b>Notebook</b><small>${dt}</small><span class="nboa-strap"></span><span class="nboa-rib"></span></div><div class="nboa-in"></div></div></div>`;
+  const bk = nbLastBook(), hand = wd.charAt(0).toUpperCase() + wd.slice(1) + ", " + d.getDate() + " de " + d.toLocaleDateString("pt-BR", { month: "long" });
+  o.innerHTML = `<div class="nboa-book"><div class="nboa-back"></div><div class="nboa-pages"><b>${bk ? esc(bk.icon + " " + bk.name) : "Notebook"}</b><div class="nboa-write"><span class="nboa-hand">${esc(hand)}</span><span class="nboa-pen"><span class="nboa-penw">${NB_PEN}</span></span></div></div><div class="nboa-flip"></div><div class="nboa-flip f2"></div><div class="nboa-flip f3"></div><div class="nboa-cover"><div class="nboa-front"><span class="nboa-emb">📓</span><b>Notebook</b><small>${bk ? esc(bk.name) : ""}</small><span class="nboa-strap"></span><span class="nboa-rib"></span></div><div class="nboa-in"></div></div></div>`;
   document.body.appendChild(o); o.addEventListener("click", () => o.remove()); setTimeout(() => o.remove(), 3150);
 }
 /* letra de mão para a caneta (se estiver online; sem internet usa a cursiva do sistema) */
 try { if (!document.querySelector('link[data-nbhand]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.dataset.nbhand = "1"; l.href = "https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap"; document.head.appendChild(l); } } catch {}
-{ const _rn = renderNotes; renderNotes = function () { const enter = nbPrevV !== "notas"; _rn(); const tp = $(".nb-top"), nb = $(".nb"); if (tp && nb) nb.style.setProperty("--nbtop", tp.offsetHeight + "px"); if (enter) nbBookAnim(); }; }
+{ const _rn = renderNotes; renderNotes = function () { const enter = nbPrevV !== "notas"; if (enter && !renderNotes.once) { renderNotes.once = true; const lb = state.settings.nbLastBook; if (lb && nbBook(lb) && NB.nb === "all" && !NB.sel) { NB.nb = lb; NB.sec = ""; } } _rn(); const tp = $(".nb-top"), nb = $(".nb"); if (tp && nb) nb.style.setProperty("--nbtop", tp.offsetHeight + "px"); if (enter) nbBookAnim(); }; }
 { const _rv = renderView; renderView = function () { _rv(); nbPrevV = ui.view; }; }
 
 /* vínculo nota ↔ card */
@@ -95,7 +102,7 @@ const PAL_REC = "orbita_recentes";
 function palRecent() { try { return JSON.parse(localStorage.getItem(PAL_REC) || "[]"); } catch { return []; } }
 function palPush(kind, id) { try { const a = palRecent().filter(x => !(x[0] === kind && x[1] === id)); a.unshift([kind, id]); localStorage.setItem(PAL_REC, JSON.stringify(a.slice(0, 12))); } catch {} }
 { const _ot = openTask; openTask = function (id) { palPush("t", id); return _ot.apply(this, arguments); }; }
-{ const _ns = nbShow; nbShow = function (id) { palPush("n", id); return _ns.apply(this, arguments); }; }
+{ const _ns = nbShow; nbShow = function (id) { palPush("n", id); const _n = nbGet(id); if (_n && _n.nb && state.settings.nbLastBook !== _n.nb) state.settings.nbLastBook = _n.nb; return _ns.apply(this, arguments); }; }
 const PAL_MODES = [[">", "Comandos", "só ações e configurações"], ["/", "Páginas", "só páginas do Notebook"], ["#", "Tarefas", "só cards e chamados"], ["?", "Ajuda", "o que dá para fazer aqui"]];
 function palNoteItem(n, k) {
   let d = nbWhere(n.nb, n.sec || "");
@@ -152,3 +159,4 @@ palItems = function (q) {
 { const _op = openPalette; openPalette = function () { _op.apply(this, arguments); const f = $(".pal-foot"); if (f) f.innerHTML = `<span><kbd>↑</kbd> <kbd>↓</kbd> navegar</span><span><kbd>↩</kbd> abrir</span><span class="pal-modes">${PAL_MODES.map(([p, n]) => `<button type="button" class="chip" data-act="palMode" data-v="${p}" title="${n}"><b>${p}</b> ${n}</button>`).join("")}</span>`; const i = $("#pal-in"); if (i) i.placeholder = "Buscar tarefas, páginas, seções, temas ou comandos… (? para ajuda)"; }; }
 acts.palMode = el => { const i = $("#pal-in"); if (!i) return; i.value = el.dataset.v + " "; ui.pal.q = i.value; ui.pal.i = 0; renderPal(); i.focus(); };
 { const _pr = palRun; palRun = function (i) { const it = ui.pal && ui.pal.items[i]; if (it && it.c && it.c.keep != null) { const inp = $("#pal-in"); if (inp) { inp.value = it.c.keep; ui.pal.q = inp.value; ui.pal.i = 0; renderPal(); inp.focus(); } return; } return _pr.apply(this, arguments); }; }
+{ const _nb = acts.nbBook; acts.nbBook = function (el) { const id = el && el.dataset && el.dataset.id; if (id && nbBook(id)) state.settings.nbLastBook = id; return _nb.apply(this, arguments); }; }
