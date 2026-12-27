@@ -234,7 +234,7 @@ new MutationObserver(() => requestAnimationFrame(colnav)).observe($("#view"), { 
   });
   const end = e => {
     if (!s) return; const t = s; s = null;
-    if (t.kind === "tabs") { const dx = e.clientX - t.x, dy = e.clientY - t.y; if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.5) { const i = VIEWS.findIndex(v => v[0] === ui.view), j = clamp(i + (dx < 0 ? 1 : -1), 0, VIEWS.length - 1); if (j !== i) { haptic(8); location.hash = VIEWS[j][0]; } } return; }
+    if (t.kind === "tabs") { if (window.__tabDrag) return; const dx = e.clientX - t.x, dy = e.clientY - t.y; if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.5) { const i = VIEWS.findIndex(v => v[0] === ui.view), j = clamp(i + (dx < 0 ? 1 : -1), 0, VIEWS.length - 1); if (j !== i) { haptic(8); location.hash = VIEWS[j][0]; } } return; }
     if (!t.on) return; const lim = Math.min(120, (t.kind === "x" ? t.el.offsetWidth : t.el.offsetHeight) * .3);
     if (t.d > lim) { haptic(8); t.el.classList.contains("ctx") ? closeCtx() : closeLayer(); }
     else { t.el.style.transition = "transform .25s cubic-bezier(.2,.8,.2,1), opacity .25s"; t.el.style.transform = ""; t.el.style.opacity = ""; setTimeout(() => { t.el.style.transition = ""; t.el.style.animation = ""; }, 280); }

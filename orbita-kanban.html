@@ -1325,6 +1325,10 @@ i.pd.p0 { background: var(--p0); } i.pd.p1 { background: var(--p1); } i.pd.p2 { 
 .card.mini .mini-d { flex: none; font-size: 11px; color: var(--ink3); font-variant-numeric: tabular-nums; }
 .card.mini .face.front::before, .card.mini .face.front::after { display: none !important; }
 .card.done-open .face.front { box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 55%, transparent); }
+/* abas do topo: arrastar para reordenar */
+#tabs a { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#tabs.tabs-sorting a { transition: transform .15s; }
+#tabs a.tab-drag { opacity: .9; transform: scale(1.08); box-shadow: 0 8px 20px -6px rgb(0 0 0 / .45), 0 0 0 2px var(--accent); border-radius: 10px; z-index: 5; position: relative; cursor: grabbing; }
 
 /* ===== tema claro: limpo e nítido (superfícies sólidas, bordas finas, sombras curtas) ===== */
 html:root[data-theme="light"]{
@@ -2371,6 +2375,8 @@ function stBar(t) {
 function stRefresh() { save(); render(); if (ui.overlay === "drawer" && ui.drawer) renderDrawer(); else if ($(".modal .st-ed")) openSettings(); }
 const ACCENTS = [[190, "Petróleo"], [250, "Cobalto"], [300, "Violeta"], [350, "Magenta"], [150, "Verde"]];
 const VIEWS = [["quadro", "Quadro"], ["orbita", "Órbita"], ["lista", "Lista"], ["agenda", "Agenda"], ["foco", "Foco do dia"], ["relatorios", "Relatórios"], ["notas", "Notebook"], ["manual", "Manual do Usuário"]];
+const VIEWS_ORIG = VIEWS.map(v => v[0]);
+function tabOrderApply() { const o = (typeof state !== "undefined" && state && state.settings && Array.isArray(state.settings.tabOrder)) ? state.settings.tabOrder : VIEWS_ORIG; const ix = k => { const i = o.indexOf(k); return i < 0 ? 100 + VIEWS_ORIG.indexOf(k) : i; }; VIEWS.sort((a, b) => ix(a[0]) - ix(b[0])); }
 const LS = "orbita-kanban-v1", LSN = "orbita-kanban-avisos", LSB = "orbita_kanban_quadro";
 
 /* ================= estado ================= */
@@ -2443,7 +2449,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261222.0807";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261227.1840";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -3079,7 +3085,8 @@ function renderChrome() {
     + `<button data-act="boardRename">${ic("note")}Renomear</button><button data-act="boardDup">${ic("copy")}Duplicar quadro</button><button data-act="boardArchive">${ic("check")}Arquivar tarefas concluídas</button><button data-act="archView">${ic("note")}Ver arquivadas (${state.tasks.filter(t => t.archived).length})</button>`
     + `<label class="bm-sel">Modelo padrão das novas tarefas<select class="inp" data-in="boardModelSel" id="bm_model">${state.models.map(m => `<option value="${m.id}" ${boardModelId() === m.id ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select></label>`
     + (state.boards.length > 1 ? `<hr><button class="danger" data-act="boardDel">${ic("trash")}${ui.armed === "board" ? "Clique de novo para apagar" : "Apagar este quadro"}</button>` : ""); }
-  $("#tabs").innerHTML = VIEWS.map(([k, n]) => `<a href="#${k}" class="${ui.view === k ? "on" : ""}">${k === "manual" ? `Manual<span class="tab-x"> do Usuário</span>` : k === "foco" ? `Foco<span class="tab-x"> do dia</span>` : k === "relatorios" ? `Relat<span class="tab-x">órios</span><span class="tab-s">.</span>` : k === "notas" ? `<span class="tl-l">Notebook</span><span class="tl-s">Notas</span>` : n}</a>`).join("");
+  tabOrderApply();
+  $("#tabs").innerHTML = VIEWS.map(([k, n]) => `<a href="#${k}" data-k="${k}" draggable="false" title="Arraste para mudar a ordem" class="${ui.view === k ? "on" : ""}">${k === "manual" ? `Manual<span class="tab-x"> do Usuário</span>` : k === "foco" ? `Foco<span class="tab-x"> do dia</span>` : k === "relatorios" ? `Relat<span class="tab-x">órios</span><span class="tab-s">.</span>` : k === "notas" ? `<span class="tl-l">Notebook</span><span class="tl-s">Notas</span>` : n}</a>`).join("");
   $("#btn-search").innerHTML = `${ic("search")}<span>Buscar ou executar…</span><kbd>Ctrl K</kbd>`;
   $("#btn-new").innerHTML = `${ic("plus")}Nova tarefa`;
   const n = pending().length;
@@ -4024,7 +4031,7 @@ const MANUAL = () => {
 
   add("O dia a dia", "chamado", "clip", "Colar chamado e relatório do dia", "Do e-mail do Service Desk para o quadro em segundos, e do quadro para o gestor no fim do dia.",
     step(`Copie o texto ou o e-mail do chamado.`, `Com o quadro aberto, aperte ${k("Ctrl")}+${k("V")} fora de qualquer campo (ou use <b>⋯ → Colar chamado</b>).`, `Confira o que o app achou: número, título, usuário, e-mail, ramal, máquina, patrimônio, prioridade e prazo. Ajuste o que quiser e clique em <b>Criar tarefa</b>.`)
-    + grid(["Relatório do dia", "Em <b>⋯ → Relatório do dia</b> sai um texto pronto: concluídos hoje, em andamento, aguardando (com há quanto tempo), atrasados e o que vence hoje e amanhã, com a sua assinatura. Copie ou abra no e-mail."], ["Concluídos pequenos", "Os cartões concluídos viram uma linha só, com o título riscado e a data em que foram concluídos. Toque num deles para ver o cartão completo; toque de novo para abrir a tarefa, ou no ✕ para recolher. Para voltar ao tamanho normal: Configurações → Aparência → Concluídos → <b>Normais</b>."], ["Cartões Mínimo", "Em Configurações → Aparência → Cartões, a opção <b>Mínimo</b> mostra só status, título, nº do chamado e prazo. O resto aparece ao abrir."], ["Colunas grandes", "Colunas com muitas tarefas mostram as 40 primeiras e o botão <b>Mostrar mais</b>, para o quadro continuar leve."], ["Espaço usado", "Em Configurações → Dados, <b>💾 Espaço usado</b> mostra quanto o app ocupa no navegador e permite <b>Proteger contra limpeza automática</b>."])
+    + grid(["Relatório do dia", "Em <b>⋯ → Relatório do dia</b> sai um texto pronto: concluídos hoje, em andamento, aguardando (com há quanto tempo), atrasados e o que vence hoje e amanhã, com a sua assinatura. Copie ou abra no e-mail."], ["Mudar a ordem das abas", "No computador, clique numa aba do topo (Quadro, Órbita, Lista…) e arraste para o lado. No celular, segure o dedo na aba por meio segundo até ela crescer e arraste. A nova ordem fica salva e vale também para os atalhos 1 a 8. Para voltar ao original: Configurações → Aparência → Abas do topo → Restaurar a ordem original."], ["Concluídos pequenos", "Os cartões concluídos viram uma linha só, com o título riscado e a data em que foram concluídos. Toque num deles para ver o cartão completo; toque de novo para abrir a tarefa, ou no ✕ para recolher. Para voltar ao tamanho normal: Configurações → Aparência → Concluídos → <b>Normais</b>."], ["Cartões Mínimo", "Em Configurações → Aparência → Cartões, a opção <b>Mínimo</b> mostra só status, título, nº do chamado e prazo. O resto aparece ao abrir."], ["Colunas grandes", "Colunas com muitas tarefas mostram as 40 primeiras e o botão <b>Mostrar mais</b>, para o quadro continuar leve."], ["Espaço usado", "Em Configurações → Dados, <b>💾 Espaço usado</b> mostra quanto o app ocupa no navegador e permite <b>Proteger contra limpeza automática</b>."])
     + tip("Os avisos da abertura (pendências, resumo do dia) agora chegam juntos num aviso só."),
     "Atalhos e gestos para ir mais rápido.");
 
@@ -5515,7 +5522,7 @@ function openSettings() {
     <div class="set-row"><span class="lbl" style="width:110px">Vidro e luz</span>${seg("glass", [["on", "Ligado"], ["off", "Desligado"]])}</div>
     <div class="set-row"><span class="lbl" style="width:110px">Abertura da Órbita</span>${seg("orbIntro", [["always", "Sempre"], ["first", "Só na 1ª vez"], ["off", "Desligada"]])}</div>
     <div class="set-row"><span class="lbl" style="width:110px">Abertura do Quadro</span>${seg("boardIntro", [["always", "Sempre"], ["first", "Só na 1ª vez"], ["off", "Desligada"]])}<button class="btn sm" data-act="bdReplay">Rever</button></div>
-    <div class="set-row"><span class="lbl" style="width:110px">Cartões</span>${seg("density", [["normal", "Confortável"], ["compact", "Compacto"], ["min", "Mínimo"]])}</div><div class="set-row"><span class="lbl" style="width:110px">Concluídos</span>${(s.doneMini = s.doneMini || "on", "")}${seg("doneMini", [["on", "Pequenos"], ["off", "Normais"]])}</div><div class="set-row"><span class="lbl" style="width:110px">Tamanho</span><input type="range" min="70" max="160" step="5" value="${+state.settings.cardSize || 100}" data-in="cardSize" aria-label="Tamanho dos cartões" style="flex:1;max-width:260px"><b id="cs_v" style="min-width:44px">${+state.settings.cardSize || 100}%</b><button class="btn sm ghost" data-act="cardSizeReset">Padrão</button></div></section>
+    <div class="set-row"><span class="lbl" style="width:110px">Cartões</span>${seg("density", [["normal", "Confortável"], ["compact", "Compacto"], ["min", "Mínimo"]])}</div><div class="set-row"><span class="lbl" style="width:110px">Concluídos</span>${(s.doneMini = s.doneMini || "on", "")}${seg("doneMini", [["on", "Pequenos"], ["off", "Normais"]])}</div>${s.tabOrder ? `<div class="set-row"><span class="lbl" style="width:110px">Abas do topo</span><button class="btn" data-act="tabOrderReset">Restaurar a ordem original</button></div>` : ""}<div class="set-row"><span class="lbl" style="width:110px">Tamanho</span><input type="range" min="70" max="160" step="5" value="${+state.settings.cardSize || 100}" data-in="cardSize" aria-label="Tamanho dos cartões" style="flex:1;max-width:260px"><b id="cs_v" style="min-width:44px">${+state.settings.cardSize || 100}%</b><button class="btn sm ghost" data-act="cardSizeReset">Padrão</button></div></section>
   ${state.boards.map(bd => { const sl = bSla(bd), cur = bd.id === ui.board, fl = s.savedF.filter(x => !x.board || x.board === bd.id); return `<section ${cur ? 'id="sec-desk" ' : ""}data-stab="b:${bd.id}"><h3>📋 ${esc(bd.name)}</h3>
     <p class="meta" style="margin:0 0 6px">Ajustes só deste quadro. ${cur ? "É o quadro aberto agora." : ""}</p>
     <div class="set-row"><span class="lbl" style="width:110px">Nome do quadro</span><input class="inp" value="${esc(bd.name)}" data-in="bdName" data-id="${bd.id}" id="bdn_${bd.id}" aria-label="Nome do quadro"></div>
@@ -6149,6 +6156,7 @@ const acts = {
   skinShow: el => { state.settings.hiddenSkins = (state.settings.hiddenSkins || []).filter(x => x !== el.dataset.v); save(); const g = $("#skin-grid"); if (g) g.innerHTML = skinGrid(); },
   skinShowAll: () => { state.settings.hiddenSkins = []; save(); const g = $("#skin-grid"); if (g) g.innerHTML = skinGrid(); },
   doneFold: () => { ui.doneOpen = null; render(); },
+  tabOrderReset: () => { delete state.settings.tabOrder; save(); tabOrderApply(); renderChrome(); openSettings(); toast("Abas de volta à ordem original"); },
   skTab: el => { skTab = el.dataset.v; skTab0 = false; const g = $("#skin-grid"); if (g) g.innerHTML = skinGrid(); },
   skinSet: el => { const v = el.dataset.v; state.settings.skin = v; save(); applySettings(); render(); const g = $("#skin-grid"); if (g) g.innerHTML = skinGrid(); },
   setOpt: el => { const k = el.dataset.k, v = el.dataset.v; state.settings[k] = k === "accent" || k === "depth" ? +v : v; save(); applySettings(); if (k === "doneMini") { ui.doneOpen = null; render(); } openSettings(); },
@@ -6607,7 +6615,7 @@ new MutationObserver(() => requestAnimationFrame(colnav)).observe($("#view"), { 
   });
   const end = e => {
     if (!s) return; const t = s; s = null;
-    if (t.kind === "tabs") { const dx = e.clientX - t.x, dy = e.clientY - t.y; if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.5) { const i = VIEWS.findIndex(v => v[0] === ui.view), j = clamp(i + (dx < 0 ? 1 : -1), 0, VIEWS.length - 1); if (j !== i) { haptic(8); location.hash = VIEWS[j][0]; } } return; }
+    if (t.kind === "tabs") { if (window.__tabDrag) return; const dx = e.clientX - t.x, dy = e.clientY - t.y; if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.5) { const i = VIEWS.findIndex(v => v[0] === ui.view), j = clamp(i + (dx < 0 ? 1 : -1), 0, VIEWS.length - 1); if (j !== i) { haptic(8); location.hash = VIEWS[j][0]; } } return; }
     if (!t.on) return; const lim = Math.min(120, (t.kind === "x" ? t.el.offsetWidth : t.el.offsetHeight) * .3);
     if (t.d > lim) { haptic(8); t.el.classList.contains("ctx") ? closeCtx() : closeLayer(); }
     else { t.el.style.transition = "transform .25s cubic-bezier(.2,.8,.2,1), opacity .25s"; t.el.style.transform = ""; t.el.style.opacity = ""; setTimeout(() => { t.el.style.transition = ""; t.el.style.animation = ""; }, 280); }
@@ -7250,6 +7258,30 @@ iniciarSalvamento();
     if (state.boards.length < 2 || $("#board-menu").open || Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - st > 900) return;
     e.preventDefault(); cycle(dx < 0 ? 1 : -1); }, { passive: false });
 })();
+/* Reordenar as abas do topo: com o mouse, clique e arraste; no celular, segure o dedo ~0,35 s e arraste. */
+(function () { const bar = $("#tabs"); if (!bar) return;
+  let st = null, blockClick = false;
+  const reset = () => { if (!st) return; clearTimeout(st.timer); if (st.a) st.a.classList.remove("tab-drag"); bar.classList.remove("tabs-sorting"); st = null; setTimeout(() => { window.__tabDrag = false; }, 0); };
+  const begin = () => { st.on = true; window.__tabDrag = true; st.a.classList.add("tab-drag"); bar.classList.add("tabs-sorting"); haptic && haptic(12); try { st.a.setPointerCapture(st.id); } catch {} };
+  bar.addEventListener("pointerdown", e => { const a = e.target.closest("a[data-k]"); if (!a || e.button !== 0) return;
+    st = { a, id: e.pointerId, x: e.clientX, y: e.clientY, on: false, touch: e.pointerType !== "mouse" };
+    if (st.touch) st.timer = setTimeout(() => { if (st && !st.on) begin(); }, 350); });
+  bar.addEventListener("pointermove", e => { if (!st || e.pointerId !== st.id) return; const dx = e.clientX - st.x, dy = e.clientY - st.y, d = Math.hypot(dx, dy);
+    if (!st.on) { if (st.touch) { if (d > 10) { clearTimeout(st.timer); st = null; } return; } if (d < 6) return; begin(); }
+    e.preventDefault();
+    const over = document.elementFromPoint(e.clientX, e.clientY), b = over && over.closest && over.closest("#tabs a[data-k]");
+    if (!b || b === st.a) return; const r = b.getBoundingClientRect(), horiz = bar.scrollWidth > bar.clientWidth || r.width > r.height * .8;
+    const after = horiz ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2;
+    bar.insertBefore(st.a, after ? b.nextSibling : b); });
+  const finish = e => { if (!st) return; if (st.on) { blockClick = true; setTimeout(() => { blockClick = false; }, 60);
+      const order = [...bar.querySelectorAll("a[data-k]")].map(a => a.dataset.k); state.settings.tabOrder = order; save(); tabOrderApply(); toast("Ordem das abas salva"); }
+    reset(); };
+  bar.addEventListener("pointerup", finish); bar.addEventListener("pointercancel", reset);
+  bar.addEventListener("click", e => { if (blockClick) { e.preventDefault(); e.stopPropagation(); } }, true);
+  bar.addEventListener("contextmenu", e => { if (st) e.preventDefault(); });
+  bar.addEventListener("touchmove", e => { if (st && st.on) e.preventDefault(); }, { passive: false });
+})();
+
 </script>
 </body>
 </html>

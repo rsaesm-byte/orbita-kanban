@@ -570,3 +570,26 @@ iniciarSalvamento();
     if (state.boards.length < 2 || $("#board-menu").open || Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.5 || Date.now() - st > 900) return;
     e.preventDefault(); cycle(dx < 0 ? 1 : -1); }, { passive: false });
 })();
+/* Reordenar as abas do topo: com o mouse, clique e arraste; no celular, segure o dedo ~0,35 s e arraste. */
+(function () { const bar = $("#tabs"); if (!bar) return;
+  let st = null, blockClick = false;
+  const reset = () => { if (!st) return; clearTimeout(st.timer); if (st.a) st.a.classList.remove("tab-drag"); bar.classList.remove("tabs-sorting"); st = null; setTimeout(() => { window.__tabDrag = false; }, 0); };
+  const begin = () => { st.on = true; window.__tabDrag = true; st.a.classList.add("tab-drag"); bar.classList.add("tabs-sorting"); haptic && haptic(12); try { st.a.setPointerCapture(st.id); } catch {} };
+  bar.addEventListener("pointerdown", e => { const a = e.target.closest("a[data-k]"); if (!a || e.button !== 0) return;
+    st = { a, id: e.pointerId, x: e.clientX, y: e.clientY, on: false, touch: e.pointerType !== "mouse" };
+    if (st.touch) st.timer = setTimeout(() => { if (st && !st.on) begin(); }, 350); });
+  bar.addEventListener("pointermove", e => { if (!st || e.pointerId !== st.id) return; const dx = e.clientX - st.x, dy = e.clientY - st.y, d = Math.hypot(dx, dy);
+    if (!st.on) { if (st.touch) { if (d > 10) { clearTimeout(st.timer); st = null; } return; } if (d < 6) return; begin(); }
+    e.preventDefault();
+    const over = document.elementFromPoint(e.clientX, e.clientY), b = over && over.closest && over.closest("#tabs a[data-k]");
+    if (!b || b === st.a) return; const r = b.getBoundingClientRect(), horiz = bar.scrollWidth > bar.clientWidth || r.width > r.height * .8;
+    const after = horiz ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2;
+    bar.insertBefore(st.a, after ? b.nextSibling : b); });
+  const finish = e => { if (!st) return; if (st.on) { blockClick = true; setTimeout(() => { blockClick = false; }, 60);
+      const order = [...bar.querySelectorAll("a[data-k]")].map(a => a.dataset.k); state.settings.tabOrder = order; save(); tabOrderApply(); toast("Ordem das abas salva"); }
+    reset(); };
+  bar.addEventListener("pointerup", finish); bar.addEventListener("pointercancel", reset);
+  bar.addEventListener("click", e => { if (blockClick) { e.preventDefault(); e.stopPropagation(); } }, true);
+  bar.addEventListener("contextmenu", e => { if (st) e.preventDefault(); });
+  bar.addEventListener("touchmove", e => { if (st && st.on) e.preventDefault(); }, { passive: false });
+})();

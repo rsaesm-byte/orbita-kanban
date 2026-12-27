@@ -382,6 +382,7 @@ const acts = {
   skinShow: el => { state.settings.hiddenSkins = (state.settings.hiddenSkins || []).filter(x => x !== el.dataset.v); save(); const g = $("#skin-grid"); if (g) g.innerHTML = skinGrid(); },
   skinShowAll: () => { state.settings.hiddenSkins = []; save(); const g = $("#skin-grid"); if (g) g.innerHTML = skinGrid(); },
   doneFold: () => { ui.doneOpen = null; render(); },
+  tabOrderReset: () => { delete state.settings.tabOrder; save(); tabOrderApply(); renderChrome(); openSettings(); toast("Abas de volta à ordem original"); },
   skTab: el => { skTab = el.dataset.v; skTab0 = false; const g = $("#skin-grid"); if (g) g.innerHTML = skinGrid(); },
   skinSet: el => { const v = el.dataset.v; state.settings.skin = v; save(); applySettings(); render(); const g = $("#skin-grid"); if (g) g.innerHTML = skinGrid(); },
   setOpt: el => { const k = el.dataset.k, v = el.dataset.v; state.settings[k] = k === "accent" || k === "depth" ? +v : v; save(); applySettings(); if (k === "doneMini") { ui.doneOpen = null; render(); } openSettings(); },

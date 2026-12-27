@@ -329,3 +329,7 @@ i.pd.p0 { background: var(--p0); } i.pd.p1 { background: var(--p1); } i.pd.p2 { 
 .card.mini .mini-d { flex: none; font-size: 11px; color: var(--ink3); font-variant-numeric: tabular-nums; }
 .card.mini .face.front::before, .card.mini .face.front::after { display: none !important; }
 .card.done-open .face.front { box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 55%, transparent); }
+/* abas do topo: arrastar para reordenar */
+#tabs a { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#tabs.tabs-sorting a { transition: transform .15s; }
+#tabs a.tab-drag { opacity: .9; transform: scale(1.08); box-shadow: 0 8px 20px -6px rgb(0 0 0 / .45), 0 0 0 2px var(--accent); border-radius: 10px; z-index: 5; position: relative; cursor: grabbing; }
