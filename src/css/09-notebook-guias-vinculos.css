@@ -159,3 +159,4 @@ html[data-calm="on"] .nlv-ic * { animation: none !important; }
 .nb-list > .nb-lay .nb-lay-seg { flex: 1 1 100%; min-width: 0; }
 .nb-list > .nb-lay .nb-lay-seg button { padding: 6px 6px; gap: 6px; min-width: 0; overflow: hidden; }
 .nb-lay-seg button span { overflow: hidden; text-overflow: ellipsis; }
+.nb-cvset { flex-wrap: wrap; gap: 6px; } .nb-cvset .inp { flex: 1 1 180px; min-width: 0; }

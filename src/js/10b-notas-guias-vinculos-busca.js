@@ -30,7 +30,7 @@ function nbBookAnim() {
   const o = document.createElement("div"); o.className = "nb-open-anim"; o.setAttribute("aria-hidden", "true");
   const d = new Date(), dt = d.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }), wd = d.toLocaleDateString("pt-BR", { weekday: "long" }).replace(/-feira$/, "");
   const bk = nbLastBook(), hand = wd.charAt(0).toUpperCase() + wd.slice(1) + ", " + d.getDate() + " de " + d.toLocaleDateString("pt-BR", { month: "long" });
-  o.innerHTML = `<div class="nboa-book"><div class="nboa-back"></div><div class="nboa-pages"><b>${bk ? esc(bk.icon + " " + bk.name) : "Notebook"}</b><div class="nboa-write"><span class="nboa-hand">${esc(hand)}</span><span class="nboa-pen"><span class="nboa-penw">${NB_PEN}</span></span></div></div><div class="nboa-flip"></div><div class="nboa-flip f2"></div><div class="nboa-flip f3"></div><div class="nboa-cover"><div class="nboa-front"><span class="nboa-emb">📓</span><b>Notebook</b><small>${bk ? esc(bk.name) : ""}</small><span class="nboa-strap"></span><span class="nboa-rib"></span></div><div class="nboa-in"></div></div></div>`;
+  o.innerHTML = `<div class="nboa-book"><div class="nboa-back"></div><div class="nboa-pages"><b>${bk ? esc(bk.icon + " " + bk.name) : "Notebook"}</b><div class="nboa-write"><span class="nboa-hand">${esc(hand)}</span><span class="nboa-pen"><span class="nboa-penw">${NB_PEN}</span></span></div></div><div class="nboa-flip"></div><div class="nboa-flip f2"></div><div class="nboa-flip f3"></div><div class="nboa-cover"><div class="nboa-front"><span class="nboa-emb">📓</span><b>${esc((state.settings.nbCoverT ?? "Notebook").trim())}</b>${(state.settings.nbCoverS || "").trim() ? `<small>${esc(state.settings.nbCoverS.trim())}</small>` : ""}<span class="nboa-strap"></span><span class="nboa-rib"></span></div><div class="nboa-in"></div></div></div>`;
   document.body.appendChild(o); o.addEventListener("click", () => o.remove()); setTimeout(() => o.remove(), 3150);
 }
 /* letra de mão para a caneta (se estiver online; sem internet usa a cursiva do sistema) */
@@ -160,3 +160,6 @@ palItems = function (q) {
 acts.palMode = el => { const i = $("#pal-in"); if (!i) return; i.value = el.dataset.v + " "; ui.pal.q = i.value; ui.pal.i = 0; renderPal(); i.focus(); };
 { const _pr = palRun; palRun = function (i) { const it = ui.pal && ui.pal.items[i]; if (it && it.c && it.c.keep != null) { const inp = $("#pal-in"); if (inp) { inp.value = it.c.keep; ui.pal.q = inp.value; ui.pal.i = 0; renderPal(); inp.focus(); } return; } return _pr.apply(this, arguments); }; }
 { const _nb = acts.nbBook; acts.nbBook = function (el) { const id = el && el.dataset && el.dataset.id; if (id && nbBook(id)) state.settings.nbLastBook = id; return _nb.apply(this, arguments); }; }
+ins.nbCoverT = el => { state.settings.nbCoverT = el.value.slice(0, 40); save(); };
+ins.nbCoverS = el => { state.settings.nbCoverS = el.value.slice(0, 60); save(); };
+acts.nbAnimTest = () => { closeLayer(); nbBookAnim(); };
