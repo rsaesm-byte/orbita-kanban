@@ -1,10 +1,16 @@
 /* ===================== Notebook: guias horizontais, animação do diário, vínculo nota ↔ card ===================== */
 const nbLayTabs = () => state.settings.nbLay === "tabs";
+function nbLaySwitch() {
+  const t = nbLayTabs();
+  const icSide = `<svg class="nlv-ic nlv-side" viewBox="0 0 28 22" aria-hidden="true"><rect x="1" y="1" width="26" height="20" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><rect class="nlv-bar" x="3.5" y="3.5" width="6" height="15" rx="1.6" fill="currentColor"/><rect class="nlv-l1" x="12" y="5" width="12" height="2" rx="1" fill="currentColor" opacity=".55"/><rect class="nlv-l2" x="12" y="10" width="9" height="2" rx="1" fill="currentColor" opacity=".55"/><rect class="nlv-l3" x="12" y="15" width="11" height="2" rx="1" fill="currentColor" opacity=".55"/></svg>`;
+  const icTabs = `<svg class="nlv-ic nlv-tabs" viewBox="0 0 28 22" aria-hidden="true"><rect x="1" y="5" width="26" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.8"/><rect class="nlv-t1" x="3" y="1" width="6.5" height="5.5" rx="1.6" fill="currentColor"/><rect class="nlv-t2" x="10.8" y="1" width="6.5" height="5.5" rx="1.6" fill="currentColor" opacity=".6"/><rect class="nlv-t3" x="18.6" y="1" width="6.5" height="5.5" rx="1.6" fill="currentColor" opacity=".35"/><rect class="nlv-l1" x="5" y="10" width="18" height="2" rx="1" fill="currentColor" opacity=".55"/><rect class="nlv-l2" x="5" y="15" width="13" height="2" rx="1" fill="currentColor" opacity=".55"/></svg>`;
+  return `<div class="nb-lay" role="radiogroup" aria-label="Forma de visualizar o Notebook"><span class="nb-lay-l">Visualização</span><div class="nb-lay-seg${t ? " r" : ""}"><i class="nb-lay-thumb" aria-hidden="true"></i><button type="button" role="radio" aria-checked="${!t}" class="${t ? "" : "on"}" data-act="nbLay" data-v="side" title="Cadernos e seções no painel à esquerda">${icSide}<span>Painel lateral</span></button><button type="button" role="radio" aria-checked="${t}" class="${t ? "on" : ""}" data-act="nbLay" data-v="tabs" title="Cadernos e seções em guias no topo, como no OneNote">${icTabs}<span>Guias no topo</span></button></div></div>`;
+}
 function nbTopBar() {
   const b = nbBook(NB.nb), books = [["all", "🗂️", "Todas"], ["fav", "⭐", "Favoritas"], ...state.notebooks.map(x => [x.id, x.icon, x.name, x.hue]), ["trash", "🗑️", "Lixeira"]];
   return `<div class="nb-tb2"><button type="button" class="btn sm nb-ib" data-act="nbSide" title="Cadernos, tags, calendário e ferramentas" aria-label="Abrir o painel">☰</button>
     <div class="nb-books" role="tablist" aria-label="Cadernos">${books.map(([id, i, n, h]) => `<button type="button" role="tab" aria-selected="${NB.nb === id}" class="nb-bk${NB.nb === id && !NB.graph ? " on" : ""}"${h != null ? ` style="--ch:${h}"` : ""} data-act="nbBook" data-id="${id}"><span>${i}</span>${esc(n)}</button>`).join("")}<button type="button" class="nb-bk add" data-act="nbBookAdd" title="Novo caderno" aria-label="Novo caderno">＋</button></div>
-    <span class="spacer"></span><button type="button" class="btn sm nb-laysw" data-act="nbLay" data-v="side" title="Voltar ao painel lateral">▤ <span>Painel lateral</span></button></div>
+    <span class="spacer"></span>${nbLaySwitch()}</div>
     ${b ? nbSecBar() : `<div class="nb-tabs nb-tabs-empty"><span class="meta">${NB.nb === "trash" ? "Lixeira" : "Escolha um caderno acima para ver as seções em guias"}</span></div>`}`;
 }
 
@@ -69,7 +75,7 @@ function lkSet(id) {
   haptic(8);
 }
 Object.assign(acts, {
-  nbLay: el => { state.settings.nbLay = el.dataset.v === "tabs" ? "tabs" : "side"; NB.side = false; save(); render(); toast(nbLayTabs() ? "Notebook em guias horizontais, como no OneNote" : "Notebook com painel lateral"); },
+  nbLay: el => { const v = el.dataset.v === "tabs" ? "tabs" : "side"; if ((state.settings.nbLay || "side") === v) return; const sg = el.closest(".nb-lay-seg"); if (sg) { sg.classList.toggle("r", v === "tabs"); sg.querySelectorAll("button").forEach(b => b.classList.toggle("on", b === el)); } state.settings.nbLay = v; NB.side = false; save(); setTimeout(() => render(), sg ? 260 : 0); toast(nbLayTabs() ? "Notebook em guias horizontais, como no OneNote" : "Notebook com painel lateral"); },
   lkOpen: el => lkOpen(el.dataset.k, el.dataset.id),
   lkClose: () => lkClose(),
   lkSet: el => lkSet(el.dataset.id),

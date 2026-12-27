@@ -119,3 +119,36 @@
 @keyframes nboaShadow { 0%, 12% { opacity: 0; } 20%, 76% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes nboaBg { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .nb-open-anim { display: none; } }
+/* ===== Seletor de visualização do Notebook (com ícones animados) ===== */
+.nb-lay { display: flex; align-items: center; gap: 8px; flex: none; }
+.nb-list > .nb-lay { margin: 2px 12px 8px; padding: 6px 8px 6px 10px; border-radius: 12px; background: linear-gradient(135deg, var(--accent-soft), transparent); border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); }
+.nb-lay-l { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); }
+.nb-list > .nb-lay .nb-lay-seg { flex: 1; }
+.nb-lay-seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 11px; background: var(--surface2); border: 1px solid var(--line); isolation: isolate; }
+.nb-lay-thumb { position: absolute; z-index: -1; top: 3px; bottom: 3px; left: 3px; width: calc(50% - 3px); border-radius: 8px; background: var(--accent); box-shadow: 0 4px 12px -4px color-mix(in oklab, var(--accent) 70%, transparent); transition: transform .26s cubic-bezier(.5, 0, .2, 1.3); }
+.nb-lay-seg.r .nb-lay-thumb { transform: translateX(100%); }
+.nb-lay-seg button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; font: inherit; font-size: 12.5px; font-weight: 700; padding: 6px 12px; border: 0; background: none; color: var(--ink2); border-radius: 8px; cursor: pointer; white-space: nowrap; transition: color .2s; }
+.nb-lay-seg button.on { color: var(--accent-ink, #fff); }
+.nb-lay-seg button:not(.on):hover { color: var(--ink); }
+.nlv-ic { width: 26px; height: 20px; flex: none; overflow: visible; }
+.nlv-ic rect { transform-box: fill-box; }
+.nb-lay-seg button.on .nlv-side .nlv-bar, .nb-lay-seg button:hover .nlv-side .nlv-bar { animation: nlvBar 2.2s ease-in-out infinite; transform-origin: left center; }
+.nb-lay-seg button.on .nlv-side .nlv-l1, .nb-lay-seg button:hover .nlv-side .nlv-l1 { animation: nlvLine 2.2s ease-in-out infinite; transform-origin: left center; }
+.nb-lay-seg button.on .nlv-side .nlv-l2, .nb-lay-seg button:hover .nlv-side .nlv-l2 { animation: nlvLine 2.2s ease-in-out .15s infinite; transform-origin: left center; }
+.nb-lay-seg button.on .nlv-side .nlv-l3, .nb-lay-seg button:hover .nlv-side .nlv-l3 { animation: nlvLine 2.2s ease-in-out .3s infinite; transform-origin: left center; }
+.nb-lay-seg button.on .nlv-tabs .nlv-t1, .nb-lay-seg button:hover .nlv-tabs .nlv-t1 { animation: nlvTab 1.8s ease-in-out infinite; }
+.nb-lay-seg button.on .nlv-tabs .nlv-t2, .nb-lay-seg button:hover .nlv-tabs .nlv-t2 { animation: nlvTab 1.8s ease-in-out .2s infinite; }
+.nb-lay-seg button.on .nlv-tabs .nlv-t3, .nb-lay-seg button:hover .nlv-tabs .nlv-t3 { animation: nlvTab 1.8s ease-in-out .4s infinite; }
+.nb-lay-seg button.on .nlv-tabs .nlv-l1, .nb-lay-seg button:hover .nlv-tabs .nlv-l1 { animation: nlvLine 1.8s ease-in-out .3s infinite; transform-origin: left center; }
+.nb-lay-seg button.on .nlv-tabs .nlv-l2, .nb-lay-seg button:hover .nlv-tabs .nlv-l2 { animation: nlvLine 1.8s ease-in-out .45s infinite; transform-origin: left center; }
+.nb-lay-seg button:active .nlv-ic { transform: scale(.88); }
+@keyframes nlvBar { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.55); } }
+@keyframes nlvLine { 0%, 100% { transform: scaleX(1); } 50% { transform: scaleX(.6); } }
+@keyframes nlvTab { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-2.5px); } }
+html[data-calm="on"] .nlv-ic * { animation: none !important; }
+@media (prefers-reduced-motion: reduce) { .nlv-ic *, .nb-lay-thumb { animation: none !important; transition: none !important; } }
+@media (max-width: 760px) { .nb-top .nb-lay-l, .nb-top .nb-lay-seg span { display: none; } .nb-top .nb-lay-seg button { padding: 6px 8px; } }
+.nb-list > .nb-lay { flex-wrap: wrap; row-gap: 6px; min-width: 0; }
+.nb-list > .nb-lay .nb-lay-seg { flex: 1 1 100%; min-width: 0; }
+.nb-list > .nb-lay .nb-lay-seg button { padding: 6px 6px; gap: 6px; min-width: 0; overflow: hidden; }
+.nb-lay-seg button span { overflow: hidden; text-overflow: ellipsis; }
