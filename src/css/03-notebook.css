@@ -333,3 +333,5 @@ i.pd.p0 { background: var(--p0); } i.pd.p1 { background: var(--p1); } i.pd.p2 { 
 #tabs a { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 #tabs.tabs-sorting a { transition: transform .15s; }
 #tabs a.tab-drag { opacity: .9; transform: scale(1.08); box-shadow: 0 8px 20px -6px rgb(0 0 0 / .45), 0 0 0 2px var(--accent); border-radius: 10px; z-index: 5; position: relative; cursor: grabbing; }
+@keyframes aSpin { to { transform: rotate(360deg) } } @keyframes aTip { 0%, 40% { transform: rotate(0) } 50%, 90% { transform: rotate(180deg) } 100% { transform: rotate(360deg) } }
+html:not([data-calm="on"]) :is(.logo, .ic-opt) svg .a-spin { animation: aSpin 6s linear infinite; transform-origin: 50% 100%; } html:not([data-calm="on"]) :is(.logo, .ic-opt) svg .a-tip { animation: aTip 5s ease-in-out infinite; }

@@ -366,7 +366,7 @@ const MANUAL = () => {
     + tip("Com o <b>modo calmo</b> ligado, ou se o aparelho pedir menos movimento, as animações de TV e cadeado são puladas, mas o bloqueio funciona igual.")
     + `<p class="man-try-row">${go("Abrir as configurações", "settings")}</p>`,
     "Atalhos e gestos para ir mais rápido.");
-  add("Ajustes", "icone", "gear", "Trocar o ícone do app", "São 11 ícones à escolha: o original (Órbita) e mais 10, todos com animação.",
+  add("Ajustes", "icone", "gear", "Trocar o ícone do app", "São 21 ícones à escolha: o original (Órbita) e mais 20, todos com animação — incluindo Caderno, Lembretes, Pena, Prazo, Ampulheta, Calendário, Checklist, Gráfico, Dados e Informações.",
     step(`Abra <b>Configurações → 🖼 Ícone do app</b> (ou ${k("Ctrl")} ${k("K")} e digite <i>ícone</i>).`, `Toque no ícone que quiser. Ele muda na hora no logo do app (onde ele se mexe: o foguete flutua, a chama tremula, o raio pisca…) e na aba do navegador.`, `Para voltar ao padrão, escolha <b>Órbita (original)</b>.`, `As animações param no <b>modo calmo</b> ou se o aparelho estiver com animações reduzidas.`)
     + warn("O ícone que já está na tela inicial do celular não muda sozinho. Remova o app da tela inicial e use <b>Adicionar à tela inicial</b> de novo para pegar o ícone novo.")
     + `<p class="man-try-row">${go("Abrir as configurações", "settings")}</p>`,
