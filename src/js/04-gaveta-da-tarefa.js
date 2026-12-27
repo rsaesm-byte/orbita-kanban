@@ -33,6 +33,7 @@ function renderDrawer() {
   <div class="d-body">
     <textarea class="inp title-inp" id="d_title" rows="2" data-in="tTitle" aria-label="Título">${esc(t.title)}</textarea>
     ${stBar(t)}
+    ${dNotesLink(t)}
     <div class="field tipo-f tipo-top"><label for="d_tipo">Tipo de serviço <span class="meta">define os campos, o checklist e a mensagem</span></label><div class="tipo-row"><select class="inp" id="d_tipo" data-in="tplApply" aria-label="Tipo de serviço (carrega campos, checklist e mensagem)"><option value="">Escolha: Formatação, Certificado…</option>${state.templates.slice().sort((a, b) => a.name.localeCompare(b.name)).map(tp => `<option value="${tp.id}" ${t.tplId === tp.id ? "selected" : ""}>${esc(tp.name.replace(/^Exemplo:\s*/i, ""))} (${tp.items.length})</option>`).join("")}<option value="__new">＋ Inserir novo tipo…</option><option value="__edit">✎ Editar tipos de serviço…</option></select><button type="button" class="btn sm tipo-ed" data-act="tiposOpen" data-id="${t.id}" title="Editar este tipo: campos, checklist e mensagem">✎ Editar tipo</button></div>${(() => { const tp = state.templates.find(x => x.id === t.tplId), r = tp && state.replies.find(x => x.id === tp.reply); return r ? `<button class="btn sm tipo-msg" data-act="tipoMsg" data-id="${t.id}" title="Copia a mensagem já preenchida">✉ Copiar mensagem: ${esc(r.name)}</button>` : ""; })()}</div>
     ${dTabsHtml(t)}
     <div class="dtab" data-tab="geral" ${ui.dtab === "geral" ? "" : "hidden"}>
@@ -87,7 +88,7 @@ const COMMANDS = () => [
   { n: "Nova tarefa", k: "N", run: () => acts.newTask() },
   { n: "Nova nota", run: () => nbNew() },
   { n: "Diário de hoje", run: () => nbDaily() },
-  ...VIEWS.map(([k, n], i) => ({ n: "Ir para " + n, k: String(i + 1), run: () => { location.hash = k; } })),
+  ...viewsVis().map(([k, n], i) => ({ n: "Ir para " + n, k: String(i + 1), run: () => { location.hash = k; } })),
   ...(state.boards.length > 1 ? state.boards.filter(b => b.id !== board().id).map(b => ({ n: "Abrir quadro " + b.name, run: () => transit("turn", () => { setBoard(b.id); render(); }) })) : []),
   { n: "Novo quadro", run: () => acts.boardAdd() },
   { n: "Mostrar só atrasadas", run: () => { ui.f.due = "over"; render(); } },
@@ -125,7 +126,7 @@ function renderPal() {
     const on = i === p.i ? "on" : "";
     if (it.calc) h += `<button class="pal-item ${on}" data-act="palRun" data-v="${i}">${`<span class="pi-t eq" style="--tc:var(--accent)">=</span>`}<span class="pi-b"><b>${esc(it.calc)}</b><small>Resultado · Enter para copiar</small></span><kbd class="pi-k">↩</kbd></button>`;
     else if (it.t) { const di = dueInfo(it.t); h += `<button class="pal-item p${it.t.priority} ${on}" data-act="palRun" data-v="${i}">${tile("check", "var(--pc, var(--accent))")}<span class="pi-b"><b>${it.t.ticket ? `<span class="tk">#${esc(it.t.ticket)}</span> ` : ""}${esc(it.t.title)}</b><small>${state.boards.length > 1 ? esc(bname(it.t)) + " · " : ""}${esc(col(it.t.col).name)}${di && !isDone(it.t) ? " · " + di.label : ""}${it.t.archived ? " · arquivada" : ""}</small></span><kbd class="pi-k">↩</kbd></button>`; }
-    else h += `<button class="pal-item ${on}" data-act="palRun" data-v="${i}">${tile(it.sec === "Criar" ? "plus" : "gear", it.sec === "Criar" ? "var(--accent)" : "")}<span class="pi-b"><b>${esc(it.c.n)}</b><small>${it.sec === "Criar" ? "Criar nova tarefa" : "Ação"}</small></span>${it.c.k ? `<kbd class="pi-k">${it.c.k}</kbd>` : `<kbd class="pi-k">↩</kbd>`}</button>`;
+    else h += `<button class="pal-item ${on}" data-act="palRun" data-v="${i}">${it.c.e ? `<span class="pi-t pi-e">${it.c.e}</span>` : tile(it.sec === "Criar" ? "plus" : "gear", it.sec === "Criar" ? "var(--accent)" : "")}<span class="pi-b"><b>${esc(it.c.n)}</b><small>${it.c.d ? esc(it.c.d) : it.sec === "Criar" ? "Criar nova tarefa" : it.sec === "Páginas" ? "Página" : "Ação"}</small></span>${it.c.k ? `<kbd class="pi-k">${it.c.k}</kbd>` : `<kbd class="pi-k">↩</kbd>`}</button>`;
     return h; }).join("") || `<div class="pal-sec">Nada encontrado</div>`;
   const on = $(".pal-item.on"); if (on) on.scrollIntoView({ block: "nearest" });
 }

@@ -794,7 +794,7 @@ main { transition: transform .5s cubic-bezier(.2,.8,.2,1); transform-origin: 0 5
   .btn { min-height: 40px; } .btn.bell, #btn-set, .search-btn { min-width: 40px; justify-content: center; }
   /* abas viram barra de navegação no rodapé */
   .tabs a[href="#manual"] { display: none; }
-  .tabs { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 90; display: grid; grid-template-columns: repeat(7, 1fr); padding: 4px; border-radius: 16px; background: color-mix(in oklab, var(--surface) 88%, transparent); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); border: 1px solid var(--line); box-shadow: 0 10px 30px -8px rgb(var(--shadow) / .55); }
+  .tabs { position: fixed; left: 10px; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 90; display: grid; grid-template-columns: repeat(6, 1fr); padding: 4px; border-radius: 16px; background: color-mix(in oklab, var(--surface) 88%, transparent); backdrop-filter: blur(14px) saturate(1.3); -webkit-backdrop-filter: blur(14px) saturate(1.3); border: 1px solid var(--line); box-shadow: 0 10px 30px -8px rgb(var(--shadow) / .55); }
   .tabs a { text-align: center; padding: 11px 1px; font-size: 11.5px; letter-spacing: -.01em; overflow: hidden; text-overflow: ellipsis; }
   main { padding-bottom: calc(84px + env(safe-area-inset-bottom)); scroll-snap-type: x proximity; -webkit-overflow-scrolling: touch; }
   #btn-new { position: fixed; right: 16px; bottom: calc(82px + env(safe-area-inset-bottom)); z-index: 91; height: 52px; min-width: 52px; border-radius: 26px; padding: 0 18px; box-shadow: 0 12px 28px -6px rgb(var(--shadow) / .65), 0 0 0 1px rgb(255 255 255 / .12) inset; }
@@ -1795,10 +1795,125 @@ body:has(.modal.lk-modal) .toasts { display: none; }
 /* ===== Herbário ===== */
 
 /* ===== Código Escuro (inspirado no VS Code) ===== */
-html:root[data-skin="codigoescuro"][data-theme] .col-name { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 13px; font-weight: 400; color: #cccccc; } "; color: #dcdcaa; font-weight: 600; }
 
 /* ===== Código Claro (inspirado no VS Code) ===== */
-html:root[data-skin="codigoclaro"][data-theme] .col-name { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 13px; font-weight: 400; color: #3b3b3b; } "; color: #795e26; font-weight: 600; }
+
+/* ===== Notebook em guias horizontais (estilo OneNote) ===== */
+.nb.lay-tabs { grid-template-columns: var(--nbw2, 316px) minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+.nb.lay-tabs .nb-top { grid-column: 1 / -1; grid-row: 1; min-width: 0; background: var(--surface); border-bottom: 1px solid var(--line); z-index: 3; }
+.nb.lay-tabs .nb-list, .nb.lay-tabs .nb-main { grid-row: 2; min-height: 0; }
+.nb.lay-tabs .nb-list { grid-column: 1; } .nb.lay-tabs .nb-main { grid-column: 2; }
+.nb.lay-tabs .nb-side { position: absolute; top: 0; bottom: 0; left: 0; width: min(310px, 86%); z-index: 30; transform: translateX(-105%); transition: transform .25s ease; box-shadow: 8px 0 30px -10px rgb(0 0 0 / .5); display: flex; }
+.nb.lay-tabs.side-open .nb-side { transform: none; }
+.nb.lay-tabs.side-open .nb-scrim { display: block; position: absolute; inset: 0; z-index: 29; background: rgb(0 0 0 / .35); }
+.nb.lay-tabs .nb-rz[data-rz="1"] { display: none; }
+.nb.lay-tabs .nb-rz[data-rz="2"] { left: var(--nbw2); top: var(--nbtop, 0px); }
+.nb.lay-tabs .nb-sidebtn { display: none; }
+.nb-tb2 { display: flex; align-items: center; gap: 8px; padding: 8px 12px 2px; min-width: 0; }
+.nb-books { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; min-width: 0; padding: 2px; }
+.nb-books::-webkit-scrollbar { display: none; }
+.nb-bk { flex: none; display: inline-flex; gap: 6px; align-items: center; font: inherit; font-size: 13px; font-weight: 600; padding: 6px 13px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg2, var(--surface2)); color: var(--ink2); cursor: pointer; transition: background .15s, color .15s, transform .12s; }
+.nb-bk:hover { color: var(--ink); transform: translateY(-1px); }
+.nb-bk.on { background: oklch(.58 .15 var(--ch, 250)); border-color: transparent; color: #fff; box-shadow: 0 4px 12px -6px oklch(.5 .15 var(--ch, 250)); }
+.nb-bk.add { padding: 6px 11px; color: var(--ink3); border-style: dashed; }
+.nb-laysw span { margin-left: 2px; }
+.nb.lay-tabs .nb-top .nb-tabs { padding: 8px 12px 0; gap: 4px; border-bottom-width: 4px; }
+.nb.lay-tabs .nb-top .nb-tab { font-size: 13.5px; padding: 8px 18px 7px; border-radius: 10px 10px 0 0; }
+.nb.lay-tabs .nb-top .nb-tab.on { padding-top: 12px; }
+.nb.lay-tabs .nb-top .nb-subs { padding: 6px 12px; }
+.nb.lay-tabs .nb-top .nb-secact, .nb.lay-tabs .nb-top .nb-sechint, .nb.lay-tabs .nb-top .nb-secedit { margin: 6px 12px; }
+.nb-tabs-empty { padding: 10px 14px !important; border-bottom: 1px solid var(--line) !important; }
+@media (max-width: 760px) {
+  .nb.lay-tabs { grid-template-columns: minmax(0, 1fr); }
+  .nb.lay-tabs .nb-rz { display: none; }
+  .nb.lay-tabs .nb-list, .nb.lay-tabs .nb-main { grid-column: 1; }
+  .nb-laysw span { display: none; }
+  .nb.lay-tabs .nb-top .nb-tab { padding: 7px 13px 6px; font-size: 13px; }
+}
+
+/* ===== Card ligado à página (faixa no topo da nota) ===== */
+.nb-card { margin: 6px 0 14px; border: 1px solid color-mix(in oklab, oklch(.6 .14 var(--h)) 45%, var(--line)); border-left: 5px solid oklch(.6 .15 var(--h)); border-radius: 12px; padding: 10px 12px 12px; background: linear-gradient(135deg, color-mix(in oklab, oklch(.6 .14 var(--h)) 11%, var(--surface)), var(--surface)); display: grid; gap: 8px; }
+.nb-card.gone { display: flex; align-items: center; gap: 10px; border-left-color: var(--ink3); color: var(--ink2); font-size: 13px; }
+.nbc-top { display: flex; align-items: center; gap: 6px; }
+.nbc-lbl, .nbc-k { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); }
+.nbc-k { margin-right: 4px; }
+.nbc-tt { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; text-align: left; font: inherit; color: var(--ink); background: none; border: 0; padding: 0; cursor: pointer; }
+.nbc-tt b { font-size: 17px; line-height: 1.25; }
+.nbc-tt:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.nbc-go { font-size: 12px; color: var(--accent); font-weight: 600; white-space: nowrap; }
+.nb-card.dn .nbc-tt b { text-decoration: line-through; opacity: .75; }
+.nbc-meta { display: flex; align-items: center; gap: 6px 8px; flex-wrap: wrap; font-size: 12.5px; }
+.nbc-pill { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 999px; background: var(--surface2); border: 1px solid var(--line); color: var(--ink2); font-weight: 600; }
+.nbc-pill.p0 { color: var(--p0); } .nbc-pill.p1 { color: var(--p1); } .nbc-pill.over { color: var(--p0); border-color: color-mix(in oklab, var(--p0) 50%, var(--line)); } .nbc-pill.ok { color: oklch(.6 .14 150); }
+.nbc-st { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.nb-lnk { padding: 2px 8px; font-size: 12px; }
+
+/* ===== Páginas ligadas no card (gaveta) ===== */
+.d-nblink { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin: 2px 0 12px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; }
+.d-nblink .lbl { margin-right: 2px; }
+.nbl-chip { display: inline-flex; align-items: center; border: 1px solid var(--line); border-radius: 999px; background: var(--surface2); overflow: hidden; }
+.nbl-chip button { font: inherit; font-size: 12.5px; background: none; border: 0; color: var(--ink); padding: 4px 4px 4px 10px; cursor: pointer; }
+.nbl-chip button:hover { color: var(--accent); }
+.nbl-chip .x { padding: 4px 9px 4px 6px; color: var(--ink3); }
+
+/* ===== Seletor de vínculo ===== */
+.lkscrim { position: fixed; inset: 0; z-index: 9400; background: rgb(0 0 0 / .35); }
+.lkpick { position: fixed; z-index: 9401; left: 50%; top: 12vh; transform: translateX(-50%); width: min(480px, 94vw); max-height: 70vh; display: flex; flex-direction: column; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 24px 60px -20px rgb(0 0 0 / .6); overflow: hidden; animation: lkIn .18s ease; }
+@keyframes lkIn { from { opacity: 0; transform: translate(-50%, -8px) scale(.98); } }
+.lkp-h { display: flex; align-items: center; justify-content: space-between; padding: 10px 12px 6px 14px; font-size: 14px; }
+.lkp-s { display: flex; align-items: center; gap: 8px; padding: 0 12px 10px; border-bottom: 1px solid var(--line); }
+.lkp-s svg { width: 16px; height: 16px; color: var(--ink3); flex: none; }
+.lkp-s .inp { flex: 1; }
+.lkp-l { overflow-y: auto; padding: 6px; display: grid; gap: 2px; }
+.lkp-i { display: grid; gap: 2px; text-align: left; font: inherit; background: none; border: 0; border-left: 3px solid transparent; border-radius: 8px; padding: 8px 10px; color: var(--ink); cursor: pointer; }
+.lkp-i.p0 { border-left-color: var(--p0); } .lkp-i.p1 { border-left-color: var(--p1); }
+.lkp-i:hover, .lkp-i:focus-visible { background: var(--accent-soft); outline: none; }
+.lkp-i.on { background: var(--accent-soft); }
+.lkp-i small { color: var(--ink3); font-size: 12px; }
+.lkp-e { padding: 14px; text-align: center; }
+
+/* ===== Relatórios e Manual dentro das Configurações ===== */
+.set-go { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 10px 16px 4px; }
+.set-go button { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; text-align: left; font: inherit; color: var(--ink); background: var(--surface2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; cursor: pointer; transition: border-color .15s, transform .12s; }
+.set-go button:hover { border-color: var(--accent); transform: translateY(-1px); }
+.set-go span { grid-row: 1 / 3; font-size: 24px; }
+.set-go small { color: var(--ink3); font-size: 12px; }
+@media (max-width: 520px) { .set-go { grid-template-columns: 1fr; } }
+
+/* ===== Ctrl+K ===== */
+.pi-t.pi-e { font-size: 17px; display: grid; place-items: center; }
+.pal-modes { display: inline-flex; gap: 4px; flex-wrap: wrap; margin-left: auto; }
+.pal-modes .chip { padding: 2px 8px; font-size: 11.5px; }
+.pal-modes .chip b { font-family: ui-monospace, monospace; color: var(--accent); }
+.col.col-flash { animation: colFlash 1.4s ease; }
+@keyframes colFlash { 0%, 100% { box-shadow: none; } 25%, 60% { box-shadow: 0 0 0 3px var(--accent); } }
+
+/* ===== Animação: diário abrindo ===== */
+.nb-open-anim { position: fixed; inset: 0; z-index: 9500; display: grid; place-items: center; pointer-events: none; perspective: 1600px; background: radial-gradient(circle at 50% 50%, rgb(0 0 0 / .18), rgb(0 0 0 / .5)); animation: nboaBg 1.6s ease forwards; }
+.nboa-book { position: relative; width: 230px; height: 310px; transform-style: preserve-3d; animation: nboaZoom 1.6s cubic-bezier(.55, 0, .3, 1) forwards; }
+.nboa-back { position: absolute; inset: -4px -6px -4px -2px; border-radius: 6px 16px 16px 6px; background: linear-gradient(135deg, #5a2f1c, #2e160b); box-shadow: 0 30px 60px -20px rgb(0 0 0 / .7); }
+.nboa-pages { position: absolute; inset: 6px 4px 6px 2px; border-radius: 2px 10px 10px 2px; background: repeating-linear-gradient(transparent 0 23px, #cfdcec 23px 24px) 0 46px / 100% calc(100% - 60px) no-repeat, linear-gradient(90deg, #e9e1cc 0, #fffaf0 10%); box-shadow: inset 10px 0 18px -10px rgb(0 0 0 / .45), 2px 0 0 #e8dfc8, 4px 0 0 #ddd3b9; padding: 16px 20px; font: 600 13px/1.2 Georgia, serif; color: #8a5a3c; }
+.nboa-pages b { position: absolute; top: 18px; right: 18px; font-weight: 600; font-size: 11px; opacity: .8; }
+.nboa-pages i { display: block; height: 4px; border-radius: 4px; background: #3d5a80; opacity: .35; margin: 52px 0 -32px 4px; width: 70%; transform-origin: left; animation: nboaWrite .5s ease both; }
+.nboa-pages i:nth-child(2) { width: 82%; animation-delay: .78s; } .nboa-pages i:nth-child(3) { width: 58%; animation-delay: .86s; } .nboa-pages i:nth-child(4) { width: 76%; animation-delay: .94s; } .nboa-pages i:nth-child(5) { width: 64%; animation-delay: 1.02s; } .nboa-pages i:nth-child(6) { width: 40%; animation-delay: 1.1s; } .nboa-pages i:first-child { animation-delay: .7s; }
+.nboa-flip { position: absolute; inset: 6px 4px 6px 2px; border-radius: 2px 10px 10px 2px; background: linear-gradient(90deg, #efe7d2, #fffaf0 40%); transform-origin: left center; animation: nboaFlip 1.6s cubic-bezier(.4, .1, .3, 1) forwards; box-shadow: inset -6px 0 12px -8px rgb(0 0 0 / .3); }
+.nboa-flip.f2 { animation-delay: .07s; } .nboa-flip.f3 { animation-delay: .14s; }
+.nboa-cover { position: absolute; inset: -4px -6px -4px -2px; transform-origin: left center; transform-style: preserve-3d; animation: nboaOpen 1.6s cubic-bezier(.5, .05, .25, 1) forwards; }
+.nboa-front, .nboa-in { position: absolute; inset: 0; border-radius: 6px 16px 16px 6px; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
+.nboa-front { display: grid; place-content: center; justify-items: center; gap: 6px; color: #f3d9a4; background: radial-gradient(120% 80% at 30% 20%, rgb(255 255 255 / .12), transparent 60%), repeating-radial-gradient(circle at 40% 60%, rgb(0 0 0 / .05) 0 2px, transparent 2px 5px), linear-gradient(135deg, #7a3e22, #4a2312 60%, #2f150a); box-shadow: inset 0 0 0 9px rgb(0 0 0 / .08), inset 0 0 0 10px rgb(243 217 164 / .35), inset 14px 0 20px -12px rgb(0 0 0 / .6); text-shadow: 0 1px 0 rgb(0 0 0 / .5); }
+.nboa-front b { font: italic 700 30px/1 Georgia, "Times New Roman", serif; letter-spacing: .02em; }
+.nboa-front small { font: 600 9.5px/1 Georgia, serif; letter-spacing: .06em; white-space: nowrap; text-transform: uppercase; opacity: .85; }
+.nboa-emb { font-size: 38px; filter: sepia(.6) saturate(.8) drop-shadow(0 2px 2px rgb(0 0 0 / .4)); margin-bottom: 4px; }
+.nboa-strap { position: absolute; top: 0; bottom: 0; right: 26px; width: 16px; background: linear-gradient(90deg, #1f0e06, #3b1d0e 40%, #1f0e06); box-shadow: 0 0 6px rgb(0 0 0 / .5); }
+.nboa-rib { position: absolute; bottom: -22px; left: 60px; width: 12px; height: 40px; background: #b3261e; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 80%, 0 100%); }
+.nboa-in { transform: rotateY(180deg); background: linear-gradient(90deg, #fffaf0 60%, #e9e1cc); box-shadow: inset -10px 0 18px -10px rgb(0 0 0 / .45); display: grid; place-items: center; }
+.nboa-in span { font: italic 600 18px Georgia, serif; color: #8a5a3c; opacity: .6; }
+@keyframes nboaOpen { 0%, 14% { transform: rotateY(0); } 58%, 100% { transform: rotateY(-172deg); } }
+@keyframes nboaFlip { 0%, 22% { transform: rotateY(0); } 66%, 100% { transform: rotateY(-168deg); } }
+@keyframes nboaWrite { from { transform: scaleX(0); } }
+@keyframes nboaZoom { 0% { transform: translateX(0) scale(.7) rotateX(14deg); opacity: 0; } 12% { transform: translateX(0) scale(1) rotateX(0); opacity: 1; } 58% { transform: translateX(115px) scale(1); opacity: 1; } 78% { transform: translateX(115px) scale(1.05); opacity: 1; } 100% { transform: translateX(115px) scale(2.6); opacity: 0; } }
+@keyframes nboaBg { 0% { opacity: 0; } 10%, 72% { opacity: 1; } 100% { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .nb-open-anim { display: none; } }
 
 </style>
 <style id="skin-live"></style><template id="skin-css"><style data-sk="oceano">html:root[data-skin="oceano"][data-theme] { --bg: #0b0f17; --bg2: #0f1520; --surface: #151c2a; --surface2: #1b2434; --ink: #e8edf6; --ink2: #a7b3c6; --ink3: #74829a; --line: #26324a; --edge: #05070c;
@@ -2223,6 +2338,7 @@ html:root[data-skin="codigoescuro"][data-theme] body::after { content: "⎇ main
 html:root[data-skin="codigoescuro"][data-theme] .top { background: #181818; border-bottom: 1px solid #2b2b2b; }
 html:root[data-skin="codigoescuro"][data-theme] .col { background: #1f1f1f; border: 1px solid #2b2b2b; border-radius: 0; box-shadow: none; }
 html:root[data-skin="codigoescuro"][data-theme] .col-h { background: #1f1f1f; margin: -1px -1px 6px; padding: 8px 12px; border-top: 2px solid #0078d4; border-bottom: 1px solid #2b2b2b; }
+html:root[data-skin="codigoescuro"][data-theme] .col-name { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 13px; font-weight: 400; color: #cccccc; }
 html:root[data-skin="codigoescuro"][data-theme] .col-h .count { background: #616161; color: #fff; border-radius: 9px; }
 html:root[data-skin="codigoescuro"][data-theme] .col-list { counter-reset: ln; }
 html:root[data-skin="codigoescuro"][data-theme] .card { counter-increment: ln; }
@@ -2246,6 +2362,7 @@ html:root[data-skin="codigoclaro"][data-theme] body::after { content: "⎇ main 
 html:root[data-skin="codigoclaro"][data-theme] .top { background: #f8f8f8; border-bottom: 1px solid #e5e5e5; }
 html:root[data-skin="codigoclaro"][data-theme] .col { background: #ffffff; border: 1px solid #e5e5e5; border-radius: 0; box-shadow: none; }
 html:root[data-skin="codigoclaro"][data-theme] .col-h { background: #ffffff; margin: -1px -1px 6px; padding: 8px 12px; border-top: 2px solid #005fb8; border-bottom: 1px solid #e5e5e5; }
+html:root[data-skin="codigoclaro"][data-theme] .col-name { font-family: "JetBrains Mono", "Cascadia Code", Consolas, monospace; font-size: 13px; font-weight: 400; color: #3b3b3b; }
 html:root[data-skin="codigoclaro"][data-theme] .col-h .count { background: #8b8b8b; color: #fff; border-radius: 9px; }
 html:root[data-skin="codigoclaro"][data-theme] .col-list { counter-reset: ln; }
 html:root[data-skin="codigoclaro"][data-theme] .card { counter-increment: ln; }
@@ -2288,7 +2405,6 @@ html:root[data-skin="codigoclaro"][data-theme] .bnav { bottom: 22px; }</style></
     <hr>
     <button class="btn" data-act="tkPaste" data-l="Colar chamado" id="btn-tkp"></button>
     <button class="btn" data-act="dayReport" data-l="Relatório do dia" id="btn-dr"></button>
-    <button class="btn" data-act="goManual" data-l="Manual do Usuário" id="btn-man"></button>
     <div class="tm-cs" id="tm-cs"></div>
   </div></details>
 </header>
@@ -2379,6 +2495,8 @@ function stBar(t) {
 function stRefresh() { save(); render(); if (ui.overlay === "drawer" && ui.drawer) renderDrawer(); else if ($(".modal .st-ed")) openSettings(); }
 const ACCENTS = [[190, "Petróleo"], [250, "Cobalto"], [300, "Violeta"], [350, "Magenta"], [150, "Verde"]];
 const VIEWS = [["quadro", "Quadro"], ["orbita", "Órbita"], ["lista", "Lista"], ["agenda", "Agenda"], ["foco", "Foco do dia"], ["relatorios", "Relatórios"], ["notas", "Notebook"], ["manual", "Manual do Usuário"]];
+const TAB_HIDE = new Set(["relatorios", "manual"]);
+const viewsVis = () => VIEWS.filter(([k]) => !TAB_HIDE.has(k));
 const VIEWS_ORIG = VIEWS.map(v => v[0]);
 function tabOrderApply() { const o = (typeof state !== "undefined" && state && state.settings && Array.isArray(state.settings.tabOrder)) ? state.settings.tabOrder : VIEWS_ORIG; const ix = k => { const i = o.indexOf(k); return i < 0 ? 100 + VIEWS_ORIG.indexOf(k) : i; }; VIEWS.sort((a, b) => ix(a[0]) - ix(b[0])); }
 const LS = "orbita-kanban-v1", LSN = "orbita-kanban-avisos", LSB = "orbita_kanban_quadro";
@@ -2453,7 +2571,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261227.1851";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261227.2017";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -3100,14 +3218,14 @@ function renderChrome() {
     + `<label class="bm-sel">Modelo padrão das novas tarefas<select class="inp" data-in="boardModelSel" id="bm_model">${state.models.map(m => `<option value="${m.id}" ${boardModelId() === m.id ? "selected" : ""}>${esc(m.name)}</option>`).join("")}</select></label>`
     + (state.boards.length > 1 ? `<hr><button class="danger" data-act="boardDel">${ic("trash")}${ui.armed === "board" ? "Clique de novo para apagar" : "Apagar este quadro"}</button>` : ""); }
   tabOrderApply();
-  $("#tabs").innerHTML = VIEWS.map(([k, n]) => `<a href="#${k}" data-k="${k}" draggable="false" title="Arraste para mudar a ordem" class="${ui.view === k ? "on" : ""}">${k === "manual" ? `Manual<span class="tab-x"> do Usuário</span>` : k === "foco" ? `Foco<span class="tab-x"> do dia</span>` : k === "relatorios" ? `Relat<span class="tab-x">órios</span><span class="tab-s">.</span>` : k === "notas" ? `<span class="tl-l">Notebook</span><span class="tl-s">Notas</span>` : n}</a>`).join("");
+  $("#tabs").innerHTML = VIEWS.filter(([k]) => !TAB_HIDE.has(k)).map(([k, n]) => `<a href="#${k}" data-k="${k}" draggable="false" title="Arraste para mudar a ordem" class="${ui.view === k ? "on" : ""}">${k === "manual" ? `Manual<span class="tab-x"> do Usuário</span>` : k === "foco" ? `Foco<span class="tab-x"> do dia</span>` : k === "relatorios" ? `Relat<span class="tab-x">órios</span><span class="tab-s">.</span>` : k === "notas" ? `<span class="tl-l">Notebook</span><span class="tl-s">Notas</span>` : n}</a>`).join("");
   $("#btn-search").innerHTML = `${ic("search")}<span>Buscar ou executar…</span><kbd>Ctrl K</kbd>`;
   $("#btn-new").innerHTML = `${ic("plus")}Nova tarefa`;
   const n = pending().length;
   { const sb = $("#btn-scene"), so = !!state.settings.scene; if (sb) { sb.innerHTML = ic("scene"); sb.classList.toggle("on", so); sb.setAttribute("aria-pressed", so); sb.title = so ? "Modo cena ligado: colunas recolhidas e transparentes para ver o fundo. Clique para voltar" : "Modo cena: recolhe as colunas e deixa quase transparentes para ver a animação do fundo (Alt+S)"; } }
   { const cb = $("#btn-calm"), on = !!state.settings.calm; cb.innerHTML = ic("leaf"); cb.classList.toggle("on", on); cb.setAttribute("aria-pressed", on); cb.title = on ? "Modo calmo ligado: sem animações e sem sons. Clique para desligar" : "Modo calmo: tira todas as animações e todos os sons"; }
   $("#btn-bell").innerHTML = ic("bell") + (n ? `<span class="badge">${n}</span>` : "");
-  $("#btn-set").innerHTML = ic("gear"); $("#btn-lock").innerHTML = ic("lock"); $("#btn-tkp").innerHTML = ic("clip"); $("#btn-dr").innerHTML = ic("note"); $("#btn-man").innerHTML = ic("book");
+  $("#btn-set").innerHTML = ic("gear"); $("#btn-lock").innerHTML = ic("lock"); $("#btn-tkp").innerHTML = ic("clip"); $("#btn-dr").innerHTML = ic("note"); 
   { const t = $("#tm-cs"); if (t) t.innerHTML = `<span class="lbl">Tamanho dos cartões</span><span class="cs-ctl" title="Alt + / Alt −. Também dá para arrastar a borda direita de uma coluna."><button class="chip" data-act="csDown" aria-label="Diminuir cartões">A−</button><button class="chip cs-v" data-act="cardSizeReset" title="Voltar ao tamanho padrão">${+state.settings.cardSize || 100}%</button><button class="chip" data-act="csUp" aria-label="Aumentar cartões">A+</button></span>`; }
   $("#btn-upd").innerHTML = `${ic("ref")}<span>Atualizar</span>`; $("#btn-rest").innerHTML = ic("eye");
   { const m = localStorage.getItem("orbita_layout") || "auto", lb = $("#btn-lay"), eff = m === "auto" ? (matchMedia("(max-width: 720px)").matches ? "mobile" : "desktop") : m;
@@ -3890,6 +4008,7 @@ const MANUAL = () => {
   add("O dia a dia", "busca", "search", "Filtros, busca e comandos", "Achar rápido é metade da produtividade.",
     grid(["Filtros da faixa", "Prioridade, prazo (Atrasadas, Hoje, 7 dias) e <b>🏷 Tags</b>: toque no botão Tags para abrir a lista com caixas de seleção (tem busca) e marque quantas quiser; as marcadas aparecem ao lado e tocar nelas tira o filtro. Combine quantos quiser. Para limpar, clique de novo ou use o comando <b>Limpar filtros</b>."], ["Filtros salvos", "Com algum filtro ligado, toque em <b>★ Salvar filtro</b>: ele vira um botão fixo na faixa (ex.: ★ Alta + Hoje). Renomeie ou apague em <b>Configurações</b>, na aba do quadro. Cada quadro tem os seus filtros."], ["Busca e comandos", `${k("Ctrl")} ${k("K")} (ou ${k("/")}) abre a busca. Digite parte do título, o número do chamado (#CH-48213), tag ou até texto de campos e do diário.`])
     + step(`Aperte ${k("Ctrl")} ${k("K")}.`, `Digite o que procura. Use ↑ ↓ para escolher e Enter para abrir.`, `Para executar uma ação, digite o nome dela: <i>tema</i>, <i>novo quadro</i>, <i>backup</i>, <i>csv</i>, <i>configurações</i>…`)
+    + grid(["Atalhos da busca", "Comece com <code>&gt;</code> para ver <b>só comandos</b>, <code>/</code> para <b>só páginas do Notebook</b>, <code>#</code> para <b>só tarefas e chamados</b> e <code>?</code> para a <b>ajuda</b>. Os botões no rodapé da busca fazem o mesmo."], ["Recentes", "Com a busca vazia aparecem as tarefas e páginas que você abriu por último."], ["Páginas, cadernos e seções", "A busca acha páginas pelo título, pelas tags e por um trecho do texto (mostra o pedaço encontrado), e também cadernos, seções e divisórias para abrir direto."], ["Temas, ícones e colunas", "Digite <i>tema noir</i> ou <i>ícone prazo</i> para aplicar na hora, ou o nome de uma coluna para pular até ela no quadro."], ["Contas", "<i>12*8+4</i> ou <i>15% de 200</i>: Enter copia o resultado."], ["Criar", "Escreva um título e escolha <b>Criar tarefa</b> ou <b>Criar página</b>."])
     + trick("A busca também <b>cria</b> tarefas: escreva a frase com marcadores e escolha Criar tarefa.")
     + `<p class="man-try-row">${go("Abrir a busca agora", "palette")}</p>`,
     "Além do quadro, o sistema tem outras formas de enxergar as mesmas tarefas.");
@@ -3922,6 +4041,7 @@ const MANUAL = () => {
     "Agora um assunto importante: onde seus dados ficam guardados.");
 
   add("Visões", "relatorios", "bell", "Relatórios", "Números e gráficos para entender seu ritmo e mostrar resultado.",
+    tip(`Relatórios e este Manual não ficam mais nas abas do topo, para deixar a barra mais limpa: abra <b>Configurações</b> (⚙) e use os botões <b>📊 Relatórios</b> e <b>📘 Manual do Usuário</b> logo no alto, ou procure por eles no ${k("Ctrl")} ${k("K")}.`) +
     grid(["Cartões de números", "Abertas, atrasadas, concluídas, criadas, tempo até concluir e tempo cronometrado."], ["Gráficos", "Abertas por prioridade e por tag, criadas e concluídas por dia, tarefas por coluna. Passe o mouse nas barras para ver o valor."])
     + tip(`Use o comando <b>Copiar resumo do relatório</b> (${k("Ctrl")} ${k("K")}) para colar um resumo pronto em e-mail ou chamado.`)
     + grid(["Relatório em PDF", "Botão <b>Relatório em PDF</b> no topo: gera um arquivo com os números, as tarefas concluídas no período, as atrasadas e as dos próximos 7 dias. Pronto para anexar em e-mail ou chamado."], ["Relatório em CSV", "Botão <b>Relatório em CSV</b>: os mesmos números em planilha (Excel). O botão <b>CSV das tarefas</b> continua baixando a lista completa de tarefas."])
@@ -3932,6 +4052,7 @@ const MANUAL = () => {
   add("Visões", "notebook", "book", "Notebook (estilo OneNote)", "Um caderno completo dentro do app, organizado como o OneNote: cadernos, seções, divisórias, subdivisórias e páginas com subpáginas, ligadas entre si e às suas tarefas.",
     step(`Abra a aba <b>Notebook</b>. À esquerda fica a <b>árvore</b>: <b>Caderno › Seção › Divisória › Subdivisória</b>. A setinha ▸ abre e fecha cada nível; o <b>＋</b> ao lado de um item cria um nível abaixo dele e o <b>✎</b> renomeia, troca a cor, move (↑ ↓ ⇤ ⇥) ou exclui.`, `No topo de cada página, as <b>abas coloridas</b> mostram onde ela está (Caderno › Seção › Divisória › Subdivisória), como as divisórias do OneNote: clique numa aba para ir até ela ou em <b>＋ Seção / ⇄ Trocar</b> para mudar a página de lugar. O ícone da página tem categorias de emojis, incluindo <b>TI e suporte</b>. No topo da lista, as <b>abas coloridas</b> são as seções do caderno. Ao escolher uma seção aparecem as <b>Divisórias</b> e <b>Subdivisórias</b> dela em pílulas, com <b>＋</b> para criar mais.`, `Toque em <b>＋ Página</b> (ou <b>Nova página</b>; a seta ▾ abre <b>modelos</b>). Digite o título e escreva: tudo é salvo sozinho.`)
     + grid(["Páginas e subpáginas", "Dentro de uma seção as páginas ficam em ordem manual, como no OneNote. Use <b>＋ Subpágina</b>, os botões <b>⇤ ⇥</b> (promover / tornar subpágina) e <b>↑ ↓</b>, ou, com a página selecionada na lista, <b>Tab</b>, <b>Shift+Tab</b> e <b>Alt+↑/↓</b>. Arraste uma página sobre outra: metade de cima coloca antes, metade de baixo depois, e mais para a direita vira subpágina. A setinha ▸ recolhe as subpáginas."], ["Editor visual", "O texto aparece já formatado enquanto você escreve. A faixa de cima tem <b>Estilo</b> (Normal, Títulos, Citação, Código), <b>N I S ab</b>, <b>marca-texto</b> 🖍 e <b>cor do texto</b> A (a setinha ▾ escolhe a cor), limpar formatação, marcadores, numeração, lista de tarefas ☑, recuo, destaque 💡, tabela, linha, código, ligar página e transformar a linha em tarefa."], ["Atalhos de escrita", "Comece a linha com <code>#</code>, <code>##</code>, <code>-</code>, <code>1.</code>, <code>[]</code> ou <code>&gt;</code> e um espaço para virar título, lista, checklist ou citação. <b>/</b> abre os blocos. Ctrl+B/I/U, Ctrl+Shift+X riscado, Ctrl+Alt+H marca-texto, Ctrl+Alt+1/2/3 títulos (0 volta ao normal), Ctrl+1 checklist, Ctrl+. marcadores, Ctrl+/ numeração. Tab recua listas e, na tabela, vai para a próxima célula (na última cria uma linha)."], ["Grifos que se ligam", "O marca-texto é contínuo: trechos grifados lado a lado viram uma faixa só, mesmo quebrando a linha. No rodapé de cada página aparecem os <b>Grifos desta página</b>, e em <b>🖍 Grifos de todas as páginas</b> (lateral) você vê tudo o que marcou, por cor, com link para a página de origem."], ["Ligações automáticas", "<code>[[</code> abre a lista de páginas para ligar (e <code>[[#</code> liga tarefas do quadro). Além disso, quando você escreve o <b>título de outra página</b>, ele vira link sozinho ao sair do texto (desligue no menu ⋯ em <b>Ligar menções automaticamente</b>). Clique num link para abrir a página."], ["Conexões (como no Obsidian)", "No rodapé de cada página, <b>🕸️ Conexões</b> desenha a página no centro, as que ela liga (seta cheia), as que ligam para ela (tracejado), as tarefas e um 2º nível mais claro. Clique num ponto para abrir. <b>Mapa completo</b> mostra todas as páginas."], ["Janelas ajustáveis", "Arraste as <b>bordas entre as colunas</b> (cadernos, lista de páginas e texto) para mudar a largura, como no OneNote. Arrastando até o fim a coluna some; o ☰ ou o <b>‹ Páginas</b> trazem de volta. Duplo clique na borda volta ao tamanho padrão."], ["Visual ou Markdown", "No topo da página, <b>Visual</b> é o editor formatado e <b>Markdown</b> mostra o texto puro (com Escrever, Dividir e Ler). Os dois editam a mesma página, e o arquivo exportado continua em .md (compatível com Obsidian)."])
+    + grid(["Guias horizontais ou painel lateral", "Escolha como ver o Notebook. <b>Painel lateral</b> (padrão): a árvore de cadernos fica à esquerda. <b>Guias horizontais</b>, como no OneNote: os cadernos viram pílulas no topo e as seções viram <b>guias coloridas</b> logo abaixo, deixando mais espaço para escrever; o ☰ abre tags, calendário e ferramentas. Troque pelo botão <b>⊤</b> no topo da lista de páginas (ou <b>▤ Painel lateral</b> para voltar), ou pelo Ctrl+K."], ["Ligar página e card", "Numa página, toque em <b>🔗 Vincular a um card</b> (ao lado da data de criação) e escolha o card. No topo da página aparece a faixa <b>Card do quadro</b> com o título, nº do chamado, <b>status</b>, coluna, prioridade, prazo e checklist, e os botões para <b>mudar o status</b> ali mesmo, abrir o card, trocar ou desvincular. No card, a linha <b>📓 Notebook</b> (logo abaixo do status) mostra as páginas ligadas e tem <b>🔗 Vincular página</b> e <b>＋ Nova página</b>, que já cria a página ligada ao card."], ["Animação do diário", "Ao entrar no Notebook, um diário de capa de couro se abre na tela. Ela não aparece no <b>modo calmo</b> nem quando o sistema pede menos movimento."])
     + tip(`<b>Botão direito</b> numa página: abrir, favoritar, recortar, copiar, colar, <b>nova subpágina</b>, tornar subpágina, mover para qualquer seção, divisória ou subdivisória, exportar e excluir. Numa seção ou divisória: nova página, nova divisória dentro, renomear, subir, descer, mudar de nível e excluir (as páginas vão para o nível de cima, nada se perde). Arraste uma página para um item da árvore para movê-la (as subpáginas vão junto); segure <b>Ctrl</b> para copiar.`)
     + tip(`<b>Diário:</b> <b>Diário de hoje</b> ou um dia do <b>calendário</b> criam (ou abrem) a página do dia. <b>Imagens:</b> cole com Ctrl+V ou arraste para o texto; duplo clique amplia. Elas ficam guardadas neste navegador. <b>Arquivos .md/.txt</b> arrastados para o Notebook viram páginas. O botão ⛶ abre o <b>modo escrita</b> (Esc sai).`)
     + warn("As notas ficam salvas com o resto dos dados (navegador, arquivo e GitHub). Elas não têm senha própria: use o bloqueio do app para proteger.")
@@ -4131,6 +4252,7 @@ function renderDrawer() {
   <div class="d-body">
     <textarea class="inp title-inp" id="d_title" rows="2" data-in="tTitle" aria-label="Título">${esc(t.title)}</textarea>
     ${stBar(t)}
+    ${dNotesLink(t)}
     <div class="field tipo-f tipo-top"><label for="d_tipo">Tipo de serviço <span class="meta">define os campos, o checklist e a mensagem</span></label><div class="tipo-row"><select class="inp" id="d_tipo" data-in="tplApply" aria-label="Tipo de serviço (carrega campos, checklist e mensagem)"><option value="">Escolha: Formatação, Certificado…</option>${state.templates.slice().sort((a, b) => a.name.localeCompare(b.name)).map(tp => `<option value="${tp.id}" ${t.tplId === tp.id ? "selected" : ""}>${esc(tp.name.replace(/^Exemplo:\s*/i, ""))} (${tp.items.length})</option>`).join("")}<option value="__new">＋ Inserir novo tipo…</option><option value="__edit">✎ Editar tipos de serviço…</option></select><button type="button" class="btn sm tipo-ed" data-act="tiposOpen" data-id="${t.id}" title="Editar este tipo: campos, checklist e mensagem">✎ Editar tipo</button></div>${(() => { const tp = state.templates.find(x => x.id === t.tplId), r = tp && state.replies.find(x => x.id === tp.reply); return r ? `<button class="btn sm tipo-msg" data-act="tipoMsg" data-id="${t.id}" title="Copia a mensagem já preenchida">✉ Copiar mensagem: ${esc(r.name)}</button>` : ""; })()}</div>
     ${dTabsHtml(t)}
     <div class="dtab" data-tab="geral" ${ui.dtab === "geral" ? "" : "hidden"}>
@@ -4185,7 +4307,7 @@ const COMMANDS = () => [
   { n: "Nova tarefa", k: "N", run: () => acts.newTask() },
   { n: "Nova nota", run: () => nbNew() },
   { n: "Diário de hoje", run: () => nbDaily() },
-  ...VIEWS.map(([k, n], i) => ({ n: "Ir para " + n, k: String(i + 1), run: () => { location.hash = k; } })),
+  ...viewsVis().map(([k, n], i) => ({ n: "Ir para " + n, k: String(i + 1), run: () => { location.hash = k; } })),
   ...(state.boards.length > 1 ? state.boards.filter(b => b.id !== board().id).map(b => ({ n: "Abrir quadro " + b.name, run: () => transit("turn", () => { setBoard(b.id); render(); }) })) : []),
   { n: "Novo quadro", run: () => acts.boardAdd() },
   { n: "Mostrar só atrasadas", run: () => { ui.f.due = "over"; render(); } },
@@ -4223,7 +4345,7 @@ function renderPal() {
     const on = i === p.i ? "on" : "";
     if (it.calc) h += `<button class="pal-item ${on}" data-act="palRun" data-v="${i}">${`<span class="pi-t eq" style="--tc:var(--accent)">=</span>`}<span class="pi-b"><b>${esc(it.calc)}</b><small>Resultado · Enter para copiar</small></span><kbd class="pi-k">↩</kbd></button>`;
     else if (it.t) { const di = dueInfo(it.t); h += `<button class="pal-item p${it.t.priority} ${on}" data-act="palRun" data-v="${i}">${tile("check", "var(--pc, var(--accent))")}<span class="pi-b"><b>${it.t.ticket ? `<span class="tk">#${esc(it.t.ticket)}</span> ` : ""}${esc(it.t.title)}</b><small>${state.boards.length > 1 ? esc(bname(it.t)) + " · " : ""}${esc(col(it.t.col).name)}${di && !isDone(it.t) ? " · " + di.label : ""}${it.t.archived ? " · arquivada" : ""}</small></span><kbd class="pi-k">↩</kbd></button>`; }
-    else h += `<button class="pal-item ${on}" data-act="palRun" data-v="${i}">${tile(it.sec === "Criar" ? "plus" : "gear", it.sec === "Criar" ? "var(--accent)" : "")}<span class="pi-b"><b>${esc(it.c.n)}</b><small>${it.sec === "Criar" ? "Criar nova tarefa" : "Ação"}</small></span>${it.c.k ? `<kbd class="pi-k">${it.c.k}</kbd>` : `<kbd class="pi-k">↩</kbd>`}</button>`;
+    else h += `<button class="pal-item ${on}" data-act="palRun" data-v="${i}">${it.c.e ? `<span class="pi-t pi-e">${it.c.e}</span>` : tile(it.sec === "Criar" ? "plus" : "gear", it.sec === "Criar" ? "var(--accent)" : "")}<span class="pi-b"><b>${esc(it.c.n)}</b><small>${it.c.d ? esc(it.c.d) : it.sec === "Criar" ? "Criar nova tarefa" : it.sec === "Páginas" ? "Página" : "Ação"}</small></span>${it.c.k ? `<kbd class="pi-k">${it.c.k}</kbd>` : `<kbd class="pi-k">↩</kbd>`}</button>`;
     return h; }).join("") || `<div class="pal-sec">Nada encontrado</div>`;
   const on = $(".pal-item.on"); if (on) on.scrollIntoView({ block: "nearest" });
 }
@@ -4827,8 +4949,8 @@ function nbListHtml() {
   const title = NB.nb === "all" ? "Todas as páginas" : NB.nb === "fav" ? "Favoritas" : NB.nb === "trash" ? "Lixeira" : cur ? cur.name : NB.sec === "none" ? "Páginas soltas" : b ? b.name : "Notas";
   const sub = cur ? nbLvName(nbDepth(cur)) + " · " + (b ? b.name : "") : b && NB.sec === "none" ? b.name : b ? "Caderno" : "";
   const pgtb = hier ? `<div class="nb-pgtb" role="toolbar" aria-label="Organizar páginas"><button type="button" class="btn sm" data-act="nbNew">${ic("plus")}Página</button><button type="button" class="btn sm" data-act="nbPgSub" title="Nova subpágina da página aberta">↳ Subpágina</button><span class="spacer"></span><button type="button" class="btn sm nb-ib" data-act="nbPgLv" data-d="-1" title="Promover (Shift+Tab)" aria-label="Promover página">⇤</button><button type="button" class="btn sm nb-ib" data-act="nbPgLv" data-d="1" title="Tornar subpágina (Tab)" aria-label="Tornar subpágina">⇥</button><button type="button" class="btn sm nb-ib" data-act="nbPgMv" data-d="-1" title="Subir (Alt+↑)" aria-label="Subir página">↑</button><button type="button" class="btn sm nb-ib" data-act="nbPgMv" data-d="1" title="Descer (Alt+↓)" aria-label="Descer página">↓</button></div>` : "";
-  return `<div class="nb-lh"><button class="btn sm nb-sidebtn" data-act="nbSide" aria-label="Cadernos e filtros">☰</button><h2>${sub ? `<small>${esc(sub)}</small>` : ""}<span>${esc(title)}</span></h2>${NB.nb === "trash" ? `<button class="btn sm" data-act="nbEmpty">Esvaziar</button>` : `<button class="btn sm" data-act="nbNew" aria-label="Nova página" title="Nova página">${ic("plus")}</button>`}</div>
-  ${nbSecBar()}
+  return `<div class="nb-lh"><button class="btn sm nb-sidebtn" data-act="nbSide" aria-label="Cadernos e filtros">☰</button><h2>${sub ? `<small>${esc(sub)}</small>` : ""}<span>${esc(title)}</span></h2>${NB.nb === "trash" ? `<button class="btn sm" data-act="nbEmpty">Esvaziar</button>` : `<button class="btn sm" data-act="nbNew" aria-label="Nova página" title="Nova página">${ic("plus")}</button>`}${nbLayTabs() ? "" : `<button class="btn sm nb-ib nb-laysw" data-act="nbLay" data-v="tabs" title="Mostrar cadernos e seções em guias horizontais no topo, como no OneNote" aria-label="Guias horizontais">⊤</button>`}</div>
+  ${nbLayTabs() ? "" : nbSecBar()}
   <div class="nb-sr"><span>${ic("search")}</span><input class="inp" id="nb-q" type="search" placeholder="Buscar nas páginas…" value="${esc(NB.q)}" data-in="nbQ" aria-label="Buscar nas páginas">${NB.tag ? `<button class="chip on" data-act="nbTag" data-v="${esc(NB.tag)}">#${esc(NB.tag)} ✕</button>` : ""}</div>
   ${pgtb}
   <div class="nb-items${hier ? " pgs" : ""}" id="nb-items">${nbItems()}</div>`;
@@ -4904,9 +5026,10 @@ function nbEditor() {
     <div class="nb-page">
     ${ro ? `<div class="nb-trashbar">🗑 Esta página está na lixeira (apagada sozinha após 30 dias). <button class="btn sm" data-act="nbRestore">Restaurar</button></div>` : ""}
     ${nbLocStrip(n, ro)}
+    ${nbCardBanner(n, ro)}
     <div class="nb-head"><button class="nb-icon" data-act="nbEmo" aria-label="Escolher ícone da página">${n.icon || (b ? b.icon : "📝")}</button><input class="nb-title" id="nb-title" value="${esc(n.title)}" placeholder="Sem título" data-in="nbTitle" data-id="${n.id}" data-old="${esc(n.title)}" aria-label="Título da página" ${ro ? "readonly" : ""}></div>
     ${NB.emo ? nbEmoGrid("nbIcon", "", true) : ""}
-    <div class="nb-meta"><select class="inp" data-in="nbMove" aria-label="Caderno da página" ${ro ? "disabled" : ""}>${state.notebooks.map(x => `<option value="${x.id}" ${x.id === n.nb ? "selected" : ""}>${x.icon} ${esc(x.name)}</option>`).join("")}</select>${tf.length ? `<select class="inp" data-in="nbMoveSec" aria-label="Seção da página" ${ro ? "disabled" : ""}><option value="">Sem seção</option>${tf.map(([x, d]) => `<option value="${x.id}" ${x.id === n.sec ? "selected" : ""}>${" ".repeat(d)}${d ? "↳ " : ""}${esc(x.name)}</option>`).join("")}</select>` : ""}<span>Criada ${new Date(n.created).toLocaleDateString("pt-BR")}</span><span id="nb-stats"></span></div>
+    <div class="nb-meta"><select class="inp" data-in="nbMove" aria-label="Caderno da página" ${ro ? "disabled" : ""}>${state.notebooks.map(x => `<option value="${x.id}" ${x.id === n.nb ? "selected" : ""}>${x.icon} ${esc(x.name)}</option>`).join("")}</select>${tf.length ? `<select class="inp" data-in="nbMoveSec" aria-label="Seção da página" ${ro ? "disabled" : ""}><option value="">Sem seção</option>${tf.map(([x, d]) => `<option value="${x.id}" ${x.id === n.sec ? "selected" : ""}>${" ".repeat(d)}${d ? "↳ " : ""}${esc(x.name)}</option>`).join("")}</select>` : ""}${!n.task && !ro ? `<button type="button" class="btn sm ghost nb-lnk" data-act="lkOpen" data-k="task" data-id="${n.id}" title="Ligar esta página a um card do quadro">🔗 Vincular a um card</button>` : ""}<span>Criada ${new Date(n.created).toLocaleDateString("pt-BR")}</span><span id="nb-stats"></span></div>
     ${vis ? `${rib}<div class="nb-vwrap"><div id="nb-ve" class="nb-ve" contenteditable="${ro ? "false" : "true"}" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Texto da página" data-ph="Comece a escrever…  Digite / para blocos e [[ para ligar páginas"></div><div id="nb-menu" class="nb-menu" role="listbox" hidden></div></div>`
       : `${tb}<div class="nb-split"><div class="nb-edwrap"><textarea id="nb-ta" class="nb-ta" spellcheck="true" placeholder="Comece a escrever…  Digite / para blocos e [[ para ligar notas" aria-label="Texto da nota" ${ro ? "readonly" : ""}>${esc(n.body)}</textarea><div id="nb-menu" class="nb-menu" role="listbox" hidden></div></div><article id="nb-pv" class="nb-pv" aria-label="Pré-visualização"></article></div>`}
     <div class="nb-foot" id="nb-foot"></div></div></div></div>`;
@@ -4919,7 +5042,7 @@ function renderNotes() {
   if (!NB.sel || !nbGet(NB.sel) || (nbGet(NB.sel).trashed && NB.nb !== "trash")) NB.sel = desk && L[0] ? L[0].id : null;
   if (!NB.sel) NB.pane = "list";
   const S = state.settings, w1 = S.nbW1 ?? (innerWidth < 1100 ? 210 : 236), w2 = S.nbW2 ?? (innerWidth < 1100 ? 270 : 316);
-  $("#view").innerHTML = `<div class="nb${ui.en}${NB.focus ? " focus" : ""}${NB.side ? " side-open" : ""}${w1 ? "" : " nside"}${w2 ? "" : " nlist"}" data-pane="${NB.pane}" style="--nbw1:${w1}px;--nbw2:${w2}px"><aside class="nb-side">${nbSide()}</aside><section class="nb-list">${nbListHtml()}</section><section class="nb-main">${NB.graph === "hl" ? nbHlHtml() : NB.graph ? nbGraphHtml() : nbEditor()}</section><div class="nb-scrim" data-act="nbSide"></div><div class="nb-rz" data-rz="1" role="separator" aria-orientation="vertical" aria-label="Largura dos cadernos (arraste; duplo clique volta ao padrão)" tabindex="0" title="Arraste para ajustar · duplo clique volta ao padrão"></div><div class="nb-rz" data-rz="2" role="separator" aria-orientation="vertical" aria-label="Largura da lista de páginas (arraste; duplo clique volta ao padrão)" tabindex="0" title="Arraste para ajustar · duplo clique volta ao padrão"></div></div>`;
+  $("#view").innerHTML = `<div class="nb${ui.en}${nbLayTabs() ? " lay-tabs" : ""}${NB.focus ? " focus" : ""}${NB.side ? " side-open" : ""}${w1 ? "" : " nside"}${w2 ? "" : " nlist"}" data-pane="${NB.pane}" style="--nbw1:${w1}px;--nbw2:${w2}px">${nbLayTabs() ? `<header class="nb-top">${nbTopBar()}</header>` : ""}<aside class="nb-side">${nbSide()}</aside><section class="nb-list">${nbListHtml()}</section><section class="nb-main">${NB.graph === "hl" ? nbHlHtml() : NB.graph ? nbGraphHtml() : nbEditor()}</section><div class="nb-scrim" data-act="nbSide"></div><div class="nb-rz" data-rz="1" role="separator" aria-orientation="vertical" aria-label="Largura dos cadernos (arraste; duplo clique volta ao padrão)" tabindex="0" title="Arraste para ajustar · duplo clique volta ao padrão"></div><div class="nb-rz" data-rz="2" role="separator" aria-orientation="vertical" aria-label="Largura da lista de páginas (arraste; duplo clique volta ao padrão)" tabindex="0" title="Arraste para ajustar · duplo clique volta ao padrão"></div></div>`;
   if (NB.graph === true) nbGraphStart(); else if (!NB.graph) nbBind();
 }
 function nbBind() {
@@ -5525,7 +5648,7 @@ function openSettings() {
   Object.keys(SKIN_DEF).forEach(skinFont);
   ui.overlay = "set"; ui.drawer = null; const s = state.settings, seg = (key, opts) => `<div class="seg">${opts.map(([v, l]) => `<button class="${String(s[key]) === String(v) ? "on" : ""}" data-act="setOpt" data-k="${key}" data-v="${v}">${l}</button>`).join("")}</div>`;
   const hasDemo = state.tasks.some(t => t.demo);
-  $("#layer").innerHTML = `<div class="scrim" data-act="close"></div><div class="modal" role="dialog" aria-label="Configurações"><div class="d-head" style="border-top:0"><h2>Configurações</h2><span class="spacer"></span><button class="icon-btn" data-act="close" aria-label="Fechar">${ic("x")}</button></div><div class="m-body">
+  $("#layer").innerHTML = `<div class="scrim" data-act="close"></div><div class="modal" role="dialog" aria-label="Configurações"><div class="d-head" style="border-top:0"><h2>Configurações</h2><span class="spacer"></span><button class="icon-btn" data-act="close" aria-label="Fechar">${ic("x")}</button></div><div class="set-go"><button type="button" data-act="setGo" data-v="relatorios"><span>📊</span><b>Relatórios</b><small>Números e gráficos do seu ritmo</small></button><button type="button" data-act="setGo" data-v="manual"><span>📘</span><b>Manual do Usuário</b><small>Tudo o que o app faz, passo a passo</small></button></div><div class="m-body">
   <section id="sec-icon"><h3>🖼 Ícone do app</h3><p class="meta skin-hint">Escolha o ícone: ele muda na hora no logo do app, na aba do navegador e nos ícones que o navegador usa ao instalar.</p><div class="ic-grid" id="ic-grid">${iconGrid()}</div><p class="meta" style="margin:8px 0 0">Se o app já está instalado na tela inicial do celular, o ícone de lá só troca depois que você remover e adicionar o app de novo.</p></section>
   <section id="sec-skins"><h3>🎨 Temas</h3><p class="meta skin-hint">Toque num tema para aplicar na hora. Cada um troca cores, fundo, fonte e o arredondamento dos cartões. O <b>✕</b> no canto de cada tema apaga ele da lista (dá para trazer de volta no fim da lista).</p><div class="skin-grid" id="skin-grid">${skinGrid()}</div></section>
   <section><h3>Aparência</h3>
@@ -6390,7 +6513,7 @@ document.addEventListener("keydown", e => {
   if (e.key === "n" || e.key === "N") { e.preventDefault(); acts.newTask(); }
   else if (e.key === "/") { e.preventDefault(); openPalette(); }
   else if (e.key === "?") openHelp();
-  else if (/^[1-8]$/.test(e.key)) location.hash = VIEWS[+e.key - 1][0];
+  else if (/^[1-8]$/.test(e.key) && viewsVis()[+e.key - 1]) location.hash = viewsVis()[+e.key - 1][0];
 });
 
 /* ---------- arrastar e soltar com profundidade ---------- */
@@ -6629,7 +6752,7 @@ new MutationObserver(() => requestAnimationFrame(colnav)).observe($("#view"), { 
   });
   const end = e => {
     if (!s) return; const t = s; s = null;
-    if (t.kind === "tabs") { if (window.__tabDrag) return; const dx = e.clientX - t.x, dy = e.clientY - t.y; if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.5) { const i = VIEWS.findIndex(v => v[0] === ui.view), j = clamp(i + (dx < 0 ? 1 : -1), 0, VIEWS.length - 1); if (j !== i) { haptic(8); location.hash = VIEWS[j][0]; } } return; }
+    if (t.kind === "tabs") { if (window.__tabDrag) return; const dx = e.clientX - t.x, dy = e.clientY - t.y; if (Math.abs(dx) > 46 && Math.abs(dx) > Math.abs(dy) * 1.5) { const VV = viewsVis(), i = VV.findIndex(v => v[0] === ui.view), j = clamp(i + (dx < 0 ? 1 : -1), 0, VV.length - 1); if (j !== i) { haptic(8); location.hash = VV[j][0]; } } return; }
     if (!t.on) return; const lim = Math.min(120, (t.kind === "x" ? t.el.offsetWidth : t.el.offsetHeight) * .3);
     if (t.d > lim) { haptic(8); t.el.classList.contains("ctx") ? closeCtx() : closeLayer(); }
     else { t.el.style.transition = "transform .25s cubic-bezier(.2,.8,.2,1), opacity .25s"; t.el.style.transform = ""; t.el.style.opacity = ""; setTimeout(() => { t.el.style.transition = ""; t.el.style.animation = ""; }, 280); }
@@ -6700,13 +6823,158 @@ addEventListener("resize", fitSoon); new MutationObserver(fitSoon).observe($("#v
 /* dicas dos gráficos e da órbita */
 document.addEventListener("mousemove", e => { const el = e.target.closest && e.target.closest("[data-tip]"), tip = $("#tip"); if (!el || drag) { tip.hidden = true; return; } tip.textContent = el.dataset.tip; tip.hidden = false; tip.style.left = clamp(e.clientX + 12, 4, innerWidth - tip.offsetWidth - 4) + "px"; tip.style.top = (e.clientY - 34 < 4 ? e.clientY + 16 : e.clientY - 34) + "px"; });
 
+/* ===================== Notebook: guias horizontais, animação do diário, vínculo nota ↔ card ===================== */
+const nbLayTabs = () => state.settings.nbLay === "tabs";
+function nbTopBar() {
+  const b = nbBook(NB.nb), books = [["all", "🗂️", "Todas"], ["fav", "⭐", "Favoritas"], ...state.notebooks.map(x => [x.id, x.icon, x.name, x.hue]), ["trash", "🗑️", "Lixeira"]];
+  return `<div class="nb-tb2"><button type="button" class="btn sm nb-ib" data-act="nbSide" title="Cadernos, tags, calendário e ferramentas" aria-label="Abrir o painel">☰</button>
+    <div class="nb-books" role="tablist" aria-label="Cadernos">${books.map(([id, i, n, h]) => `<button type="button" role="tab" aria-selected="${NB.nb === id}" class="nb-bk${NB.nb === id && !NB.graph ? " on" : ""}"${h != null ? ` style="--ch:${h}"` : ""} data-act="nbBook" data-id="${id}"><span>${i}</span>${esc(n)}</button>`).join("")}<button type="button" class="nb-bk add" data-act="nbBookAdd" title="Novo caderno" aria-label="Novo caderno">＋</button></div>
+    <span class="spacer"></span><button type="button" class="btn sm nb-laysw" data-act="nbLay" data-v="side" title="Voltar ao painel lateral">▤ <span>Painel lateral</span></button></div>
+    ${b ? nbSecBar() : `<div class="nb-tabs nb-tabs-empty"><span class="meta">${NB.nb === "trash" ? "Lixeira" : "Escolha um caderno acima para ver as seções em guias"}</span></div>`}`;
+}
+
+/* animação: um diário de capa de couro abrindo */
+let nbPrevV = null;
+function nbBookAnim() {
+  if (document.documentElement.dataset.calm === "on" || matchMedia("(prefers-reduced-motion: reduce)").matches || state.settings.nbAnim === "off") return;
+  const old = $(".nb-open-anim"); if (old) old.remove();
+  const o = document.createElement("div"); o.className = "nb-open-anim"; o.setAttribute("aria-hidden", "true");
+  const dt = new Date().toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" });
+  o.innerHTML = `<div class="nboa-book"><div class="nboa-back"></div><div class="nboa-pages"><i></i><i></i><i></i><i></i><i></i><i></i><b>${dt}</b></div><div class="nboa-flip"></div><div class="nboa-flip f2"></div><div class="nboa-flip f3"></div><div class="nboa-cover"><div class="nboa-front"><span class="nboa-emb">📓</span><b>Notebook</b><small>${dt}</small><span class="nboa-strap"></span><span class="nboa-rib"></span></div><div class="nboa-in"><span>devnaut</span></div></div></div>`;
+  document.body.appendChild(o); setTimeout(() => o.remove(), 1700);
+}
+{ const _rn = renderNotes; renderNotes = function () { const enter = nbPrevV !== "notas"; _rn(); const tp = $(".nb-top"), nb = $(".nb"); if (tp && nb) nb.style.setProperty("--nbtop", tp.offsetHeight + "px"); if (enter) nbBookAnim(); }; }
+{ const _rv = renderView; renderView = function () { _rv(); nbPrevV = ui.view; }; }
+
+/* vínculo nota ↔ card */
+const nbNotesOf = tid => nbLive().filter(n => n.task === tid);
+function nbCardBanner(n, ro) {
+  if (!n.task) return "";
+  const t = task(n.task);
+  if (!t) return `<div class="nb-card gone"><span>🔗 O card vinculado a esta página não existe mais.</span>${ro ? "" : `<button type="button" class="btn sm" data-act="nbTkUnlink">Desvincular</button>`}</div>`;
+  const c = col(t.col), s = stOf(t), di = dueInfo(t), L = state.statuses || [], dn = isDone(t);
+  return `<section class="nb-card p${t.priority}${dn ? " dn" : ""}" style="--h:${s ? s.hue : 220}" aria-label="Card do quadro ligado a esta página">
+    <div class="nbc-top"><span class="nbc-lbl">🔗 Card do quadro</span><span class="spacer"></span>${ro ? "" : `<button type="button" class="btn sm ghost" data-act="lkOpen" data-k="task" data-id="${n.id}" title="Trocar o card">⇄ Trocar</button><button type="button" class="btn sm ghost" data-act="nbTkUnlink" title="Desvincular o card desta página">✕ Desvincular</button>`}</div>
+    <button type="button" class="nbc-tt" data-act="open" data-id="${t.id}" title="Abrir o card">${t.ticket ? `<span class="tk">#${esc(t.ticket)}</span>` : ""}<b>${dn ? "✓ " : ""}${esc(t.title)}</b><span class="nbc-go">Abrir card ›</span></button>
+    <div class="nbc-meta"><span class="nbc-k">Status</span>${s ? stChip(s, "big") + `<span class="meta">há ${fmtAge(stAge(t))}${stOver(t) ? " · ⚠ passou do limite" : ""}${t.pauseAt ? " · ⏸ prazo pausado" : ""}</span>` : `<span class="meta">sem status</span>`}</div>
+    <div class="nbc-meta"><span class="nbc-pill">▦ ${esc(c ? c.name : "")}</span><span class="nbc-pill p${t.priority}">● ${PRI[t.priority]}</span>${di && !dn ? `<span class="nbc-pill${di.cls === "over" ? " over" : ""}">⏰ ${esc(di.label)}</span>` : ""}${t.check.length ? `<span class="nbc-pill">☑ ${t.check.filter(x => x.d).length}/${t.check.length}</span>` : ""}${dn ? `<span class="nbc-pill ok">✓ Concluída</span>` : ""}</div>
+    ${ro || !L.length ? "" : `<div class="st-chips nbc-st" role="radiogroup" aria-label="Mudar o status do card"><span class="nbc-k">Mudar status</span>${L.map(x => `<button type="button" role="radio" aria-checked="${t.status === x.id}" class="st-c${t.status === x.id ? " on" : ""}" style="--h:${x.hue}" data-act="stSet" data-id="${t.id}" data-v="${x.id}"><i></i>${esc(x.name)}</button>`).join("")}</div>`}
+  </section>`;
+}
+function dNotesLink(t) {
+  const ns = nbNotesOf(t.id);
+  return `<div class="d-nblink"><span class="lbl">📓 Notebook</span>${ns.map(n => `<span class="nbl-chip"><button type="button" data-act="nbGoFromCard" data-id="${n.id}" title="Abrir a página no Notebook">${n.icon || "📝"} ${esc(nbTitle(n))}</button><button type="button" class="x" data-act="nbTkUnlinkN" data-id="${n.id}" aria-label="Desvincular ${esc(nbTitle(n))}" title="Desvincular">✕</button></span>`).join("")}<button type="button" class="btn sm ghost" data-act="lkOpen" data-k="note" data-id="${t.id}">🔗 Vincular página</button><button type="button" class="btn sm ghost" data-act="nbNewFromCard" data-id="${t.id}">＋ Nova página</button></div>`;
+}
+function lkClose() { const p = $("#lkpick"); if (p) p.remove(); const s = $("#lkscrim"); if (s) s.remove(); }
+function lkOpen(kind, ctx) {
+  lkClose();
+  const s = document.createElement("div"); s.id = "lkscrim"; s.className = "lkscrim"; s.dataset.act = "lkClose"; document.body.appendChild(s);
+  const p = document.createElement("div"); p.id = "lkpick"; p.className = "lkpick"; p.setAttribute("role", "dialog"); p.dataset.kind = kind; p.dataset.ctx = ctx;
+  p.innerHTML = `<div class="lkp-h"><b>${kind === "task" ? "🔗 Vincular esta página a um card" : "🔗 Vincular uma página a este card"}</b><button type="button" class="icon-btn" data-act="lkClose" aria-label="Fechar">${ic("x")}</button></div><div class="lkp-s">${ic("search")}<input class="inp" id="lkp-q" placeholder="${kind === "task" ? "Buscar card pelo título ou nº do chamado…" : "Buscar página pelo título…"}" autocomplete="off" spellcheck="false"></div><div class="lkp-l" id="lkp-l" role="listbox"></div>`;
+  document.body.appendChild(p); lkFill();
+  const q = $("#lkp-q"); q.addEventListener("input", lkFill);
+  q.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); lkClose(); } else if (e.key === "Enter") { e.preventDefault(); const b = $("#lkp-l button"); if (b) b.click(); } });
+  setTimeout(() => q.focus(), 30);
+}
+function lkFill() {
+  const p = $("#lkpick"), l = $("#lkp-l"); if (!p || !l) return; const k = norm(($("#lkp-q") || {}).value || "");
+  if (p.dataset.kind === "task") {
+    const cur = (nbGet(p.dataset.ctx) || {}).task;
+    const ts = state.tasks.filter(t => !t.archived && (!k || norm(t.title + " " + (t.ticket || "")).includes(k))).sort((a, b) => (isDone(a) - isDone(b)) || (b.updated || 0) - (a.updated || 0)).slice(0, 40);
+    l.innerHTML = ts.map(t => { const s = stOf(t), c = col(t.col); return `<button type="button" class="lkp-i p${t.priority}${t.id === cur ? " on" : ""}" data-act="lkSet" data-id="${t.id}"><span class="lkp-t">${t.ticket ? `<span class="tk">#${esc(t.ticket)}</span> ` : ""}${isDone(t) ? "✓ " : ""}${esc(t.title)}</span><small>${esc(c ? c.name : "")}${s ? " · " + esc(s.name) : ""}</small></button>`; }).join("") || `<p class="meta lkp-e">Nenhum card encontrado.</p>`;
+  } else {
+    const ns = nbLive().filter(n => !k || norm(nbTitle(n)).includes(k)).sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 40);
+    l.innerHTML = ns.map(n => { const t = n.task && task(n.task); return `<button type="button" class="lkp-i${n.task === p.dataset.ctx ? " on" : ""}" data-act="lkSet" data-id="${n.id}"><span class="lkp-t">${n.icon || "📝"} ${esc(nbTitle(n))}</span><small>${esc(nbWhere(n.nb, n.sec || ""))}${t && n.task !== p.dataset.ctx ? " · já ligada a: " + esc(t.title) : ""}</small></button>`; }).join("") || `<p class="meta lkp-e">Nenhuma página encontrada.</p>`;
+  }
+}
+function lkSet(id) {
+  const p = $("#lkpick"); if (!p) return; const kind = p.dataset.kind, ctx = p.dataset.ctx; lkClose();
+  if (kind === "task") { const n = nbGet(ctx), t = task(id); if (!n || !t) return; n.task = t.id; n.updated = Date.now(); save(); render(); toast("Página ligada ao card “" + t.title + "”"); }
+  else { const n = nbGet(id), t = task(ctx); if (!n || !t) return; n.task = t.id; n.updated = Date.now(); save(); if (ui.overlay === "drawer") renderDrawer(); if (ui.view === "notas") renderView(); toast("Página “" + nbTitle(n) + "” ligada ao card"); }
+  haptic(8);
+}
+Object.assign(acts, {
+  nbLay: el => { state.settings.nbLay = el.dataset.v === "tabs" ? "tabs" : "side"; NB.side = false; save(); render(); toast(nbLayTabs() ? "Notebook em guias horizontais, como no OneNote" : "Notebook com painel lateral"); },
+  lkOpen: el => lkOpen(el.dataset.k, el.dataset.id),
+  lkClose: () => lkClose(),
+  lkSet: el => lkSet(el.dataset.id),
+  nbTkUnlink: () => { const n = nbGet(NB.sel); if (!n) return; const old = n.task; n.task = null; save(); render(); toast("Card desvinculado desta página", "Desfazer", () => { n.task = old; save(); render(); }); },
+  nbTkUnlinkN: el => { const n = nbGet(el.dataset.id); if (!n) return; const old = n.task; n.task = null; save(); renderDrawer(); toast("Página desvinculada", "Desfazer", () => { n.task = old; save(); if (ui.overlay === "drawer") renderDrawer(); }); },
+  nbGoFromCard: el => { closeLayer(); nbShow(el.dataset.id); },
+  nbNewFromCard: el => { const t = task(el.dataset.id); if (!t) return; closeLayer(); nbNew("", { title: t.title, body: "", task: t.id }); toast("Página criada e ligada ao card"); },
+  setGo: el => { closeLayer(); location.hash = el.dataset.v; }
+});
+
+/* ===================== Ctrl+K: busca turbinada ===================== */
+const PAL_REC = "orbita_recentes";
+function palRecent() { try { return JSON.parse(localStorage.getItem(PAL_REC) || "[]"); } catch { return []; } }
+function palPush(kind, id) { try { const a = palRecent().filter(x => !(x[0] === kind && x[1] === id)); a.unshift([kind, id]); localStorage.setItem(PAL_REC, JSON.stringify(a.slice(0, 12))); } catch {} }
+{ const _ot = openTask; openTask = function (id) { palPush("t", id); return _ot.apply(this, arguments); }; }
+{ const _ns = nbShow; nbShow = function (id) { palPush("n", id); return _ns.apply(this, arguments); }; }
+const PAL_MODES = [[">", "Comandos", "só ações e configurações"], ["/", "Páginas", "só páginas do Notebook"], ["#", "Tarefas", "só cards e chamados"], ["?", "Ajuda", "o que dá para fazer aqui"]];
+function palNoteItem(n, k) {
+  let d = nbWhere(n.nb, n.sec || "");
+  if (k && k.length > 2) { const b = nbPlain(n.body), i = norm(b).indexOf(k); if (i >= 0) d = (i > 30 ? "…" : "") + b.slice(Math.max(0, i - 30), i + 60).replace(/\s+/g, " ").trim() + "…"; }
+  const t = n.task && task(n.task);
+  return { sec: "Páginas", c: { n: nbTitle(n), e: n.icon || "📝", d: d + (t ? " · 🔗 " + t.title : ""), run: () => nbShow(n.id) } };
+}
+palItems = function (q) {
+  const m = q.match(/^\s*([>\/#?])\s*/), mode = m ? m[1] : "", qq = m ? q.slice(m[0].length) : q, k = norm(qq.replace(/^#/, "")), out = [];
+  if (mode === "?") return PAL_MODES.filter(x => x[0] !== "?").map(([p, n, d]) => ({ sec: "Atalhos da busca", c: { n: `${p}  ${n}`, e: p, d: "Digite " + p + " no começo para buscar " + d, keep: p + " " } })).concat([
+    { sec: "Dicas", c: { n: "Contas", e: "=", d: "Digite 12*8+4 ou 15% de 200 e Enter copia o resultado", keep: "12*8+4" } },
+    { sec: "Dicas", c: { n: "Criar rápido", e: "＋", d: "Digite o título e escolha Criar tarefa ou Criar página", keep: "" } },
+    { sec: "Dicas", c: { n: "Temas e ícones", e: "🎨", d: "Digite tema noir ou ícone prazo para aplicar na hora", keep: "tema " } },
+    { sec: "Dicas", c: { n: "Seções do Notebook", e: "🗂️", d: "Digite o nome de um caderno ou seção para abrir direto", keep: "/" } }]);
+  if (!mode && /^[\d\s+\-*/().,%^]+$/.test(q) && /[+\-*/^%]/.test(q.replace(/^\s*-/, "")) && /\d/.test(q)) { try { const v = Function('"use strict";return (' + q.replace(/,/g, ".").replace(/\^/g, "**").replace(/(\d+(?:\.\d+)?)%/g, "($1/100)") + ')')(); if (typeof v === "number" && isFinite(v)) out.push({ sec: "Conta", calc: String(Math.round(v * 1e6) / 1e6).replace(".", ",") }); } catch {} }
+  const pc = q.match(/^\s*(\d+(?:[.,]\d+)?)\s*%\s*de\s*(\d+(?:[.,]\d+)?)\s*$/i); if (!mode && pc) out.push({ sec: "Conta", calc: String(Math.round(parseFloat(pc[1].replace(",", ".")) * parseFloat(pc[2].replace(",", ".")) / 100 * 1e6) / 1e6).replace(".", ",") });
+  if (!k && !mode) {
+    palRecent().forEach(([kd, id]) => { if (out.length >= 6) return; if (kd === "t") { const t = task(id); if (t && !t.archived) out.push({ sec: "Recentes", t }); } else { const n = nbGet(id); if (n && !n.trashed) out.push(Object.assign(palNoteItem(n, ""), { sec: "Recentes" })); } });
+  }
+  if (!mode || mode === "#") {
+    const ts = state.tasks.map(t => { const tg = t.tags.map(tag).filter(Boolean).map(g => g.name).join(" "), st = stOf(t); const s = Math.max(norm(t.ticket) === k && k ? 200 : 0, fuzzy(k, norm(t.ticket)) * 1.2, fuzzy(k, norm(t.title)), fuzzy(k, norm(tg)) * .7, st && k.length > 2 && norm(st.name).includes(k) ? 25 : 0, k.length > 2 && norm(t.desc + " " + plain(t.notes) + " " + t.extra.map(x => x.k + " " + x.v).join(" ")).includes(k) ? 20 : 0, k.length > 1 && norm(Object.values(t.info || {}).map(x => typeof x === "string" && x.includes("<") ? plain(x) : x).join(" ") + " " + (t.diary || []).map(e => (e.theme || "") + " " + plain(e.html)).join(" ")).includes(k) ? 60 : 0, k.length > 1 && norm(t.check.map(c => c.t).join(" ") + " " + (t.files || []).map(f => f.name).join(" ") + " " + kids(t).map(x => x.title).join(" ")).includes(k) ? 30 : 0); return { t, s: s - (t.archived ? 5 : 0) }; }).filter(x => x.s > 0).sort((a, b) => b.s - a.s || score(b.t) - score(a.t));
+    const shown = new Set(out.filter(x => x.t).map(x => x.t.id));
+    ts.filter(x => !shown.has(x.t.id)).slice(0, mode ? 25 : k ? 8 : 4).forEach(({ t }) => out.push({ sec: "Tarefas", t }));
+  }
+  if ((!mode && k.length > 1) || mode === "/") {
+    nbLive().map(n => ({ n, s: !k ? 1 + (n.updated || 0) / 1e15 : Math.max(fuzzy(k, norm(nbTitle(n))) * 1.1, k.length > 2 && norm(n.body).includes(k) ? 35 : 0, fuzzy(k, norm(nbTagsOf(n).join(" "))) * .6) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, mode ? 20 : 5).forEach(({ n }) => out.push(palNoteItem(n, k)));
+    if (k) {
+      state.notebooks.filter(b => fuzzy(k, norm(b.name)) > 0).slice(0, 3).forEach(b => out.push({ sec: "Cadernos e seções", c: { n: b.name, e: b.icon, d: "Caderno · abrir no Notebook", run: () => { NB.nb = b.id; NB.sec = ""; NB.graph = false; NB.q = ""; NB.tag = ""; if (ui.view !== "notas") location.hash = "notas"; else render(); } } }));
+      state.nsec.filter(x => fuzzy(k, norm(x.name)) > 0).slice(0, 5).forEach(x => out.push({ sec: "Cadernos e seções", c: { n: x.name, e: "🗂️", d: nbLvName(nbDepth(x)) + " · " + nbWhere(x.nb, x.parent || ""), run: () => { NB.nb = x.nb; NB.sec = x.id; NB.graph = false; NB.q = ""; NB.tag = ""; if (ui.view !== "notas") location.hash = "notas"; else render(); } } }));
+    }
+  }
+  if (!mode || mode === ">") {
+    const cmds = COMMANDS();
+    if (k.length > 1) {
+      cols(board().id).filter(c => fuzzy(k, norm(c.name)) > 0 || fuzzy(k, norm("coluna " + c.name)) > 30).slice(0, 3).forEach(c => cmds.push({ n: "Ir para a coluna " + c.name, e: "▦", d: "Mostra a coluna no quadro", run: () => { location.hash = "quadro"; setTimeout(() => { const el = $(`.col[data-col="${c.id}"]`); if (el) { el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" }); el.classList.add("col-flash"); setTimeout(() => el.classList.remove("col-flash"), 1400); } }, 120); } }));
+      const tq = k.replace(/^(tema|temas|theme)\s*/, ""), wantT = /^tema/.test(k);
+      Object.entries(SKIN_DEF).filter(([id, d]) => (wantT || tq.length > 2) && (fuzzy(tq, norm(d.n)) > (wantT ? 0 : 30))).slice(0, wantT ? 8 : 3).forEach(([id, d]) => cmds.push({ n: "Tema: " + d.n, e: "🎨", d: (d.base === "light" ? "Claro" : "Escuro") + (state.settings.skin === id ? " · em uso" : " · aplicar agora"), run: () => { state.settings.skin = id; save(); applySettings(); render(); toast("Tema: " + d.n); } }));
+      const iq = k.replace(/^(icone|icones|icon)\s*/, ""), wantI = /^icon/.test(k);
+      APP_ICONS.filter(([id, n]) => (wantI || iq.length > 2) && fuzzy(iq, norm(n)) > (wantI ? 0 : 30)).slice(0, wantI ? 10 : 2).forEach(([id, n]) => cmds.push({ n: "Ícone do app: " + n, e: "🖼", d: (state.settings.appIcon || "orbita") === id ? "Em uso" : "Trocar agora", run: () => { state.settings.appIcon = id; save(); applyIcon(); toast("Ícone: " + n); } }));
+    }
+    cmds.push({ n: nbLayTabs() ? "Notebook: usar painel lateral" : "Notebook: usar guias horizontais (OneNote)", e: "📓", run: () => { state.settings.nbLay = nbLayTabs() ? "side" : "tabs"; save(); if (ui.view !== "notas") location.hash = "notas"; else render(); } });
+    cmds.push({ n: "Abrir Relatórios", e: "📊", run: () => { location.hash = "relatorios"; } }, { n: "Abrir Manual do Usuário", e: "📘", run: () => { location.hash = "manual"; } });
+    if (ui.view === "notas" && nbGet(NB.sel)) cmds.push({ n: "Vincular a página aberta a um card", e: "🔗", run: () => lkOpen("task", NB.sel) });
+    if (ui.drawer && task(ui.drawer)) cmds.push({ n: "Vincular uma página a este card", e: "🔗", run: () => lkOpen("note", ui.drawer) });
+    cmds.map(c => ({ c, s: k ? fuzzy(k, norm(c.n)) : 1 })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, mode ? 40 : k ? 8 : 12).forEach(({ c }) => out.push({ sec: "Ações", c }));
+  }
+  if (k && mode !== ">") {
+    const mkT = { sec: "Criar", c: { n: `Criar tarefa “${qq.trim()}”`, e: "＋", d: "Nova tarefa no quadro", run: () => { const p = parseQuick(qq); if (p.title) { const t = addTask(null, p); render(); openTask(t.id); } } } };
+    const mkN = { sec: "Criar", c: { n: `Criar página “${qq.trim()}”`, e: "📝", d: "Nova página no Notebook", run: () => nbNew("", { title: qq.trim() }) } };
+    if (mode === "/") out.push(mkN); else if (mode === "#") out.push(mkT); else out.push(mkT, mkN);
+  }
+  return out;
+};
+{ const _op = openPalette; openPalette = function () { _op.apply(this, arguments); const f = $(".pal-foot"); if (f) f.innerHTML = `<span><kbd>↑</kbd> <kbd>↓</kbd> navegar</span><span><kbd>↩</kbd> abrir</span><span class="pal-modes">${PAL_MODES.map(([p, n]) => `<button type="button" class="chip" data-act="palMode" data-v="${p}" title="${n}"><b>${p}</b> ${n}</button>`).join("")}</span>`; const i = $("#pal-in"); if (i) i.placeholder = "Buscar tarefas, páginas, seções, temas ou comandos… (? para ajuda)"; }; }
+acts.palMode = el => { const i = $("#pal-in"); if (!i) return; i.value = el.dataset.v + " "; ui.pal.q = i.value; ui.pal.i = 0; renderPal(); i.focus(); };
+{ const _pr = palRun; palRun = function (i) { const it = ui.pal && ui.pal.items[i]; if (it && it.c && it.c.keep != null) { const inp = $("#pal-in"); if (inp) { inp.value = it.c.keep; ui.pal.q = inp.value; ui.pal.i = 0; renderPal(); inp.focus(); } return; } return _pr.apply(this, arguments); }; }
+
 /* ================= início ================= */
 function route() { const h = location.hash.slice(1), prev = ui.view; ui.view = VIEWS.some(v => v[0] === h) ? h : "quadro"; if (route.done && prev !== ui.view) { renderChrome(); transit("flip", render); } else { if (!route.done) ui.enter = true; render(); } route.done = true; }
 window.addEventListener("hashchange", route);
 /* roda do mouse sobre as abas (Quadro, Órbita, Lista…) troca de tela */
 (function () { const el = $("#tabs"); if (!el) return; let acc = 0, last = 0;
   el.addEventListener("wheel", e => { const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX; if (!d) return; e.preventDefault(); const now = Date.now(); if (now - last > 220) acc = 0; acc += d;
-    if (Math.abs(acc) < 40 || now - last < 180) return; const i = VIEWS.findIndex(v => v[0] === ui.view), j = clamp(i + (acc > 0 ? 1 : -1), 0, VIEWS.length - 1); acc = 0; last = now; if (j !== i) location.hash = VIEWS[j][0]; }, { passive: false }); })();
+    if (Math.abs(acc) < 40 || now - last < 180) return; const VV = viewsVis(), i = VV.findIndex(v => v[0] === ui.view), j = clamp(i + (acc > 0 ? 1 : -1), 0, VV.length - 1); acc = 0; last = now; if (j !== i) location.hash = VV[j][0]; }, { passive: false }); })();
 /* abas dentro do cartão: roda do mouse sobre as abas, deslize lateral do touchpad ou arrasto do dedo troca de aba */
 (function () {
   const go = dir => { const o = dTabOrder(), i = o.indexOf(ui.dtab), j = clamp(i + dir, 0, o.length - 1); if (i < 0 || j === i) return false; acts.dTab({ dataset: { v: o[j] } }); const b = $(".d-tabs button.on"); if (b) b.scrollIntoView({ block: "nearest", inline: "nearest" }); const p = $(".dtab:not([hidden])"); if (p && fxOn()) { p.classList.remove("dt-in-l", "dt-in-r"); void p.offsetWidth; p.classList.add(dir > 0 ? "dt-in-r" : "dt-in-l"); } return true; };

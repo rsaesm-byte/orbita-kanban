@@ -602,5 +602,5 @@ document.addEventListener("keydown", e => {
   if (e.key === "n" || e.key === "N") { e.preventDefault(); acts.newTask(); }
   else if (e.key === "/") { e.preventDefault(); openPalette(); }
   else if (e.key === "?") openHelp();
-  else if (/^[1-8]$/.test(e.key)) location.hash = VIEWS[+e.key - 1][0];
+  else if (/^[1-8]$/.test(e.key) && viewsVis()[+e.key - 1]) location.hash = viewsVis()[+e.key - 1][0];
 });

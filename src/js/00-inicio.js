@@ -57,6 +57,8 @@ function stBar(t) {
 function stRefresh() { save(); render(); if (ui.overlay === "drawer" && ui.drawer) renderDrawer(); else if ($(".modal .st-ed")) openSettings(); }
 const ACCENTS = [[190, "Petróleo"], [250, "Cobalto"], [300, "Violeta"], [350, "Magenta"], [150, "Verde"]];
 const VIEWS = [["quadro", "Quadro"], ["orbita", "Órbita"], ["lista", "Lista"], ["agenda", "Agenda"], ["foco", "Foco do dia"], ["relatorios", "Relatórios"], ["notas", "Notebook"], ["manual", "Manual do Usuário"]];
+const TAB_HIDE = new Set(["relatorios", "manual"]);
+const viewsVis = () => VIEWS.filter(([k]) => !TAB_HIDE.has(k));
 const VIEWS_ORIG = VIEWS.map(v => v[0]);
 function tabOrderApply() { const o = (typeof state !== "undefined" && state && state.settings && Array.isArray(state.settings.tabOrder)) ? state.settings.tabOrder : VIEWS_ORIG; const ix = k => { const i = o.indexOf(k); return i < 0 ? 100 + VIEWS_ORIG.indexOf(k) : i; }; VIEWS.sort((a, b) => ix(a[0]) - ix(b[0])); }
 const LS = "orbita-kanban-v1", LSN = "orbita-kanban-avisos", LSB = "orbita_kanban_quadro";

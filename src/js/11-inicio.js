@@ -4,7 +4,7 @@ window.addEventListener("hashchange", route);
 /* roda do mouse sobre as abas (Quadro, Órbita, Lista…) troca de tela */
 (function () { const el = $("#tabs"); if (!el) return; let acc = 0, last = 0;
   el.addEventListener("wheel", e => { const d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX; if (!d) return; e.preventDefault(); const now = Date.now(); if (now - last > 220) acc = 0; acc += d;
-    if (Math.abs(acc) < 40 || now - last < 180) return; const i = VIEWS.findIndex(v => v[0] === ui.view), j = clamp(i + (acc > 0 ? 1 : -1), 0, VIEWS.length - 1); acc = 0; last = now; if (j !== i) location.hash = VIEWS[j][0]; }, { passive: false }); })();
+    if (Math.abs(acc) < 40 || now - last < 180) return; const VV = viewsVis(), i = VV.findIndex(v => v[0] === ui.view), j = clamp(i + (acc > 0 ? 1 : -1), 0, VV.length - 1); acc = 0; last = now; if (j !== i) location.hash = VV[j][0]; }, { passive: false }); })();
 /* abas dentro do cartão: roda do mouse sobre as abas, deslize lateral do touchpad ou arrasto do dedo troca de aba */
 (function () {
   const go = dir => { const o = dTabOrder(), i = o.indexOf(ui.dtab), j = clamp(i + dir, 0, o.length - 1); if (i < 0 || j === i) return false; acts.dTab({ dataset: { v: o[j] } }); const b = $(".d-tabs button.on"); if (b) b.scrollIntoView({ block: "nearest", inline: "nearest" }); const p = $(".dtab:not([hidden])"); if (p && fxOn()) { p.classList.remove("dt-in-l", "dt-in-r"); void p.offsetWidth; p.classList.add(dir > 0 ? "dt-in-r" : "dt-in-l"); } return true; };
