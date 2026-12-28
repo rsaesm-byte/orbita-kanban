@@ -284,3 +284,53 @@ html:root[data-skin="codigoclaro"][data-theme] .tabs a.on { background: #ffffff;
 html:root[data-skin="codigoclaro"][data-theme] .inp { border-radius: 2px; }
 html:root[data-skin="codigoclaro"][data-theme] .inp:focus { outline: 1px solid #005fb8; outline-offset: -1px; }
 html:root[data-skin="codigoclaro"][data-theme] .bnav { bottom: 22px; }
+
+/* ===== Fichário (inspirado no OneNote) ===== */
+html:root[data-skin="fichario"][data-theme] { --bg: #f3f2f1; --bg2: #edebe9; --surface: #ffffff; --surface2: #faf9f8; --ink: #252423; --ink2: #484644; --ink3: #797775; --line: #e1dfdd; --edge: #c8c6c4; --accent: #7719aa; --accent-ink: #ffffff; --accent-soft: rgb(119 25 170 / .1); --sel: #7719aa; --sel-ink: #ffffff; --shadow: 0 0 0; --p0: #c50f1f; --p1: #ca5010; --p2: #7719aa; --p3: #498205; --body: "Segoe UI", "Segoe UI Variable", system-ui, sans-serif; --display: "Segoe UI", "Segoe UI Variable", system-ui, sans-serif; --r-card: 4px; --bg-img: linear-gradient(#7719aa 0 58px, #f3f2f1 58px); }
+html:root[data-skin="fichario"][data-theme] .top { background: #7719aa !important; color: #fff; border-bottom: 0 !important; box-shadow: 0 1px 0 rgb(0 0 0 / .1); -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:root[data-skin="fichario"][data-theme] .top .brand, html:root[data-skin="fichario"][data-theme] .top .brand *, html:root[data-skin="fichario"][data-theme] .top .bsel, html:root[data-skin="fichario"][data-theme] .top h1 { color: #fff !important; }
+html:root[data-skin="fichario"][data-theme] .top .btn, html:root[data-skin="fichario"][data-theme] .top .icon-btn { color: #fff; background: rgb(255 255 255 / .12); border-color: rgb(255 255 255 / .22); }
+html:root[data-skin="fichario"][data-theme] .top .btn.main { background: #fff; color: #7719aa; border-color: #fff; }
+html:root[data-skin="fichario"][data-theme] .tabs { background: rgb(0 0 0 / .14); border-color: transparent; }
+html:root[data-skin="fichario"][data-theme] .tabs a { color: rgb(255 255 255 / .86); }
+html:root[data-skin="fichario"][data-theme] .tabs a.on { background: #f3f2f1; color: #7719aa; box-shadow: none; border-radius: 6px 6px 0 0; }
+html:root[data-skin="fichario"][data-theme] .col { background: #faf9f8; border: 1px solid #e1dfdd; border-top: 4px solid oklch(.6 .16 var(--ch, 300)); border-radius: 2px 2px 6px 6px; box-shadow: 0 1px 2px rgb(0 0 0 / .06); }
+html:root[data-skin="fichario"][data-theme] .col-h { border-bottom: 1px solid #e1dfdd; }
+html:root[data-skin="fichario"][data-theme] .col-name { font-weight: 600; }
+html:root[data-skin="fichario"][data-theme] .col-h .count { background: rgb(119 25 170 / .1); color: #7719aa; }
+html:root[data-skin="fichario"][data-theme] .card .face { background: #ffffff; border: 1px solid #e1dfdd; border-left: 3px solid var(--pc); border-radius: 3px; box-shadow: none; }
+html:root[data-skin="fichario"][data-theme] .card:hover .face { background: #f5eefa; border-color: #7719aa; border-left-color: var(--pc); }
+html:root[data-skin="fichario"][data-theme] .card:focus-visible .face, html:root[data-skin="fichario"][data-theme] .card.done-open .face.front { background: rgb(119 25 170 / .1); outline: 2px solid #7719aa; outline-offset: -1px; }
+html:root[data-skin="fichario"][data-theme] .btn.main { background: #7719aa; border-color: #7719aa; color: #fff; border-radius: 4px; }
+html:root[data-skin="fichario"][data-theme] .inp:focus { border-color: #7719aa; box-shadow: 0 0 0 1px #7719aa; }
+html:root[data-skin="fichario"][data-theme] .nb-tab { border-radius: 6px 6px 0 0; }
+html:root[data-skin="fichario"][data-theme] .nb-item.on { background: rgb(119 25 170 / .1); box-shadow: inset 3px 0 0 #7719aa; }
+html:root[data-skin="fichario"][data-theme] .bnav { background: #ffffff; border-top: 1px solid #e1dfdd; }
+
+/* ===== Fichário Escuro (inspirado no OneNote) ===== */
+html:root[data-skin="ficharioesc"][data-theme] { --bg: #1f1f1f; --bg2: #1b1b1b; --surface: #2b2b2b; --surface2: #323130; --ink: #f3f2f1; --ink2: #d2d0ce; --ink3: #a19f9d; --line: #3b3a39; --edge: #111; --accent: #b47de8; --accent-ink: #ffffff; --accent-soft: rgb(180 125 232 / .16); --sel: #b47de8; --sel-ink: #ffffff; --shadow: 0 0 0; --p0: #c50f1f; --p1: #ca5010; --p2: #7719aa; --p3: #498205; --body: "Segoe UI", "Segoe UI Variable", system-ui, sans-serif; --display: "Segoe UI", "Segoe UI Variable", system-ui, sans-serif; --r-card: 4px; --bg-img: linear-gradient(#5c2e91 0 58px, #1f1f1f 58px); }
+html:root[data-skin="ficharioesc"][data-theme] .top { background: #5c2e91 !important; color: #fff; border-bottom: 0 !important; box-shadow: 0 1px 0 rgb(0 0 0 / .1); -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:root[data-skin="ficharioesc"][data-theme] .top .brand, html:root[data-skin="ficharioesc"][data-theme] .top .brand *, html:root[data-skin="ficharioesc"][data-theme] .top .bsel, html:root[data-skin="ficharioesc"][data-theme] .top h1 { color: #fff !important; }
+html:root[data-skin="ficharioesc"][data-theme] .top .btn, html:root[data-skin="ficharioesc"][data-theme] .top .icon-btn { color: #fff; background: rgb(255 255 255 / .12); border-color: rgb(255 255 255 / .22); }
+html:root[data-skin="ficharioesc"][data-theme] .top .btn.main { background: #fff; color: #5c2e91; border-color: #fff; }
+html:root[data-skin="ficharioesc"][data-theme] .tabs { background: rgb(0 0 0 / .14); border-color: transparent; }
+html:root[data-skin="ficharioesc"][data-theme] .tabs a { color: rgb(255 255 255 / .86); }
+html:root[data-skin="ficharioesc"][data-theme] .tabs a.on { background: #1f1f1f; color: #d8b9f5; box-shadow: none; border-radius: 6px 6px 0 0; }
+html:root[data-skin="ficharioesc"][data-theme] .col { background: #252423; border: 1px solid #3b3a39; border-top: 4px solid oklch(.6 .16 var(--ch, 300)); border-radius: 2px 2px 6px 6px; box-shadow: 0 1px 2px rgb(0 0 0 / .06); }
+html:root[data-skin="ficharioesc"][data-theme] .col-h { border-bottom: 1px solid #3b3a39; }
+html:root[data-skin="ficharioesc"][data-theme] .col-name { font-weight: 600; }
+html:root[data-skin="ficharioesc"][data-theme] .col-h .count { background: rgb(180 125 232 / .16); color: #b47de8; }
+html:root[data-skin="ficharioesc"][data-theme] .card .face { background: #2b2b2b; border: 1px solid #3b3a39; border-left: 3px solid var(--pc); border-radius: 3px; box-shadow: none; }
+html:root[data-skin="ficharioesc"][data-theme] .card:hover .face { background: #33293d; border-color: #b47de8; border-left-color: var(--pc); }
+html:root[data-skin="ficharioesc"][data-theme] .card:focus-visible .face, html:root[data-skin="ficharioesc"][data-theme] .card.done-open .face.front { background: rgb(180 125 232 / .16); outline: 2px solid #b47de8; outline-offset: -1px; }
+html:root[data-skin="ficharioesc"][data-theme] .btn.main { background: #b47de8; border-color: #b47de8; color: #fff; border-radius: 4px; }
+html:root[data-skin="ficharioesc"][data-theme] .inp:focus { border-color: #b47de8; box-shadow: 0 0 0 1px #b47de8; }
+html:root[data-skin="ficharioesc"][data-theme] .nb-tab { border-radius: 6px 6px 0 0; }
+html:root[data-skin="ficharioesc"][data-theme] .nb-item.on { background: rgb(180 125 232 / .16); box-shadow: inset 3px 0 0 #b47de8; }
+html:root[data-skin="ficharioesc"][data-theme] .bnav { background: #2b2b2b; border-top: 1px solid #3b3a39; }
+html:root[data-skin="fichario"][data-theme] .top::before { background: #7719aa !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:root[data-skin="fichario"][data-theme] .board-name, html:root[data-skin="fichario"][data-theme] .top summary { color: #fff !important; }
+html:root[data-skin="fichario"][data-theme] .top .search-btn { color: #fff; }
+html:root[data-skin="ficharioesc"][data-theme] .top::before { background: #5c2e91 !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+html:root[data-skin="ficharioesc"][data-theme] .board-name, html:root[data-skin="ficharioesc"][data-theme] .top summary { color: #fff !important; }
+html:root[data-skin="ficharioesc"][data-theme] .top .search-btn { color: #fff; }
