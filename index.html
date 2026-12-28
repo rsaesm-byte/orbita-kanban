@@ -2081,6 +2081,14 @@ html[data-font="mono"] body input, html[data-font="mono"] body textarea, html[da
 .lkp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .lkp-go { justify-self: end; }
 @media (max-width: 480px) { .lkp-row { grid-template-columns: 1fr; } }
+/* seletor: não espremer o "Criar card novo"; a janela inteira rola */
+.lkpick { max-height: min(80vh, 760px); overflow-y: auto; overscroll-behavior: contain; }
+.lkp-h, .lkp-s { flex: none; position: sticky; z-index: 2; background: var(--surface); }
+.lkp-h { top: 0; } .lkp-s { top: 46px; }
+.lkp-new { flex: none; margin: 10px 10px 4px; }
+.lkp-newbtn { min-height: 52px; }
+.lkp-l { flex: none; overflow: visible; padding: 4px 8px 10px; }
+.lkp-sec { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); padding: 8px 10px 4px; }
 
 </style>
 <style id="skin-live"></style><template id="skin-css"><style data-sk="oceano">html:root[data-skin="oceano"][data-theme] { --bg: #0b0f17; --bg2: #0f1520; --surface: #151c2a; --surface2: #1b2434; --ink: #e8edf6; --ink2: #a7b3c6; --ink3: #74829a; --line: #26324a; --edge: #05070c;
@@ -2738,7 +2746,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261227.2145";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261227.2149";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -7068,7 +7076,7 @@ function lkFill() {
     const cur = (nbGet(p.dataset.ctx) || {}).task;
     const ts = state.tasks.filter(t => !t.archived && (!k || norm(t.title + " " + (t.ticket || "")).includes(k))).sort((a, b) => (isDone(a) - isDone(b)) || (b.updated || 0) - (a.updated || 0)).slice(0, 40);
     const nw = $("#lkp-new"); if (nw) { if (!ts.length && k) { lkNewTog(true); const ti = $("#lkn-t"); if (ti && !ti.dataset.touched) ti.value = (($("#lkp-q") || {}).value || "").trim(); } }
-    l.innerHTML = ts.map(t => { const s = stOf(t), c = col(t.col); return `<button type="button" class="lkp-i p${t.priority}${t.id === cur ? " on" : ""}" data-act="lkSet" data-id="${t.id}"><span class="lkp-t">${t.ticket ? `<span class="tk">#${esc(t.ticket)}</span> ` : ""}${isDone(t) ? "✓ " : ""}${esc(t.title)}</span><small>${esc(c ? c.name : "")}${s ? " · " + esc(s.name) : ""}</small></button>`; }).join("") || `<p class="meta lkp-e">Nenhum card encontrado. Crie um novo acima ☝</p>`;
+    l.innerHTML = (ts.length ? `<div class="lkp-sec">Ou escolha um card existente</div>` : "") + ts.map(t => { const s = stOf(t), c = col(t.col); return `<button type="button" class="lkp-i p${t.priority}${t.id === cur ? " on" : ""}" data-act="lkSet" data-id="${t.id}"><span class="lkp-t">${t.ticket ? `<span class="tk">#${esc(t.ticket)}</span> ` : ""}${isDone(t) ? "✓ " : ""}${esc(t.title)}</span><small>${esc(c ? c.name : "")}${s ? " · " + esc(s.name) : ""}</small></button>`; }).join("") || `<p class="meta lkp-e">Nenhum card encontrado. Crie um novo acima ☝</p>`;
   } else {
     const ns = nbLive().filter(n => !k || norm(nbTitle(n)).includes(k)).sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 40);
     l.innerHTML = ns.map(n => { const t = n.task && task(n.task); return `<button type="button" class="lkp-i${n.task === p.dataset.ctx ? " on" : ""}" data-act="lkSet" data-id="${n.id}"><span class="lkp-t">${n.icon || "📝"} ${esc(nbTitle(n))}</span><small>${esc(nbWhere(n.nb, n.sec || ""))}${t && n.task !== p.dataset.ctx ? " · já ligada a: " + esc(t.title) : ""}</small></button>`; }).join("") || `<p class="meta lkp-e">Nenhuma página encontrada.</p>`;

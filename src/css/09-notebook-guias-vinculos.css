@@ -281,3 +281,11 @@ html[data-font="mono"] body input, html[data-font="mono"] body textarea, html[da
 .lkp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .lkp-go { justify-self: end; }
 @media (max-width: 480px) { .lkp-row { grid-template-columns: 1fr; } }
+/* seletor: não espremer o "Criar card novo"; a janela inteira rola */
+.lkpick { max-height: min(80vh, 760px); overflow-y: auto; overscroll-behavior: contain; }
+.lkp-h, .lkp-s { flex: none; position: sticky; z-index: 2; background: var(--surface); }
+.lkp-h { top: 0; } .lkp-s { top: 46px; }
+.lkp-new { flex: none; margin: 10px 10px 4px; }
+.lkp-newbtn { min-height: 52px; }
+.lkp-l { flex: none; overflow: visible; padding: 4px 8px 10px; }
+.lkp-sec { font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); padding: 8px 10px 4px; }
