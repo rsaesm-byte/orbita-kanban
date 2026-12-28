@@ -220,6 +220,39 @@ export function agendar(token, gistId) {
     return { matrix: rain(false), matrixrgb: rain(false, true), braindance,  };
   })());
   /* tema Commit: grafo do git ao vivo + terminal rodando testes, build e deploy */
+  /* Fichário Vivo: páginas de caderno flutuando, guias coloridas e tinta roxa escrevendo sozinha */
+  CVS.fichariovivo = (() => {
+    const R = (a, b) => a + Math.random() * (b - a), TAB = ["#7719aa", "#0078d4", "#ca5010", "#498205", "#c239b3", "#008272", "#d13438"];
+    const mkP = (s, w, h, y) => ({ x: R(-.05, 1.05) * w, y: y != null ? y : R(0, 1) * h, z: R(.55, 1.15), r: R(-.18, .18), vr: R(-.02, .02), c: TAB[(Math.random() * TAB.length) | 0], ln: 3 + ((Math.random() * 4) | 0), ph: R(0, 6.28) });
+    const ink = (w, h) => { const pts = [], x0 = R(.12, .62) * w, y0 = R(.18, .82) * h, L = R(.18, .32) * w, n = 70; for (let i = 0; i <= n; i++) { const u = i / n; pts.push([x0 + u * L + Math.sin(u * 38) * w * .006, y0 + Math.sin(u * 19 + 1) * h * .012 + Math.cos(u * 7) * h * .006]); } return { pts, t0: 0, dur: R(2.2, 3.2), c: Math.random() < .7 ? "#7719aa" : "#0078d4" }; };
+    return { warm: 60,
+      init: s => { s.P = null; s.I = []; s.nextInk = 0; },
+      draw: (x, w, h, t, s) => {
+        if (!s.P) { s.P = []; for (let i = 0; i < 11; i++) s.P.push(mkP(s, w, h)); s.P.sort((a, b) => a.z - b.z); }
+        const g = x.createLinearGradient(0, 0, w, h); g.addColorStop(0, "#f6f0fb"); g.addColorStop(.55, "#efe7f7"); g.addColorStop(1, "#e7e3f6"); x.fillStyle = g; x.fillRect(0, 0, w, h);
+        const U = Math.max(14, Math.min(w, h) / 34); x.fillStyle = "rgba(119,25,170,.07)"; for (let yy = U; yy < h; yy += U * 1.6) for (let xx = U; xx < w; xx += U * 1.6) x.fillRect(xx, yy, 1.6, 1.6);
+        for (let k = 0; k < 3; k++) { const ox = w * (.2 + .3 * k) + Math.sin(t * .07 + k * 2) * w * .08, oy = h * (.3 + .25 * Math.sin(t * .05 + k)), rr = Math.max(w, h) * .32, gg = x.createRadialGradient(ox, oy, 0, ox, oy, rr); gg.addColorStop(0, ["rgba(119,25,170,.10)", "rgba(0,120,212,.08)", "rgba(194,57,179,.08)"][k]); gg.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = gg; x.fillRect(0, 0, w, h); }
+        const S = Math.min(w, h) / 9;
+        for (const p of s.P) {
+          p.y -= p.z * h * .00045; p.x += Math.sin(t * .3 + p.ph) * .15 * p.z; p.r += Math.sin(t * .2 + p.ph) * .0006;
+          const pw = S * 1.5 * p.z, ph = S * 1.9 * p.z; if (p.y < -ph * 1.2) Object.assign(p, mkP(s, w, h, h + ph));
+          x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.globalAlpha = .35 + p.z * .45;
+          x.shadowColor = "rgba(60,20,90,.18)"; x.shadowBlur = 18 * p.z; x.shadowOffsetY = 8 * p.z;
+          x.fillStyle = p.c; x.beginPath(); x.roundRect(-pw / 2 + pw * .08, -ph / 2 - ph * .07, pw * .34, ph * .12, 4 * p.z); x.fill();
+          x.fillStyle = "#ffffff"; x.beginPath(); x.roundRect(-pw / 2, -ph / 2, pw, ph, 6 * p.z); x.fill(); x.shadowColor = "transparent";
+          x.fillStyle = p.c; x.globalAlpha *= .9; x.fillRect(-pw / 2, -ph / 2, pw, ph * .025);
+          x.fillStyle = "rgba(37,36,35,.55)"; x.fillRect(-pw * .38, -ph * .34, pw * .55, ph * .045);
+          x.fillStyle = "rgba(121,119,117,.35)"; for (let i = 0; i < p.ln; i++) x.fillRect(-pw * .38, -ph * .2 + i * ph * .1, pw * (.76 - ((i * 37) % 30) / 100), ph * .022);
+          x.restore();
+        }
+        if (t > s.nextInk) { const k = ink(w, h); k.t0 = t; s.I.push(k); s.nextInk = t + R(2.4, 4.2); if (s.I.length > 3) s.I.shift(); }
+        x.lineCap = "round"; x.lineJoin = "round";
+        for (const k of s.I) { const e = t - k.t0, pr = Math.min(1, e / k.dur), fade = e > k.dur + 2.2 ? Math.max(0, 1 - (e - k.dur - 2.2) / 1.2) : 1; if (fade <= 0) continue;
+          const n = Math.max(2, Math.floor(k.pts.length * pr)); x.globalAlpha = .55 * fade; x.strokeStyle = k.c; x.lineWidth = Math.max(2, Math.min(w, h) * .0045); x.beginPath(); x.moveTo(k.pts[0][0], k.pts[0][1]); for (let i = 1; i < n; i++) x.lineTo(k.pts[i][0], k.pts[i][1]); x.stroke();
+          if (pr < 1) { const [px, py] = k.pts[n - 1]; x.globalAlpha = .9 * fade; x.fillStyle = k.c; x.beginPath(); x.arc(px, py, x.lineWidth * 1.4, 0, 7); x.fill(); } }
+        x.globalAlpha = 1;
+      } };
+  })();
   CVS.commit = (() => {
     const R = (a, b) => a + Math.random() * (b - a), PICK = a => a[(Math.random() * a.length) | 0], mono = '"JetBrains Mono", "Cascadia Code", Consolas, "DejaVu Sans Mono", monospace';
     const LC = ["#7aa2ff", "#ff7ab6", "#6dffb0", "#ffcf5c", "#c792ff"];
@@ -480,7 +513,7 @@ export function agendar(token, gistId) {
     + " if (uv.y > hz) { col = sky(uv); float m = hz + rdg(uv.x + 4.) * 1.4 + .02; if (uv.y < m) { col = mix(vec3(.02, .03, .05), vec3(.07, .09, .13), smoothstep(m - .08, m, uv.y)); col += vec3(.25, .55, .4) * smoothstep(m - .012, m, uv.y) * .35; } }\n"
     + " else { vec2 r = vec2(uv.x + .004 * sin(uv.y * 120. + T * 2.), 2. * hz - uv.y); col = sky(r) * .55; float m = hz - (rdg(uv.x + 4.) * 1.4 + .02); if (uv.y > m) col = vec3(.015, .02, .035); col = mix(col, vec3(.01, .015, .03), smoothstep(hz, hz - .4, uv.y) * .6); }\n"
     + " col *= 1. - .35 * smoothstep(.5, 1.2, length(uv)); col += (h1(gl_FragCoord.xy + fract(T) * 53.) - .5) * .02; gl_FragColor = vec4(col, 1.); }";
-  const SCN = { terra: { bake: [[EARTH_A, 2048, 1024], [EARTH_B, 2048, 1024]], main: EARTH }, vialactea: { bake: [[MW_A, 2048, 2048]], main: MW }, braindance: { bake: [], cvs: "braindance", main: POST(.15, 0, 1) }, boot: { bake: [], cvs: "boot", main: POST(1.0, 1, 0) }, matrix: { bake: [], cvs: "matrix", main: POST(1.3, 0, 0) }, matrixrgb: { bake: [], cvs: "matrixrgb", main: POST(1.6, 0, 0) }, commit: { bake: [], cvs: "commit", main: POST(.8, 0, 0) }, invadido: { bake: [], cvs: "invadido", main: POST(1.1, 1, 0) }, classico: { bake: [], cvs: "classico", main: POST(.08, 0, 0) }, luna: { bake: [], cvs: "luna", main: POST(.22, 0, 0) }, fluent: { bake: [], cvs: "fluent", main: POST(.55, 0, 0) }, fliperama: { bake: [], main: GL_SYNTH }, abissal: { bake: [], main: GL_ABISSAL }, aurora: { bake: [], main: GL_AURORA } };
+  const SCN = { terra: { bake: [[EARTH_A, 2048, 1024], [EARTH_B, 2048, 1024]], main: EARTH }, vialactea: { bake: [[MW_A, 2048, 2048]], main: MW }, braindance: { bake: [], cvs: "braindance", main: POST(.15, 0, 1) }, boot: { bake: [], cvs: "boot", main: POST(1.0, 1, 0) }, matrix: { bake: [], cvs: "matrix", main: POST(1.3, 0, 0) }, matrixrgb: { bake: [], cvs: "matrixrgb", main: POST(1.6, 0, 0) }, commit: { bake: [], cvs: "commit", main: POST(.8, 0, 0) }, invadido: { bake: [], cvs: "invadido", main: POST(1.1, 1, 0) }, classico: { bake: [], cvs: "classico", main: POST(.08, 0, 0) }, luna: { bake: [], cvs: "luna", main: POST(.22, 0, 0) }, fluent: { bake: [], cvs: "fluent", main: POST(.55, 0, 0) }, fichariovivo: { bake: [], cvs: "fichariovivo", main: POST(.05, 0, 1) }, fliperama: { bake: [], main: GL_SYNTH }, abissal: { bake: [], main: GL_ABISSAL }, aurora: { bake: [], main: GL_AURORA } };
   let cv = null, gl = null, raf = 0, on = "";
   const stop = () => { cancelAnimationFrame(raf); raf = 0; if (cv) { try { const x = gl && gl.getExtension("WEBGL_lose_context"); if (x) x.loseContext(); } catch {} cv.remove(); cv = null; gl = null; } on = ""; };
   const prog = src => { const mk = (t, s) => { const o = gl.createShader(t); gl.shaderSource(o, s); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(o)); return o; };
