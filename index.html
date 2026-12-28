@@ -1961,6 +1961,41 @@ html[data-calm="on"] .nlv-ic * { animation: none !important; }
 .nb-lay-seg button span { overflow: hidden; text-overflow: ellipsis; }
 .nb-cvset { flex-wrap: wrap; gap: 6px; } .nb-cvset .inp { flex: 1 1 180px; min-width: 0; }
 
+/* ===== Ordenar, renomear e arrastar no Notebook ===== */
+.nb-sort { position: relative; display: inline-flex; align-items: center; gap: 4px; flex: none; height: 30px; padding: 0 6px 0 8px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface2); color: var(--ink2); font-size: 12px; cursor: pointer; }
+.nb-sort.on { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+.nb-sort select { appearance: none; -webkit-appearance: none; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; cursor: pointer; max-width: 150px; padding-right: 2px; outline: none; }
+.nb-sort select option { color: var(--ink); background: var(--surface); }
+.nb-sort > span { font-weight: 700; }
+.nb-sr { display: flex; align-items: center; gap: 6px; } .nb-sr .inp { flex: 1; min-width: 0; }
+.nb-tabs .nb-sort { margin: 4px 4px 0 auto; height: 28px; align-self: center; }
+.nb-tb2 .nb-sort { margin-left: 2px; }
+.nb-lbls { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .nb-lbls .nb-sort { height: 24px; font-size: 11px; text-transform: none; letter-spacing: 0; }
+.nb-lbls .nb-sort select { max-width: 120px; }
+.nb-item { position: relative; }
+.nb-hov { position: absolute; right: 6px; top: 6px; display: inline-flex; align-items: center; gap: 2px; opacity: 0; transform: translateX(4px); transition: opacity .15s, transform .15s; }
+.nb-item:hover .nb-hov, .nb-item:focus-within .nb-hov, .nb-item.on .nb-hov { opacity: 1; transform: none; }
+.srt-ed, .srt-grip { display: inline-grid; place-items: center; min-width: 24px; height: 24px; border-radius: 7px; font-size: 13px; line-height: 1; color: var(--ink2); background: var(--surface); border: 1px solid var(--line); cursor: pointer; box-shadow: 0 2px 6px -3px rgb(0 0 0 / .3); }
+.srt-ed:hover { color: var(--accent); border-color: var(--accent); }
+.srt-grip { cursor: grab; letter-spacing: -2px; font-weight: 700; color: var(--ink3); }
+.nb-tab .srt-ed, .nb-chip .srt-ed, .nb-bk .srt-ed { min-width: 20px; height: 20px; font-size: 11px; margin-left: 2px; opacity: 0; width: 0; min-width: 0; overflow: hidden; border-width: 0; padding: 0; transition: opacity .15s, width .15s, min-width .15s; box-shadow: none; }
+.nb-tab:hover .srt-ed, .nb-chip:hover .srt-ed, .nb-bk:hover .srt-ed, .nb-tab.on .srt-ed { opacity: 1; width: 20px; min-width: 20px; border-width: 1px; }
+.nb-tab.on .srt-ed, .nb-bk.on .srt-ed { background: rgb(255 255 255 / .25); color: inherit; border-color: rgb(255 255 255 / .4); }
+.nb-brow { position: relative; }
+.srt-grip.side { position: absolute; left: -2px; top: 50%; transform: translateY(-50%); min-width: 14px; height: 22px; border: 0; background: none; box-shadow: none; opacity: 0; transition: opacity .15s; font-size: 12px; }
+.nb-brow:hover .srt-grip.side { opacity: .8; }
+[data-sort] { touch-action: pan-x pan-y; }
+[data-sort][data-ax="x"]:hover { cursor: grab; }
+body.srt-on, body.srt-on * { cursor: grabbing !important; user-select: none; }
+.srt-drag { opacity: .55; transform: scale(1.04); box-shadow: 0 0 0 2px var(--accent) !important; border-radius: 10px; }
+.srt-b { box-shadow: inset 3px 0 0 var(--accent) !important; } .srt-a { box-shadow: inset -3px 0 0 var(--accent) !important; }
+[data-ax="y"].srt-b { box-shadow: inset 0 3px 0 var(--accent) !important; } [data-ax="y"].srt-a { box-shadow: inset 0 -3px 0 var(--accent) !important; }
+.renpop { position: fixed; z-index: 9450; width: 280px; max-width: 92vw; display: grid; gap: 8px; padding: 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 18px 40px -14px rgb(0 0 0 / .55); animation: lkIn .16s ease; }
+.renpop label { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); }
+.renpop-b { display: flex; justify-content: flex-end; gap: 6px; }
+@media (hover: none) { .nb-hov { opacity: 1; transform: none; } .nb-hov .srt-grip { display: none; } .nb-tab.on .srt-ed, .nb-bk.on .srt-ed { opacity: 1; width: 20px; min-width: 20px; } }
+.nb-sr .nb-sort select { max-width: 92px; text-overflow: ellipsis; } .nb-sr .nb-sort { height: 34px; }
+
 </style>
 <style id="skin-live"></style><template id="skin-css"><style data-sk="oceano">html:root[data-skin="oceano"][data-theme] { --bg: #0b0f17; --bg2: #0f1520; --surface: #151c2a; --surface2: #1b2434; --ink: #e8edf6; --ink2: #a7b3c6; --ink3: #74829a; --line: #26324a; --edge: #05070c;
   --accent: #4f8cff; --accent-ink: #06142e; --accent-soft: color-mix(in oklab, #4f8cff 24%, #0b0f17); --sel: #f2c14e; --sel-ink: #2a1e00; --body: -apple-system, "Segoe UI", Roboto, system-ui, sans-serif; --display: -apple-system, "Segoe UI", Roboto, system-ui, sans-serif; --r-card: 10px; }</style><style data-sk="dolar">html:root[data-skin="dolar"][data-theme] { --bg: #f3f5fa; --bg2: #e9edf5; --surface: #ffffff; --surface2: #f5f7fb; --ink: #16202b; --ink2: #4a5868; --ink3: #7a8797; --line: #dde3ee; --edge: #c9d1de;
@@ -2617,7 +2652,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261227.2036";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261227.2112";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -4098,7 +4133,7 @@ const MANUAL = () => {
   add("Visões", "notebook", "book", "Notebook (estilo OneNote)", "Um caderno completo dentro do app, organizado como o OneNote: cadernos, seções, divisórias, subdivisórias e páginas com subpáginas, ligadas entre si e às suas tarefas.",
     step(`Abra a aba <b>Notebook</b>. À esquerda fica a <b>árvore</b>: <b>Caderno › Seção › Divisória › Subdivisória</b>. A setinha ▸ abre e fecha cada nível; o <b>＋</b> ao lado de um item cria um nível abaixo dele e o <b>✎</b> renomeia, troca a cor, move (↑ ↓ ⇤ ⇥) ou exclui.`, `No topo de cada página, as <b>abas coloridas</b> mostram onde ela está (Caderno › Seção › Divisória › Subdivisória), como as divisórias do OneNote: clique numa aba para ir até ela ou em <b>＋ Seção / ⇄ Trocar</b> para mudar a página de lugar. O ícone da página tem categorias de emojis, incluindo <b>TI e suporte</b>. No topo da lista, as <b>abas coloridas</b> são as seções do caderno. Ao escolher uma seção aparecem as <b>Divisórias</b> e <b>Subdivisórias</b> dela em pílulas, com <b>＋</b> para criar mais.`, `Toque em <b>＋ Página</b> (ou <b>Nova página</b>; a seta ▾ abre <b>modelos</b>). Digite o título e escreva: tudo é salvo sozinho.`)
     + grid(["Páginas e subpáginas", "Dentro de uma seção as páginas ficam em ordem manual, como no OneNote. Use <b>＋ Subpágina</b>, os botões <b>⇤ ⇥</b> (promover / tornar subpágina) e <b>↑ ↓</b>, ou, com a página selecionada na lista, <b>Tab</b>, <b>Shift+Tab</b> e <b>Alt+↑/↓</b>. Arraste uma página sobre outra: metade de cima coloca antes, metade de baixo depois, e mais para a direita vira subpágina. A setinha ▸ recolhe as subpáginas."], ["Editor visual", "O texto aparece já formatado enquanto você escreve. A faixa de cima tem <b>Estilo</b> (Normal, Títulos, Citação, Código), <b>N I S ab</b>, <b>marca-texto</b> 🖍 e <b>cor do texto</b> A (a setinha ▾ escolhe a cor), limpar formatação, marcadores, numeração, lista de tarefas ☑, recuo, destaque 💡, tabela, linha, código, ligar página e transformar a linha em tarefa."], ["Atalhos de escrita", "Comece a linha com <code>#</code>, <code>##</code>, <code>-</code>, <code>1.</code>, <code>[]</code> ou <code>&gt;</code> e um espaço para virar título, lista, checklist ou citação. <b>/</b> abre os blocos. Ctrl+B/I/U, Ctrl+Shift+X riscado, Ctrl+Alt+H marca-texto, Ctrl+Alt+1/2/3 títulos (0 volta ao normal), Ctrl+1 checklist, Ctrl+. marcadores, Ctrl+/ numeração. Tab recua listas e, na tabela, vai para a próxima célula (na última cria uma linha)."], ["Grifos que se ligam", "O marca-texto é contínuo: trechos grifados lado a lado viram uma faixa só, mesmo quebrando a linha. No rodapé de cada página aparecem os <b>Grifos desta página</b>, e em <b>🖍 Grifos de todas as páginas</b> (lateral) você vê tudo o que marcou, por cor, com link para a página de origem."], ["Ligações automáticas", "<code>[[</code> abre a lista de páginas para ligar (e <code>[[#</code> liga tarefas do quadro). Além disso, quando você escreve o <b>título de outra página</b>, ele vira link sozinho ao sair do texto (desligue no menu ⋯ em <b>Ligar menções automaticamente</b>). Clique num link para abrir a página."], ["Conexões (como no Obsidian)", "No rodapé de cada página, <b>🕸️ Conexões</b> desenha a página no centro, as que ela liga (seta cheia), as que ligam para ela (tracejado), as tarefas e um 2º nível mais claro. Clique num ponto para abrir. <b>Mapa completo</b> mostra todas as páginas."], ["Janelas ajustáveis", "Arraste as <b>bordas entre as colunas</b> (cadernos, lista de páginas e texto) para mudar a largura, como no OneNote. Arrastando até o fim a coluna some; o ☰ ou o <b>‹ Páginas</b> trazem de volta. Duplo clique na borda volta ao tamanho padrão."], ["Visual ou Markdown", "No topo da página, <b>Visual</b> é o editor formatado e <b>Markdown</b> mostra o texto puro (com Escrever, Dividir e Ler). Os dois editam a mesma página, e o arquivo exportado continua em .md (compatível com Obsidian)."])
-    + grid(["Guias horizontais ou painel lateral", "Escolha como ver o Notebook. <b>Painel lateral</b> (padrão): a árvore de cadernos fica à esquerda. <b>Guias horizontais</b>, como no OneNote: os cadernos viram pílulas no topo e as seções viram <b>guias coloridas</b> logo abaixo, deixando mais espaço para escrever; o ☰ abre tags, calendário e ferramentas. Troque no seletor <b>Visualização</b> (com ícones animados): no modo painel ele fica no alto da lista de páginas; no modo guias, à direita da faixa dos cadernos. Também dá pelo Ctrl+K."], ["Ligar página e card", "Numa página, toque em <b>🔗 Vincular a um card</b> (ao lado da data de criação) e escolha o card. No topo da página aparece a faixa <b>Card do quadro</b> com o título, nº do chamado, <b>status</b>, coluna, prioridade, prazo e checklist, e os botões para <b>mudar o status</b> ali mesmo, abrir o card, trocar ou desvincular. No card, a linha <b>📓 Notebook</b> (logo abaixo do status) mostra as páginas ligadas e tem <b>🔗 Vincular página</b> e <b>＋ Nova página</b>, que já cria a página ligada ao card."], ["Animação do diário", "Ao entrar no Notebook, a tela inteira vira uma mesa com um diário de capa azul-marinho e detalhes dourados: ele abre, as folhas viram, no alto da página da direita aparece o nome do caderno que você usou por último e uma caneta esferográfica escreve a data de hoje à mão e só então o Notebook aparece (cerca de 3 segundos; um toque pula a animação). Em <b>Configurações → Aparência</b> você escolhe o <b>título</b> e uma <b>frase</b> para a capa (ou deixa em branco), testa com <b>▶ Ver</b> ou desliga a animação. Ela não aparece no <b>modo calmo</b> nem quando o sistema pede menos movimento."])
+    + grid(["Guias horizontais ou painel lateral", "Escolha como ver o Notebook. <b>Painel lateral</b> (padrão): a árvore de cadernos fica à esquerda. <b>Guias horizontais</b>, como no OneNote: os cadernos viram pílulas no topo e as seções viram <b>guias coloridas</b> logo abaixo, deixando mais espaço para escrever; o ☰ abre tags, calendário e ferramentas. Troque no seletor <b>Visualização</b> (com ícones animados): no modo painel ele fica no alto da lista de páginas; no modo guias, à direita da faixa dos cadernos. Também dá pelo Ctrl+K."], ["Ligar página e card", "Numa página, toque em <b>🔗 Vincular a um card</b> (ao lado da data de criação) e escolha o card. No topo da página aparece a faixa <b>Card do quadro</b> com o título, nº do chamado, <b>status</b>, coluna, prioridade, prazo e checklist, e os botões para <b>mudar o status</b> ali mesmo, abrir o card, trocar ou desvincular. No card, a linha <b>📓 Notebook</b> (logo abaixo do status) mostra as páginas ligadas e tem <b>🔗 Vincular página</b> e <b>＋ Nova página</b>, que já cria a página ligada ao card."], ["Renomear, arrastar e ordenar", "Passe o mouse sobre uma página, um caderno ou uma seção: aparece o <b>✎</b> para renomear na hora (Enter salva, Esc cancela) e o <b>⋮⋮</b> indicando que dá para <b>arrastar</b>. Arraste os cadernos (no painel ou nas pílulas do topo) e as seções/divisórias (nas guias) para mudar a ordem; no celular, segure o dedo meio segundo e arraste. O botão <b>⇅</b> escolhe a ordem: <b>páginas</b> (manual, editadas por último, A → Z, Z → A, criadas mais novas ou mais antigas), <b>cadernos</b> (manual, A → Z, usados por último, ordem de criação) e <b>seções</b> (manual, A → Z, Z → A). Arrastar volta sozinho para a ordem manual, mantendo o que está na tela."], ["Animação do diário", "Ao entrar no Notebook, a tela inteira vira uma mesa com um diário de capa azul-marinho e detalhes dourados: ele abre, as folhas viram, no alto da página da direita aparece o nome do caderno que você usou por último e uma caneta esferográfica escreve a data de hoje à mão e só então o Notebook aparece (cerca de 3 segundos; um toque pula a animação). Em <b>Configurações → Aparência</b> você escolhe o <b>título</b> e uma <b>frase</b> para a capa (ou deixa em branco), testa com <b>▶ Ver</b> ou desliga a animação. Ela não aparece no <b>modo calmo</b> nem quando o sistema pede menos movimento."])
     + tip(`<b>Botão direito</b> numa página: abrir, favoritar, recortar, copiar, colar, <b>nova subpágina</b>, tornar subpágina, mover para qualquer seção, divisória ou subdivisória, exportar e excluir. Numa seção ou divisória: nova página, nova divisória dentro, renomear, subir, descer, mudar de nível e excluir (as páginas vão para o nível de cima, nada se perde). Arraste uma página para um item da árvore para movê-la (as subpáginas vão junto); segure <b>Ctrl</b> para copiar.`)
     + tip(`<b>Diário:</b> <b>Diário de hoje</b> ou um dia do <b>calendário</b> criam (ou abrem) a página do dia. <b>Imagens:</b> cole com Ctrl+V ou arraste para o texto; duplo clique amplia. Elas ficam guardadas neste navegador. <b>Arquivos .md/.txt</b> arrastados para o Notebook viram páginas. O botão ⛶ abre o <b>modo escrita</b> (Esc sai).`)
     + warn("As notas ficam salvas com o resto dos dados (navegador, arquivo e GitHub). Elas não têm senha própria: use o bloqueio do app para proteger.")
@@ -4432,7 +4467,7 @@ const NB = { sel: null, nb: "all", q: "", mode: null, pane: "list", graph: false
 const NB_LV = ["Seção", "Divisória", "Subdivisória"], nbLvName = d => NB_LV[Math.max(0, Math.min(2, d))];
 const nbSecById = id => id ? state.nsec.find(x => x.id === id) || null : null;
 const nbSecs = id => state.nsec.filter(x => x.nb === id), nbSecOf = n => n && n.sec ? nbSecById(n.sec) : null;
-const nbKids = (nbId, p) => state.nsec.filter(x => x.nb === nbId && (x.parent || "") === (p || ""));
+const nbKids = (nbId, p) => nbSecSorted(state.nsec.filter(x => x.nb === nbId && (x.parent || "") === (p || "")));
 function nbDepth(s) { let d = 0, x = s; while (x && x.parent && d < 6) { x = nbSecById(x.parent); d++; } return d; }
 function nbSecPath(id) { const r = []; let x = nbSecById(id), g = 0; while (x && g++ < 6) { r.unshift(x); x = x.parent ? nbSecById(x.parent) : null; } return r; }
 function nbDesc(id) { const o = [], w = p => state.nsec.forEach(x => { if (x.parent === p && !o.includes(x.id)) { o.push(x.id); w(x.id); } }); w(id); return o; }
@@ -4446,7 +4481,7 @@ function nbPages(nbId, sec) { const a = nbLive().filter(n => n.nb === nbId && (n
 const nbBlockEnd = (a, i) => { let j = i + 1; while (j < a.length && a[j].lvl > a[i].lvl) j++; return j; };
 const nbReord = a => a.forEach((n, i) => { n.ord = i; });
 const nbNextOrd = (nbId, sec) => nbPages(nbId, sec).reduce((m, n) => Math.max(m, (n.ord ?? 0) + 1), 0);
-const nbHier = () => !!nbBook(NB.nb) && !!NB.sec && !NB.q.trim() && !NB.tag;
+const nbHier = () => !!nbBook(NB.nb) && !!NB.sec && !NB.q.trim() && !NB.tag && nbPgSort() === "manual";
 const nbCont = () => NB.sec === "none" ? "" : NB.sec;
 function nbPgCtx(id) { const n = nbGet(id || NB.sel); if (!n || n.trashed) return null; const a = nbPages(n.nb, n.sec || ""), i = a.indexOf(n); return i < 0 ? null : { n, a, i, e: nbBlockEnd(a, i) }; }
 function nbParents(n) { const c = nbPgCtx(n.id); if (!c) return []; const r = []; let lv = c.n.lvl; for (let k = c.i - 1; k >= 0 && lv > 0; k--) if (c.a[k].lvl < lv) { r.unshift(c.a[k]); lv = c.a[k].lvl; } return r; }
@@ -4906,12 +4941,12 @@ function nbList() {
   if (NB.nb === "fav") a = a.filter(n => n.fav); else if (NB.nb !== "all" && NB.nb !== "trash") { a = a.filter(n => n.nb === NB.nb); if (NB.sec === "none") a = a.filter(n => !n.sec); else if (NB.sec) { const ids = new Set([NB.sec, ...nbDesc(NB.sec)]); a = a.filter(n => ids.has(n.sec)); } }
   if (NB.tag) a = a.filter(n => nbTagsOf(n).includes(NB.tag));
   if (q) a = a.filter(n => norm(n.title + " " + n.body + " " + nbTagsOf(n).join(" ")).includes(q));
-  return a.sort((x, y) => (+!!y.pin - +!!x.pin) || (y.updated - x.updated));
+  return nbPgSortList(a);
 }
 function nbItemHtml(n, h) {
   const b = nbBook(n.nb), tg = nbTagsOf(n).slice(0, 2), tk = (n.body.match(/^\s*[-*+]\s+\[[ xX]\]/gm) || []).length, dn = (n.body.match(/^\s*[-*+]\s+\[[xX]\]/gm) || []).length, x = nbSecOf(n);
   const fold = h ? (h.kids ? `<button type="button" class="nb-pf${h.fold ? "" : " op"}" data-act="nbPgFold" data-id="${n.id}" aria-label="${h.fold ? "Mostrar" : "Ocultar"} subpáginas" aria-expanded="${!h.fold}" title="${h.fold ? "Mostrar" : "Ocultar"} subpáginas">▸</button>` : `<span class="nb-pf"></span>`) : "";
-  return `<div role="button" tabindex="0" draggable="${n.trashed ? "false" : "true"}" class="nb-item${h ? " pg" : ""}${n.id === NB.sel ? " on" : ""}" data-act="nbSel" data-id="${n.id}" style="--ch:${x ? x.hue : b ? b.hue : 190}${h ? ";--lv:" + h.lv : ""}"${h ? ` aria-level="${h.lv + 1}"` : ""}>${fold}<span class="nb-ico">${n.icon || (b ? b.icon : "📝")}</span><span class="nb-it"><b>${n.pin && !h ? "📌 " : ""}${esc(nbTitle(n))}${n.fav ? ' <span class="nb-star">★</span>' : ""}${h && h.fold ? ` <span class="nb-subc">+${h.kids}</span>` : ""}</b>${h && h.lv ? "" : `<small>${esc(nbSnip(n))}</small>`}<span class="nb-im"><span>${nbWhen(n.updated)}</span>${b && !h ? `<span class="nb-bk">${esc(b.name)}${x ? " › " + esc(x.name) : ""}</span>` : ""}${tk ? `<span>☑ ${dn}/${tk}</span>` : ""}${tg.map(t => `<span class="nb-tg2">#${esc(t)}</span>`).join("")}</span></span></div>`;
+  return `<div role="button" tabindex="0" draggable="${n.trashed ? "false" : "true"}" class="nb-item${h ? " pg" : ""}${n.id === NB.sel ? " on" : ""}" data-act="nbSel" data-id="${n.id}" style="--ch:${x ? x.hue : b ? b.hue : 190}${h ? ";--lv:" + h.lv : ""}"${h ? ` aria-level="${h.lv + 1}"` : ""}>${fold}<span class="nb-ico">${n.icon || (b ? b.icon : "📝")}</span><span class="nb-it"><b>${n.pin && !h ? "📌 " : ""}${esc(nbTitle(n))}${n.fav ? ' <span class="nb-star">★</span>' : ""}${h && h.fold ? ` <span class="nb-subc">+${h.kids}</span>` : ""}</b>${h && h.lv ? "" : `<small>${esc(nbSnip(n))}</small>`}<span class="nb-im"><span>${nbWhen(n.updated)}</span>${b && !h ? `<span class="nb-bk">${esc(b.name)}${x ? " › " + esc(x.name) : ""}</span>` : ""}${tk ? `<span>☑ ${dn}/${tk}</span>` : ""}${tg.map(t => `<span class="nb-tg2">#${esc(t)}</span>`).join("")}</span></span>${n.trashed ? "" : `<span class="nb-hov"><span class="srt-ed" role="button" tabindex="-1" data-act="renOpen" data-k="page" data-id="${n.id}" title="Renomear" aria-label="Renomear ${esc(nbTitle(n))}">✎</span>${h ? `<span class="srt-grip" title="Arraste para reorganizar (solte em cima de outra página)" aria-hidden="true">⋮⋮</span>` : ""}</span>`}</div>`;
 }
 function nbItems() {
   const a = nbList(), hier = nbHier();
@@ -4945,7 +4980,7 @@ function nbSide() {
       if (loose && nbKids(b.id, "").length) rows += `<div class="nb-trow" style="--d:1"><span class="nb-tf"></span><button class="nb-row sub loose${NB.nb === b.id && NB.sec === "none" ? " on" : ""}" style="--ch:0" data-act="nbSec" data-id="none" data-nb="${b.id}"><span>Páginas soltas</span><small>${loose}</small></button></div>`;
       if (NB.nb === b.id) rows += `<div class="nb-trow" style="--d:1"><span class="nb-tf"></span><button class="nb-row sub add" data-act="nbSecAdd" data-p="" data-nb="${b.id}"><span>＋ Nova seção</span></button></div>`;
     }
-    return `<div class="nb-brow">${fb(b.id, open, b.name)}<button class="nb-row${on(b.id)}" style="--ch:${b.hue}" data-act="nbBook" data-id="${b.id}"><span>${b.icon}</span>${esc(b.name)}<small>${cnt(b.id)}</small></button><button class="nb-bed" data-act="nbSecAdd" data-p="" data-nb="${b.id}" aria-label="Nova seção em ${esc(b.name)}" title="Nova seção">＋</button><button class="nb-bed" data-act="nbBookEdit" data-id="${b.id}" aria-label="Editar caderno ${esc(b.name)}">✎</button></div>
+    return `<div class="nb-brow" data-sort="book" data-sid="${b.id}" data-ax="y"><span class="srt-grip side" title="Arraste para mudar a ordem dos cadernos" aria-hidden="true">⋮⋮</span>${fb(b.id, open, b.name)}<button class="nb-row${on(b.id)}" style="--ch:${b.hue}" data-act="nbBook" data-id="${b.id}"><span>${b.icon}</span>${esc(b.name)}<small>${cnt(b.id)}</small></button><button class="nb-bed" data-act="nbSecAdd" data-p="" data-nb="${b.id}" aria-label="Nova seção em ${esc(b.name)}" title="Nova seção">＋</button><button class="nb-bed" data-act="nbBookEdit" data-id="${b.id}" aria-label="Editar caderno ${esc(b.name)}">✎</button></div>
       ${NB.editBook === b.id ? `<div class="nb-bedit"><input class="inp" value="${esc(b.name)}" data-in="nbBookName" data-id="${b.id}" aria-label="Nome do caderno">${nbEmoGrid("nbBookIcon", ` data-id="${b.id}"`)}<div class="nb-hues">${NB_COV.map(h => `<button type="button" style="--ch:${h}" class="${h === b.hue ? "on" : ""}" data-act="nbBookHue" data-id="${b.id}" data-v="${h}" aria-label="Cor"></button>`).join("")}</div><button class="btn sm ghost" data-act="nbBookDel" data-id="${b.id}">Excluir caderno</button></div>` : ""}${rows ? `<div class="nb-tree">${rows}</div>` : ""}`;
   };
   return `<div class="nb-new"><button class="btn main" data-act="nbNew">${ic("plus")}Nova página</button><button class="btn" data-act="nbTplToggle" aria-label="Modelos de página" title="Modelos">▾</button></div>
@@ -4954,8 +4989,8 @@ function nbSide() {
   <nav class="nb-nav" aria-label="Cadernos">
     <button class="nb-row${on("all")}" data-act="nbBook" data-id="all"><span>🗂️</span>Todas as páginas<small>${live.length}</small></button>
     <button class="nb-row${on("fav")}" data-act="nbBook" data-id="fav"><span>⭐</span>Favoritas<small>${live.filter(n => n.fav).length}</small></button>
-    <div class="nb-lbl">Cadernos <span>Caderno › Seção › Divisória › Subdivisória</span></div>
-    ${state.notebooks.map(tree).join("")}
+    <div class="nb-lbl nb-lbls">Cadernos ${nbSortSel("book")}<span>Caderno › Seção › Divisória › Subdivisória</span></div>
+    ${nbBooksOrdered().map(tree).join("")}
     <button class="nb-row add" data-act="nbBookAdd"><span>＋</span>Novo caderno</button>
     <button class="nb-row${on("trash")}" data-act="nbBook" data-id="trash"><span>🗑️</span>Lixeira<small>${trash}</small></button>
   </nav>
@@ -4974,18 +5009,18 @@ function nbSecBar() {
   if (!b) return NB.nb === "all" || NB.nb === "fav" ? `<div class="nb-sechint"><b>🗂️ Seções e divisórias</b><span>Como no OneNote: cada caderno tem seções, que podem ter divisórias e subdivisórias. Escolha um caderno:</span><div class="chips">${state.notebooks.map(k => `<button type="button" class="chip" data-act="nbBook" data-id="${k.id}">${k.icon} ${esc(k.name)}</button>`).join("")}</div></div>` : "";
   const top = nbKids(b.id, ""), live = nbLive().filter(n => n.nb === b.id), loose = live.filter(n => !n.sec).length, path = NB.sec && NB.sec !== "none" ? nbSecPath(NB.sec) : [], t0 = path[0];
   const cnt = x => { const ids = new Set([x.id, ...nbDesc(x.id)]); return live.filter(n => ids.has(n.sec)).length; };
-  const tab = (id, label, n, ch, on) => `<button type="button" class="nb-tab${on ? " on" : ""}" style="--ch:${ch}" data-act="nbSec" data-id="${id}" data-nb="${b.id}" role="tab" aria-selected="${on}"><span${id && id !== "none" ? ` data-secl="${id}"` : ""}>${esc(label)}</span><small>${n}</small></button>`;
+  const real = id => id && id !== "none", tab = (id, label, n, ch, on) => `<button type="button" class="nb-tab${on ? " on" : ""}" style="--ch:${ch}" data-act="nbSec" data-id="${id}" data-nb="${b.id}" role="tab" aria-selected="${on}"${real(id) ? ` data-sort="sec" data-sid="${id}" data-par="" data-ax="x"` : ""}><span${real(id) ? ` data-secl="${id}"` : ""}>${esc(label)}</span><small>${n}</small>${real(id) ? `<span class="srt-ed" role="button" tabindex="-1" data-act="renOpen" data-k="sec" data-id="${id}" title="Renomear" aria-label="Renomear ${esc(label)}">✎</span>` : ""}</button>`;
   const SUG = nbSug(b.id);
   const hint = !top.length ? `<div class="nb-sechint"><b>🗂️ Seções do caderno ${esc(b.name)}</b><span>Organize como no OneNote: <b>Seção › Divisória › Subdivisória</b>, e páginas com subpáginas. Crie as primeiras seções:</span><div class="chips">${SUG.map(x => `<button type="button" class="chip" data-act="nbSecQuick" data-v="${esc(x)}">＋ ${esc(x)}</button>`).join("")}<button type="button" class="chip on" data-act="nbSecQuick" data-v="${SUG.map(esc).join("|")}">Criar todas</button><button type="button" class="chip" data-act="nbSecAdd" data-p="" data-nb="${b.id}">＋ Outra…</button></div></div>` : "";
   let subs = "";
   if (t0) {
     for (let lv = 1; lv <= 2; lv++) {
       const par = path[lv - 1]; if (!par) break; const ks = nbKids(b.id, par.id), canAdd = lv === path.length; if (!ks.length && !canAdd) continue;
-      subs += `<div class="nb-subs" style="--ch:${par.hue}"><span class="nb-subl">${lv === 1 ? "Divisórias" : "Subdivisórias"}</span>${ks.map(k => `<button type="button" class="nb-chip${path[lv] === k ? " on" : ""}" style="--ch:${k.hue}" data-act="nbSec" data-id="${k.id}"><span data-secl="${k.id}">${esc(k.name)}</span><small>${cnt(k)}</small></button>`).join("")}${canAdd ? `<button type="button" class="nb-chip add" data-act="nbSecAdd" data-p="${par.id}" data-nb="${b.id}" title="Nova ${nbLvName(lv).toLowerCase()} dentro de ${esc(par.name)}">＋ ${nbLvName(lv)}</button>` : ""}</div>`;
+      subs += `<div class="nb-subs" style="--ch:${par.hue}"><span class="nb-subl">${lv === 1 ? "Divisórias" : "Subdivisórias"}</span>${ks.map(k => `<button type="button" class="nb-chip${path[lv] === k ? " on" : ""}" style="--ch:${k.hue}" data-act="nbSec" data-id="${k.id}" data-sort="sec" data-sid="${k.id}" data-par="${par.id}" data-ax="x"><span data-secl="${k.id}">${esc(k.name)}</span><small>${cnt(k)}</small><span class="srt-ed" role="button" tabindex="-1" data-act="renOpen" data-k="sec" data-id="${k.id}" title="Renomear" aria-label="Renomear ${esc(k.name)}">✎</span></button>`).join("")}${canAdd ? `<button type="button" class="nb-chip add" data-act="nbSecAdd" data-p="${par.id}" data-nb="${b.id}" title="Nova ${nbLvName(lv).toLowerCase()} dentro de ${esc(par.name)}">＋ ${nbLvName(lv)}</button>` : ""}</div>`;
     }
   }
   const ed = nbSecById(NB.editSec), cur = path[path.length - 1];
-  return `<div class="nb-tabs" style="--tc:${t0 ? t0.hue : NB.sec === "none" ? 0 : b.hue}" role="tablist" aria-label="Seções de ${esc(b.name)}">${tab("", "Todas", live.length, b.hue, !NB.sec)}${top.map(x => tab(x.id, x.name, cnt(x), x.hue, t0 === x)).join("")}${top.length && loose ? tab("none", "Soltas", loose, 0, NB.sec === "none") : ""}<button type="button" class="nb-tab add" data-act="nbSecAdd" data-p="" data-nb="${b.id}" title="Nova seção" aria-label="Nova seção">＋ Seção</button></div>
+  return `<div class="nb-tabs" style="--tc:${t0 ? t0.hue : NB.sec === "none" ? 0 : b.hue}" role="tablist" aria-label="Seções de ${esc(b.name)}">${tab("", "Todas", live.length, b.hue, !NB.sec)}${top.map(x => tab(x.id, x.name, cnt(x), x.hue, t0 === x)).join("")}${top.length && loose ? tab("none", "Soltas", loose, 0, NB.sec === "none") : ""}<button type="button" class="nb-tab add" data-act="nbSecAdd" data-p="" data-nb="${b.id}" title="Nova seção" aria-label="Nova seção">＋ Seção</button>${top.length > 1 ? nbSortSel("sec") : ""}</div>
   ${hint}${subs}
   ${cur && (!ed || ed.nb !== b.id) ? `<div class="nb-secact"><button type="button" class="btn sm ghost" data-act="nbSecEdit" data-id="${cur.id}">✎ Editar ${nbLvName(path.length - 1).toLowerCase()}</button></div>` : ""}
   ${ed && ed.nb === b.id ? nbSecEdHtml(ed) : ""}`;
@@ -4997,7 +5032,7 @@ function nbListHtml() {
   const pgtb = hier ? `<div class="nb-pgtb" role="toolbar" aria-label="Organizar páginas"><button type="button" class="btn sm" data-act="nbNew">${ic("plus")}Página</button><button type="button" class="btn sm" data-act="nbPgSub" title="Nova subpágina da página aberta">↳ Subpágina</button><span class="spacer"></span><button type="button" class="btn sm nb-ib" data-act="nbPgLv" data-d="-1" title="Promover (Shift+Tab)" aria-label="Promover página">⇤</button><button type="button" class="btn sm nb-ib" data-act="nbPgLv" data-d="1" title="Tornar subpágina (Tab)" aria-label="Tornar subpágina">⇥</button><button type="button" class="btn sm nb-ib" data-act="nbPgMv" data-d="-1" title="Subir (Alt+↑)" aria-label="Subir página">↑</button><button type="button" class="btn sm nb-ib" data-act="nbPgMv" data-d="1" title="Descer (Alt+↓)" aria-label="Descer página">↓</button></div>` : "";
   return `<div class="nb-lh"><button class="btn sm nb-sidebtn" data-act="nbSide" aria-label="Cadernos e filtros">☰</button><h2>${sub ? `<small>${esc(sub)}</small>` : ""}<span>${esc(title)}</span></h2>${NB.nb === "trash" ? `<button class="btn sm" data-act="nbEmpty">Esvaziar</button>` : `<button class="btn sm" data-act="nbNew" aria-label="Nova página" title="Nova página">${ic("plus")}</button>`}</div>${nbLayTabs() ? "" : nbLaySwitch()}
   ${nbLayTabs() ? "" : nbSecBar()}
-  <div class="nb-sr"><span>${ic("search")}</span><input class="inp" id="nb-q" type="search" placeholder="Buscar nas páginas…" value="${esc(NB.q)}" data-in="nbQ" aria-label="Buscar nas páginas">${NB.tag ? `<button class="chip on" data-act="nbTag" data-v="${esc(NB.tag)}">#${esc(NB.tag)} ✕</button>` : ""}</div>
+  <div class="nb-sr"><span>${ic("search")}</span><input class="inp" id="nb-q" type="search" placeholder="Buscar nas páginas…" value="${esc(NB.q)}" data-in="nbQ" aria-label="Buscar nas páginas">${NB.nb === "trash" ? "" : nbSortSel("page")}${NB.tag ? `<button class="chip on" data-act="nbTag" data-v="${esc(NB.tag)}">#${esc(NB.tag)} ✕</button>` : ""}</div>
   ${pgtb}
   <div class="nb-items${hier ? " pgs" : ""}" id="nb-items">${nbItems()}</div>`;
 }
@@ -6878,9 +6913,9 @@ function nbLaySwitch() {
   return `<div class="nb-lay" role="radiogroup" aria-label="Forma de visualizar o Notebook"><span class="nb-lay-l">Visualização</span><div class="nb-lay-seg${t ? " r" : ""}"><i class="nb-lay-thumb" aria-hidden="true"></i><button type="button" role="radio" aria-checked="${!t}" class="${t ? "" : "on"}" data-act="nbLay" data-v="side" title="Cadernos e seções no painel à esquerda">${icSide}<span>Painel lateral</span></button><button type="button" role="radio" aria-checked="${t}" class="${t ? "on" : ""}" data-act="nbLay" data-v="tabs" title="Cadernos e seções em guias no topo, como no OneNote">${icTabs}<span>Guias no topo</span></button></div></div>`;
 }
 function nbTopBar() {
-  const b = nbBook(NB.nb), books = [["all", "🗂️", "Todas"], ["fav", "⭐", "Favoritas"], ...state.notebooks.map(x => [x.id, x.icon, x.name, x.hue]), ["trash", "🗑️", "Lixeira"]];
+  const b = nbBook(NB.nb), books = [["all", "🗂️", "Todas"], ["fav", "⭐", "Favoritas"], ...nbBooksOrdered().map(x => [x.id, x.icon, x.name, x.hue]), ["trash", "🗑️", "Lixeira"]];
   return `<div class="nb-tb2"><button type="button" class="btn sm nb-ib" data-act="nbSide" title="Cadernos, tags, calendário e ferramentas" aria-label="Abrir o painel">☰</button>
-    <div class="nb-books" role="tablist" aria-label="Cadernos">${books.map(([id, i, n, h]) => `<button type="button" role="tab" aria-selected="${NB.nb === id}" class="nb-bk${NB.nb === id && !NB.graph ? " on" : ""}"${h != null ? ` style="--ch:${h}"` : ""} data-act="nbBook" data-id="${id}"><span>${i}</span>${esc(n)}</button>`).join("")}<button type="button" class="nb-bk add" data-act="nbBookAdd" title="Novo caderno" aria-label="Novo caderno">＋</button></div>
+    <div class="nb-books" role="tablist" aria-label="Cadernos">${books.map(([id, i, n, h]) => `<button type="button" role="tab" aria-selected="${NB.nb === id}" class="nb-bk${NB.nb === id && !NB.graph ? " on" : ""}"${h != null ? ` style="--ch:${h}" data-sort="book" data-sid="${id}" data-ax="x"` : ""} data-act="nbBook" data-id="${id}"><span>${i}</span>${esc(n)}${h != null ? `<span class="srt-ed" role="button" tabindex="-1" data-act="renOpen" data-k="book" data-id="${id}" title="Renomear" aria-label="Renomear ${esc(n)}">✎</span>` : ""}</button>`).join("")}<button type="button" class="nb-bk add" data-act="nbBookAdd" title="Novo caderno" aria-label="Novo caderno">＋</button></div>${nbSortSel("book")}
     <span class="spacer"></span>${nbLaySwitch()}</div>
     ${b ? nbSecBar() : `<div class="nb-tabs nb-tabs-empty"><span class="meta">${NB.nb === "trash" ? "Lixeira" : "Escolha um caderno acima para ver as seções em guias"}</span></div>`}`;
 }
@@ -7034,6 +7069,84 @@ acts.palMode = el => { const i = $("#pal-in"); if (!i) return; i.value = el.data
 ins.nbCoverT = el => { state.settings.nbCoverT = el.value.slice(0, 40); save(); };
 ins.nbCoverS = el => { state.settings.nbCoverS = el.value.slice(0, 60); save(); };
 acts.nbAnimTest = () => { closeLayer(); nbBookAnim(); };
+
+/* ===================== Notebook: ordenar, renomear ao passar o mouse e arrastar para reorganizar ===================== */
+const NB_SORTS = {
+  page: [["manual", "Manual (arrastar)"], ["edit", "Editadas por último"], ["az", "A → Z"], ["za", "Z → A"], ["new", "Criadas: mais novas"], ["old", "Criadas: mais antigas"]],
+  book: [["manual", "Manual (arrastar)"], ["az", "A → Z"], ["recent", "Usados por último"], ["old", "Ordem de criação"]],
+  sec: [["manual", "Manual (arrastar)"], ["az", "A → Z"], ["za", "Z → A"]]
+};
+const NB_SK = { page: "nbSort", book: "nbBookSort", sec: "nbSecSort" };
+const nbPgSort = () => state.settings.nbSort || "manual";
+function nbSortSel(k) {
+  const v = state.settings[NB_SK[k]] || "manual", L = NB_SORTS[k], lab = { page: "Ordenar páginas", book: "Ordenar cadernos", sec: "Ordenar seções" }[k];
+  return `<label class="nb-sort${v !== "manual" ? " on" : ""}" title="${lab}" data-nosort><span aria-hidden="true">⇅</span><select data-in="nbSortSet" data-k="${k}" aria-label="${lab}">${L.map(([a, b]) => `<option value="${a}"${a === v ? " selected" : ""}>${b}</option>`).join("")}</select></label>`;
+}
+const nbCmp = (a, b) => String(a).localeCompare(String(b), "pt-BR", { sensitivity: "base", numeric: true });
+function nbPgSortList(a) {
+  const s = nbPgSort(), pin = (x, y) => +!!y.pin - +!!x.pin;
+  const f = { az: (x, y) => nbCmp(nbTitle(x), nbTitle(y)), za: (x, y) => nbCmp(nbTitle(y), nbTitle(x)), new: (x, y) => (y.created || 0) - (x.created || 0), old: (x, y) => (x.created || 0) - (y.created || 0) }[s] || ((x, y) => (y.updated || 0) - (x.updated || 0));
+  return a.sort((x, y) => pin(x, y) || f(x, y));
+}
+function nbBooksOrdered() {
+  const s = state.settings.nbBookSort || "manual", a = state.notebooks.slice();
+  if (s === "az") a.sort((x, y) => nbCmp(x.name, y.name));
+  else if (s === "recent") { const last = {}; state.notes.forEach(n => { if (!n.trashed) last[n.nb] = Math.max(last[n.nb] || 0, n.updated || 0); }); a.sort((x, y) => (last[y.id] || 0) - (last[x.id] || 0)); }
+  else if (s === "old") a.sort((x, y) => (x.created || 0) - (y.created || 0));
+  return a;
+}
+function nbSecSorted(a) { const s = state.settings.nbSecSort || "manual"; return s === "az" ? a.sort((x, y) => nbCmp(x.name, y.name)) : s === "za" ? a.sort((x, y) => nbCmp(y.name, x.name)) : a; }
+ins.nbSortSet = el => { const k = el.dataset.k; state.settings[NB_SK[k]] = el.value; save(); render(); toast({ page: "Páginas", book: "Cadernos", sec: "Seções" }[k] + ": " + el.options[el.selectedIndex].text); };
+{ const _ba = acts.nbBookAdd; acts.nbBookAdd = function () { const r = _ba.apply(this, arguments); const b = state.notebooks[state.notebooks.length - 1]; if (b && !b.created) { b.created = Date.now(); save(); } return r; }; }
+/* guarda a ordem que está na tela como "manual" antes de mexer */
+function nbMaterialize(kind, nbId, par) {
+  if (kind === "book" && (state.settings.nbBookSort || "manual") !== "manual") { state.notebooks = nbBooksOrdered(); state.settings.nbBookSort = "manual"; }
+  if (kind === "sec" && (state.settings.nbSecSort || "manual") !== "manual") { const byGroup = {}; state.nsec.forEach(x => { const g = x.nb + "|" + (x.parent || ""); (byGroup[g] = byGroup[g] || []).push(x); }); const out = []; const seen = new Set(); state.nsec.forEach(x => { const g = x.nb + "|" + (x.parent || ""); if (seen.has(g)) return; seen.add(g); out.push(...nbSecSorted(byGroup[g].slice())); }); state.nsec = out; state.settings.nbSecSort = "manual"; }
+}
+{ const _sm = acts.nbSecMove; acts.nbSecMove = function () { nbMaterialize("sec"); return _sm.apply(this, arguments); }; }
+function nbReorder(kind, id, tid, after) {
+  nbMaterialize(kind);
+  if (kind === "book") { const a = state.notebooks, i = a.findIndex(x => x.id === id); if (i < 0) return; const [b] = a.splice(i, 1); let j = a.findIndex(x => x.id === tid); if (j < 0) j = a.length; a.splice(after ? j + 1 : j, 0, b); }
+  else { const x = nbSecById(id), t = nbSecById(tid); if (!x || !t || x.nb !== t.nb || (x.parent || "") !== (t.parent || "")) return; const sib = state.nsec.filter(y => y.nb === x.nb && (y.parent || "") === (x.parent || "")), pos = sib.map(y => state.nsec.indexOf(y)); const order = sib.filter(y => y !== x); let j = order.indexOf(t); order.splice(after ? j + 1 : j, 0, x); pos.forEach((p, k) => { state.nsec[p] = order[k]; }); }
+  save(); render(); toast(kind === "book" ? "Ordem dos cadernos salva" : "Ordem das seções salva"); haptic(8);
+}
+(function () {
+  let st = null, block = false;
+  const clear = () => $$(".srt-b, .srt-a").forEach(e => e.classList.remove("srt-b", "srt-a"));
+  const reset = () => { if (!st) return; clearTimeout(st.t); st.it.classList.remove("srt-drag"); document.body.classList.remove("srt-on"); clear(); st = null; };
+  const begin = () => { st.on = true; st.it.classList.add("srt-drag"); document.body.classList.add("srt-on"); haptic(10); };
+  document.addEventListener("pointerdown", e => { const it = e.target.closest && e.target.closest("[data-sort]"); if (!it || e.button !== 0 || e.target.closest("input, select, [data-nosort], .srt-ed")) return; st = { it, kind: it.dataset.sort, id: it.dataset.sid, x: e.clientX, y: e.clientY, on: false, touch: e.pointerType !== "mouse", pid: e.pointerId }; if (st.touch) st.t = setTimeout(() => { if (st && !st.on) begin(); }, 380); }, true);
+  document.addEventListener("pointermove", e => { if (!st || e.pointerId !== st.pid) return; const d = Math.hypot(e.clientX - st.x, e.clientY - st.y);
+    if (!st.on) { if (st.touch) { if (d > 10) { clearTimeout(st.t); st = null; } return; } if (d < 7) return; begin(); }
+    e.preventDefault(); clear(); st.tg = null;
+    const el = document.elementFromPoint(e.clientX, e.clientY), tg = el && el.closest && el.closest(`[data-sort="${st.kind}"]`);
+    if (!tg || tg === st.it || (st.kind === "sec" && tg.dataset.par !== st.it.dataset.par)) return;
+    const r = tg.getBoundingClientRect(), after = tg.dataset.ax === "y" ? e.clientY > r.top + r.height / 2 : e.clientX > r.left + r.width / 2;
+    tg.classList.add(after ? "srt-a" : "srt-b"); st.tg = tg; st.after = after; }, { passive: false });
+  document.addEventListener("pointerup", () => { if (!st) return; if (st.on) { block = true; setTimeout(() => { block = false; }, 80); const s = st; reset(); if (s.tg) nbReorder(s.kind, s.id, s.tg.dataset.sid, s.after); return; } reset(); }, true);
+  document.addEventListener("pointercancel", reset, true);
+  document.addEventListener("click", e => { if (block) { e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener("touchmove", e => { if (st && st.on) e.preventDefault(); }, { passive: false });
+  document.addEventListener("contextmenu", e => { if (st && st.on) e.preventDefault(); }, true);
+})();
+/* renomear rápido (caixinha flutuante) */
+function renClose(saveIt) { const p = $("#renpop"); if (!p) return; const inp = $("input", p), f = p._save; p.remove(); if (saveIt && f) f(inp.value); }
+function renOpen(kind, id, anchor) {
+  renClose(false);
+  const obj = kind === "page" ? nbGet(id) : kind === "book" ? nbBook(id) : nbSecById(id); if (!obj) return;
+  const cur = kind === "page" ? (obj.title || "") : obj.name, lab = { page: "Renomear página", book: "Renomear caderno", sec: "Renomear " + nbLvName(nbDepth(obj)).toLowerCase() }[kind];
+  const p = document.createElement("div"); p.id = "renpop"; p.className = "renpop"; p.innerHTML = `<label>${lab}</label><input class="inp" value="${esc(cur)}" maxlength="120" aria-label="${lab}"><div class="renpop-b"><button type="button" class="btn sm" data-act="renCancel">Cancelar</button><button type="button" class="btn sm main" data-act="renSave">Salvar</button></div>`;
+  p._save = v => { v = v.trim(); if (v === cur.trim()) return; if (kind === "page") { if (!v) return; const old = obj.title || ""; obj.title = v; obj.updated = Date.now(); try { chg.nbTitle({ dataset: { id: obj.id, old }, value: v }); } catch {} } else { if (!v) return; obj.name = v; } save(); render(); toast("Renomeado para “" + v + "”"); };
+  document.body.appendChild(p); const r = (anchor || document.body).getBoundingClientRect();
+  p.style.left = Math.max(8, Math.min(r.left, innerWidth - p.offsetWidth - 8)) + "px"; p.style.top = Math.min(r.bottom + 6, innerHeight - p.offsetHeight - 8) + "px";
+  const inp = $("input", p); inp.focus(); inp.select();
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); renClose(true); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); renClose(false); } });
+}
+document.addEventListener("pointerdown", e => { const p = $("#renpop"); if (p && !p.contains(e.target)) renClose(true); }, true);
+Object.assign(acts, {
+  renOpen: el => renOpen(el.dataset.k, el.dataset.id, el.closest("[data-sort], .nb-item, .nb-tab, .nb-chip, .nb-bk") || el),
+  renSave: () => renClose(true), renCancel: () => renClose(false)
+});
 
 /* ================= início ================= */
 function route() { const h = location.hash.slice(1), prev = ui.view; ui.view = VIEWS.some(v => v[0] === h) ? h : "quadro"; if (route.done && prev !== ui.view) { renderChrome(); transit("flip", render); } else { if (!route.done) ui.enter = true; render(); } route.done = true; }

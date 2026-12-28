@@ -7,9 +7,9 @@ function nbLaySwitch() {
   return `<div class="nb-lay" role="radiogroup" aria-label="Forma de visualizar o Notebook"><span class="nb-lay-l">Visualização</span><div class="nb-lay-seg${t ? " r" : ""}"><i class="nb-lay-thumb" aria-hidden="true"></i><button type="button" role="radio" aria-checked="${!t}" class="${t ? "" : "on"}" data-act="nbLay" data-v="side" title="Cadernos e seções no painel à esquerda">${icSide}<span>Painel lateral</span></button><button type="button" role="radio" aria-checked="${t}" class="${t ? "on" : ""}" data-act="nbLay" data-v="tabs" title="Cadernos e seções em guias no topo, como no OneNote">${icTabs}<span>Guias no topo</span></button></div></div>`;
 }
 function nbTopBar() {
-  const b = nbBook(NB.nb), books = [["all", "🗂️", "Todas"], ["fav", "⭐", "Favoritas"], ...state.notebooks.map(x => [x.id, x.icon, x.name, x.hue]), ["trash", "🗑️", "Lixeira"]];
+  const b = nbBook(NB.nb), books = [["all", "🗂️", "Todas"], ["fav", "⭐", "Favoritas"], ...nbBooksOrdered().map(x => [x.id, x.icon, x.name, x.hue]), ["trash", "🗑️", "Lixeira"]];
   return `<div class="nb-tb2"><button type="button" class="btn sm nb-ib" data-act="nbSide" title="Cadernos, tags, calendário e ferramentas" aria-label="Abrir o painel">☰</button>
-    <div class="nb-books" role="tablist" aria-label="Cadernos">${books.map(([id, i, n, h]) => `<button type="button" role="tab" aria-selected="${NB.nb === id}" class="nb-bk${NB.nb === id && !NB.graph ? " on" : ""}"${h != null ? ` style="--ch:${h}"` : ""} data-act="nbBook" data-id="${id}"><span>${i}</span>${esc(n)}</button>`).join("")}<button type="button" class="nb-bk add" data-act="nbBookAdd" title="Novo caderno" aria-label="Novo caderno">＋</button></div>
+    <div class="nb-books" role="tablist" aria-label="Cadernos">${books.map(([id, i, n, h]) => `<button type="button" role="tab" aria-selected="${NB.nb === id}" class="nb-bk${NB.nb === id && !NB.graph ? " on" : ""}"${h != null ? ` style="--ch:${h}" data-sort="book" data-sid="${id}" data-ax="x"` : ""} data-act="nbBook" data-id="${id}"><span>${i}</span>${esc(n)}${h != null ? `<span class="srt-ed" role="button" tabindex="-1" data-act="renOpen" data-k="book" data-id="${id}" title="Renomear" aria-label="Renomear ${esc(n)}">✎</span>` : ""}</button>`).join("")}<button type="button" class="nb-bk add" data-act="nbBookAdd" title="Novo caderno" aria-label="Novo caderno">＋</button></div>${nbSortSel("book")}
     <span class="spacer"></span>${nbLaySwitch()}</div>
     ${b ? nbSecBar() : `<div class="nb-tabs nb-tabs-empty"><span class="meta">${NB.nb === "trash" ? "Lixeira" : "Escolha um caderno acima para ver as seções em guias"}</span></div>`}`;
 }
@@ -163,3 +163,81 @@ acts.palMode = el => { const i = $("#pal-in"); if (!i) return; i.value = el.data
 ins.nbCoverT = el => { state.settings.nbCoverT = el.value.slice(0, 40); save(); };
 ins.nbCoverS = el => { state.settings.nbCoverS = el.value.slice(0, 60); save(); };
 acts.nbAnimTest = () => { closeLayer(); nbBookAnim(); };
+
+/* ===================== Notebook: ordenar, renomear ao passar o mouse e arrastar para reorganizar ===================== */
+const NB_SORTS = {
+  page: [["manual", "Manual (arrastar)"], ["edit", "Editadas por último"], ["az", "A → Z"], ["za", "Z → A"], ["new", "Criadas: mais novas"], ["old", "Criadas: mais antigas"]],
+  book: [["manual", "Manual (arrastar)"], ["az", "A → Z"], ["recent", "Usados por último"], ["old", "Ordem de criação"]],
+  sec: [["manual", "Manual (arrastar)"], ["az", "A → Z"], ["za", "Z → A"]]
+};
+const NB_SK = { page: "nbSort", book: "nbBookSort", sec: "nbSecSort" };
+const nbPgSort = () => state.settings.nbSort || "manual";
+function nbSortSel(k) {
+  const v = state.settings[NB_SK[k]] || "manual", L = NB_SORTS[k], lab = { page: "Ordenar páginas", book: "Ordenar cadernos", sec: "Ordenar seções" }[k];
+  return `<label class="nb-sort${v !== "manual" ? " on" : ""}" title="${lab}" data-nosort><span aria-hidden="true">⇅</span><select data-in="nbSortSet" data-k="${k}" aria-label="${lab}">${L.map(([a, b]) => `<option value="${a}"${a === v ? " selected" : ""}>${b}</option>`).join("")}</select></label>`;
+}
+const nbCmp = (a, b) => String(a).localeCompare(String(b), "pt-BR", { sensitivity: "base", numeric: true });
+function nbPgSortList(a) {
+  const s = nbPgSort(), pin = (x, y) => +!!y.pin - +!!x.pin;
+  const f = { az: (x, y) => nbCmp(nbTitle(x), nbTitle(y)), za: (x, y) => nbCmp(nbTitle(y), nbTitle(x)), new: (x, y) => (y.created || 0) - (x.created || 0), old: (x, y) => (x.created || 0) - (y.created || 0) }[s] || ((x, y) => (y.updated || 0) - (x.updated || 0));
+  return a.sort((x, y) => pin(x, y) || f(x, y));
+}
+function nbBooksOrdered() {
+  const s = state.settings.nbBookSort || "manual", a = state.notebooks.slice();
+  if (s === "az") a.sort((x, y) => nbCmp(x.name, y.name));
+  else if (s === "recent") { const last = {}; state.notes.forEach(n => { if (!n.trashed) last[n.nb] = Math.max(last[n.nb] || 0, n.updated || 0); }); a.sort((x, y) => (last[y.id] || 0) - (last[x.id] || 0)); }
+  else if (s === "old") a.sort((x, y) => (x.created || 0) - (y.created || 0));
+  return a;
+}
+function nbSecSorted(a) { const s = state.settings.nbSecSort || "manual"; return s === "az" ? a.sort((x, y) => nbCmp(x.name, y.name)) : s === "za" ? a.sort((x, y) => nbCmp(y.name, x.name)) : a; }
+ins.nbSortSet = el => { const k = el.dataset.k; state.settings[NB_SK[k]] = el.value; save(); render(); toast({ page: "Páginas", book: "Cadernos", sec: "Seções" }[k] + ": " + el.options[el.selectedIndex].text); };
+{ const _ba = acts.nbBookAdd; acts.nbBookAdd = function () { const r = _ba.apply(this, arguments); const b = state.notebooks[state.notebooks.length - 1]; if (b && !b.created) { b.created = Date.now(); save(); } return r; }; }
+/* guarda a ordem que está na tela como "manual" antes de mexer */
+function nbMaterialize(kind, nbId, par) {
+  if (kind === "book" && (state.settings.nbBookSort || "manual") !== "manual") { state.notebooks = nbBooksOrdered(); state.settings.nbBookSort = "manual"; }
+  if (kind === "sec" && (state.settings.nbSecSort || "manual") !== "manual") { const byGroup = {}; state.nsec.forEach(x => { const g = x.nb + "|" + (x.parent || ""); (byGroup[g] = byGroup[g] || []).push(x); }); const out = []; const seen = new Set(); state.nsec.forEach(x => { const g = x.nb + "|" + (x.parent || ""); if (seen.has(g)) return; seen.add(g); out.push(...nbSecSorted(byGroup[g].slice())); }); state.nsec = out; state.settings.nbSecSort = "manual"; }
+}
+{ const _sm = acts.nbSecMove; acts.nbSecMove = function () { nbMaterialize("sec"); return _sm.apply(this, arguments); }; }
+function nbReorder(kind, id, tid, after) {
+  nbMaterialize(kind);
+  if (kind === "book") { const a = state.notebooks, i = a.findIndex(x => x.id === id); if (i < 0) return; const [b] = a.splice(i, 1); let j = a.findIndex(x => x.id === tid); if (j < 0) j = a.length; a.splice(after ? j + 1 : j, 0, b); }
+  else { const x = nbSecById(id), t = nbSecById(tid); if (!x || !t || x.nb !== t.nb || (x.parent || "") !== (t.parent || "")) return; const sib = state.nsec.filter(y => y.nb === x.nb && (y.parent || "") === (x.parent || "")), pos = sib.map(y => state.nsec.indexOf(y)); const order = sib.filter(y => y !== x); let j = order.indexOf(t); order.splice(after ? j + 1 : j, 0, x); pos.forEach((p, k) => { state.nsec[p] = order[k]; }); }
+  save(); render(); toast(kind === "book" ? "Ordem dos cadernos salva" : "Ordem das seções salva"); haptic(8);
+}
+(function () {
+  let st = null, block = false;
+  const clear = () => $$(".srt-b, .srt-a").forEach(e => e.classList.remove("srt-b", "srt-a"));
+  const reset = () => { if (!st) return; clearTimeout(st.t); st.it.classList.remove("srt-drag"); document.body.classList.remove("srt-on"); clear(); st = null; };
+  const begin = () => { st.on = true; st.it.classList.add("srt-drag"); document.body.classList.add("srt-on"); haptic(10); };
+  document.addEventListener("pointerdown", e => { const it = e.target.closest && e.target.closest("[data-sort]"); if (!it || e.button !== 0 || e.target.closest("input, select, [data-nosort], .srt-ed")) return; st = { it, kind: it.dataset.sort, id: it.dataset.sid, x: e.clientX, y: e.clientY, on: false, touch: e.pointerType !== "mouse", pid: e.pointerId }; if (st.touch) st.t = setTimeout(() => { if (st && !st.on) begin(); }, 380); }, true);
+  document.addEventListener("pointermove", e => { if (!st || e.pointerId !== st.pid) return; const d = Math.hypot(e.clientX - st.x, e.clientY - st.y);
+    if (!st.on) { if (st.touch) { if (d > 10) { clearTimeout(st.t); st = null; } return; } if (d < 7) return; begin(); }
+    e.preventDefault(); clear(); st.tg = null;
+    const el = document.elementFromPoint(e.clientX, e.clientY), tg = el && el.closest && el.closest(`[data-sort="${st.kind}"]`);
+    if (!tg || tg === st.it || (st.kind === "sec" && tg.dataset.par !== st.it.dataset.par)) return;
+    const r = tg.getBoundingClientRect(), after = tg.dataset.ax === "y" ? e.clientY > r.top + r.height / 2 : e.clientX > r.left + r.width / 2;
+    tg.classList.add(after ? "srt-a" : "srt-b"); st.tg = tg; st.after = after; }, { passive: false });
+  document.addEventListener("pointerup", () => { if (!st) return; if (st.on) { block = true; setTimeout(() => { block = false; }, 80); const s = st; reset(); if (s.tg) nbReorder(s.kind, s.id, s.tg.dataset.sid, s.after); return; } reset(); }, true);
+  document.addEventListener("pointercancel", reset, true);
+  document.addEventListener("click", e => { if (block) { e.preventDefault(); e.stopPropagation(); } }, true);
+  document.addEventListener("touchmove", e => { if (st && st.on) e.preventDefault(); }, { passive: false });
+  document.addEventListener("contextmenu", e => { if (st && st.on) e.preventDefault(); }, true);
+})();
+/* renomear rápido (caixinha flutuante) */
+function renClose(saveIt) { const p = $("#renpop"); if (!p) return; const inp = $("input", p), f = p._save; p.remove(); if (saveIt && f) f(inp.value); }
+function renOpen(kind, id, anchor) {
+  renClose(false);
+  const obj = kind === "page" ? nbGet(id) : kind === "book" ? nbBook(id) : nbSecById(id); if (!obj) return;
+  const cur = kind === "page" ? (obj.title || "") : obj.name, lab = { page: "Renomear página", book: "Renomear caderno", sec: "Renomear " + nbLvName(nbDepth(obj)).toLowerCase() }[kind];
+  const p = document.createElement("div"); p.id = "renpop"; p.className = "renpop"; p.innerHTML = `<label>${lab}</label><input class="inp" value="${esc(cur)}" maxlength="120" aria-label="${lab}"><div class="renpop-b"><button type="button" class="btn sm" data-act="renCancel">Cancelar</button><button type="button" class="btn sm main" data-act="renSave">Salvar</button></div>`;
+  p._save = v => { v = v.trim(); if (v === cur.trim()) return; if (kind === "page") { if (!v) return; const old = obj.title || ""; obj.title = v; obj.updated = Date.now(); try { chg.nbTitle({ dataset: { id: obj.id, old }, value: v }); } catch {} } else { if (!v) return; obj.name = v; } save(); render(); toast("Renomeado para “" + v + "”"); };
+  document.body.appendChild(p); const r = (anchor || document.body).getBoundingClientRect();
+  p.style.left = Math.max(8, Math.min(r.left, innerWidth - p.offsetWidth - 8)) + "px"; p.style.top = Math.min(r.bottom + 6, innerHeight - p.offsetHeight - 8) + "px";
+  const inp = $("input", p); inp.focus(); inp.select();
+  inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); renClose(true); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); renClose(false); } });
+}
+document.addEventListener("pointerdown", e => { const p = $("#renpop"); if (p && !p.contains(e.target)) renClose(true); }, true);
+Object.assign(acts, {
+  renOpen: el => renOpen(el.dataset.k, el.dataset.id, el.closest("[data-sort], .nb-item, .nb-tab, .nb-chip, .nb-bk") || el),
+  renSave: () => renClose(true), renCancel: () => renClose(false)
+});

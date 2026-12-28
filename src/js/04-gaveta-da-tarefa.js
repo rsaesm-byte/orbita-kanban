@@ -167,7 +167,7 @@ const NB = { sel: null, nb: "all", q: "", mode: null, pane: "list", graph: false
 const NB_LV = ["Seção", "Divisória", "Subdivisória"], nbLvName = d => NB_LV[Math.max(0, Math.min(2, d))];
 const nbSecById = id => id ? state.nsec.find(x => x.id === id) || null : null;
 const nbSecs = id => state.nsec.filter(x => x.nb === id), nbSecOf = n => n && n.sec ? nbSecById(n.sec) : null;
-const nbKids = (nbId, p) => state.nsec.filter(x => x.nb === nbId && (x.parent || "") === (p || ""));
+const nbKids = (nbId, p) => nbSecSorted(state.nsec.filter(x => x.nb === nbId && (x.parent || "") === (p || "")));
 function nbDepth(s) { let d = 0, x = s; while (x && x.parent && d < 6) { x = nbSecById(x.parent); d++; } return d; }
 function nbSecPath(id) { const r = []; let x = nbSecById(id), g = 0; while (x && g++ < 6) { r.unshift(x); x = x.parent ? nbSecById(x.parent) : null; } return r; }
 function nbDesc(id) { const o = [], w = p => state.nsec.forEach(x => { if (x.parent === p && !o.includes(x.id)) { o.push(x.id); w(x.id); } }); w(id); return o; }
@@ -181,7 +181,7 @@ function nbPages(nbId, sec) { const a = nbLive().filter(n => n.nb === nbId && (n
 const nbBlockEnd = (a, i) => { let j = i + 1; while (j < a.length && a[j].lvl > a[i].lvl) j++; return j; };
 const nbReord = a => a.forEach((n, i) => { n.ord = i; });
 const nbNextOrd = (nbId, sec) => nbPages(nbId, sec).reduce((m, n) => Math.max(m, (n.ord ?? 0) + 1), 0);
-const nbHier = () => !!nbBook(NB.nb) && !!NB.sec && !NB.q.trim() && !NB.tag;
+const nbHier = () => !!nbBook(NB.nb) && !!NB.sec && !NB.q.trim() && !NB.tag && nbPgSort() === "manual";
 const nbCont = () => NB.sec === "none" ? "" : NB.sec;
 function nbPgCtx(id) { const n = nbGet(id || NB.sel); if (!n || n.trashed) return null; const a = nbPages(n.nb, n.sec || ""), i = a.indexOf(n); return i < 0 ? null : { n, a, i, e: nbBlockEnd(a, i) }; }
 function nbParents(n) { const c = nbPgCtx(n.id); if (!c) return []; const r = []; let lv = c.n.lvl; for (let k = c.i - 1; k >= 0 && lv > 0; k--) if (c.a[k].lvl < lv) { r.unshift(c.a[k]); lv = c.a[k].lvl; } return r; }
