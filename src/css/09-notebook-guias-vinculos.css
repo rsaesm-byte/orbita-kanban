@@ -263,3 +263,8 @@ body.srt-on, body.srt-on * { cursor: grabbing !important; user-select: none; }
 .tr-can .tc-lid { transform-box: fill-box; transform-origin: 0% 100%; animation: trLid 1.9s ease forwards; }
 @keyframes trCan { 0% { opacity: 0; transform: translateY(30px) scale(.7); } 14% { opacity: 1; transform: translateY(0) scale(1); } 66% { transform: rotate(0); } 70% { transform: rotate(-6deg) scale(1.03, .97); } 75% { transform: rotate(5deg); } 80% { transform: rotate(-3deg); } 85% { transform: rotate(0); opacity: 1; } 100% { opacity: 0; transform: translateY(16px) scale(.9); } }
 @keyframes trLid { 0%, 22% { transform: rotate(0); } 32%, 62% { transform: rotate(-58deg) translate(-4px, -6px); } 70%, 100% { transform: rotate(0); } }
+
+/* ===== Fonte única do app (JetBrains Mono) em todos os temas ===== */
+html:root[data-font="mono"], html:root[data-font="mono"][data-skin][data-theme] { --body: "JetBrains Mono", "Cascadia Code", "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace; --display: "JetBrains Mono", "Cascadia Code", "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace; }
+html[data-font="mono"] body, html[data-font="mono"] body :where(*:not(svg, svg *, .nb-open-anim, .nb-open-anim *, .material, .emo, .nb-ico, .nb-icon)) { font-family: "JetBrains Mono", "Cascadia Code", "Cascadia Mono", Consolas, "SF Mono", Menlo, monospace, "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji" !important; letter-spacing: -.01em; }
+html[data-font="mono"] body input, html[data-font="mono"] body textarea, html[data-font="mono"] body select, html[data-font="mono"] body button { font-family: inherit !important; }

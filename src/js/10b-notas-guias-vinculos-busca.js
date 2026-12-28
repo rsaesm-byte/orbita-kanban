@@ -261,3 +261,11 @@ function nbTrashAnim(fromEl, title) {
   document.body.appendChild(o); setTimeout(() => o.remove(), 2000);
 }
 { const _tn = nbTrashNote; nbTrashNote = function (n) { try { const el = n && ($(`.nb-item[data-id="${n.id}"]`) || (NB.sel === n.id ? $(".nb-page") : null)); nbTrashAnim(el, n && nbTitle(n)); } catch {} return _tn.apply(this, arguments); }; }
+
+/* ===== Fonte do app: JetBrains Mono em todos os temas (ou a fonte de cada tema) ===== */
+function applyAppFont() {
+  const f = state.settings.appFont || "mono"; document.documentElement.dataset.font = f;
+  if (f === "mono" && !document.querySelector("link[data-appfont]")) { try { const l = document.createElement("link"); l.rel = "stylesheet"; l.dataset.appfont = "1"; l.href = "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&display=swap"; document.head.appendChild(l); } catch {} }
+}
+{ const _as = applySettings; applySettings = function () { const r = _as.apply(this, arguments); applyAppFont(); return r; }; }
+try { applyAppFont(); } catch {}
