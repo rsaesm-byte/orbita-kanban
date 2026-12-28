@@ -476,3 +476,25 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && GI
   /* no computador: arrastar uma página com a ordem diferente de Manual explica o porquê */
   document.addEventListener("dragstart", e => { const it = e.target.closest && e.target.closest("#nb-items .nb-item"); if (!it) return; if (!nbHier() && nbBook(NB.nb) && NB.sec && !NB.q.trim() && !NB.tag) toast("Para mudar a ordem arrastando, deixe as páginas em ⇅ Manual. Soltar numa seção ou caderno continua movendo a página.", "Usar Manual", () => { state.settings.nbSort = "manual"; save(); render(); }); });
 })();
+
+/* ===== Card aberto no centro, estilo Spotlight (vidro, luz e fundo desfocado) ===== */
+const dCenter = () => (state.settings.dMode || "center") === "center";
+function applyDMode() { document.documentElement.dataset.dmode = dCenter() ? "center" : "side"; }
+{ const _as3 = applySettings; applySettings = function () { const r = _as3.apply(this, arguments); applyDMode(); return r; }; }
+try { applyDMode(); } catch {}
+{ const _rd = renderDrawer; renderDrawer = function () { const r = _rd.apply(this, arguments); const d = $("#layer .drawer"); if (d) d.classList.add("d-task"); return r; }; }
+{ const _ot2 = openTask; openTask = function (id) {
+  const fresh = ui.overlay !== "drawer", src = fresh && $(`.card[data-id="${id}"] .face, .lst-row[data-id="${id}"], [data-id="${id}"].ag-t, .card[data-id="${id}"]`);
+  const sr = src ? src.getBoundingClientRect() : null; const r = _ot2.apply(this, arguments);
+  if (fresh && dCenter() && !matchMedia("(prefers-reduced-motion: reduce)").matches && document.documentElement.dataset.calm !== "on") {
+    const d = $("#layer .drawer"), sc = $("#layer .scrim");
+    if (d) { const dr = d.getBoundingClientRect(); if (sr && sr.width) { d.style.setProperty("--fx", (sr.left + sr.width / 2 - (dr.left + dr.width / 2)) + "px"); d.style.setProperty("--fy", (sr.top + sr.height / 2 - (dr.top + dr.height / 2)) + "px"); d.style.setProperty("--fs", Math.max(.18, Math.min(.9, sr.width / dr.width)).toFixed(3)); }
+      d.classList.remove("enter"); void d.offsetWidth; d.classList.add("sp-in"); if (sc) sc.classList.add("sp-in"); setTimeout(() => { d.classList.remove("sp-in"); if (sc) sc.classList.remove("sp-in"); }, 650); }
+  }
+  return r; }; }
+{ const _cl = closeLayer; closeLayer = function () {
+  const d = $("#layer .drawer.d-task"), sc = $("#layer .scrim");
+  if (d && dCenter() && !matchMedia("(prefers-reduced-motion: reduce)").matches && document.documentElement.dataset.calm !== "on") {
+    try { const g = document.createElement("div"); g.className = "sp-out"; g.setAttribute("aria-hidden", "true"); const cd = d.cloneNode(true), cs = sc ? sc.cloneNode(false) : null; cd.removeAttribute("role"); cd.querySelectorAll("[id]").forEach(x => x.removeAttribute("id")); if (cs) g.appendChild(cs); g.appendChild(cd); document.body.appendChild(g); setTimeout(() => g.remove(), 300); } catch {}
+  }
+  return _cl.apply(this, arguments); }; }

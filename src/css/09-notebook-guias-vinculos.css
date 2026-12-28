@@ -356,3 +356,33 @@ html[data-perf="lite"] .nb-open-anim::after { filter: none; }
 .nb-item.dragging { opacity: .35; }
 .nb-trow[data-sort].srt-drag { opacity: .5; }
 .nb-bk.dropt { box-shadow: 0 0 0 2px var(--accent) !important; }
+
+/* ===== Card no centro (Spotlight + vidro) ===== */
+html[data-dmode="center"] #layer .scrim:has(+ .drawer.d-task), html[data-dmode="center"] .sp-out .scrim {
+  background: radial-gradient(55% 50% at 50% 45%, rgb(255 255 255 / .10), transparent 70%), radial-gradient(120% 90% at 50% 50%, rgb(6 10 22 / .22), rgb(6 10 22 / .5));
+  -webkit-backdrop-filter: blur(16px) saturate(1.35); backdrop-filter: blur(16px) saturate(1.35); }
+html[data-dmode="center"] #layer .drawer.d-task, html[data-dmode="center"] .sp-out .drawer {
+  top: 50%; left: 50%; right: auto; bottom: auto; width: min(max(var(--dw, 780px), 620px), 94vw) !important; height: min(88vh, 940px); transform: translate(-50%, -50%);
+  border: 1px solid rgb(255 255 255 / .26); border-radius: 24px; overflow: hidden; isolation: isolate;
+  background: color-mix(in oklab, var(--surface) 80%, transparent);
+  -webkit-backdrop-filter: blur(30px) saturate(1.7); backdrop-filter: blur(30px) saturate(1.7);
+  box-shadow: 0 50px 120px -30px rgb(0 0 0 / .6), 0 0 0 1px rgb(0 0 0 / .06), inset 0 1px 0 rgb(255 255 255 / .4), inset 0 0 0 1px rgb(255 255 255 / .06); }
+html[data-dmode="center"] #layer .drawer.d-task::before, html[data-dmode="center"] .sp-out .drawer::before { content: ""; position: absolute; inset: 0; left: 0; width: auto; z-index: -1; cursor: default; pointer-events: none;
+  background: radial-gradient(90% 45% at 18% -8%, rgb(255 255 255 / .24), transparent 60%), radial-gradient(60% 40% at 100% 110%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 70%); }
+html[data-dmode="center"] #layer .drawer.d-task .d-head { background: transparent; }
+html[data-dmode="center"] #layer .drawer.d-task.sp-in { animation: spOpen .46s cubic-bezier(.2, .95, .25, 1) both; }
+html[data-dmode="center"] #layer .scrim.sp-in { animation: spScrim .4s ease both; }
+html[data-dmode="center"] #layer .drawer.d-task.sp-in .d-body > * { animation: spItem .4s ease both; }
+html[data-dmode="center"] #layer .drawer.d-task.sp-in .d-body > *:nth-child(2) { animation-delay: .04s; } html[data-dmode="center"] #layer .drawer.d-task.sp-in .d-body > *:nth-child(3) { animation-delay: .08s; } html[data-dmode="center"] #layer .drawer.d-task.sp-in .d-body > *:nth-child(n+4) { animation-delay: .12s; }
+@keyframes spOpen { 0% { transform: translate(calc(-50% + var(--fx, 0px)), calc(-50% + var(--fy, 0px))) scale(var(--fs, .9)); opacity: .3; border-radius: 14px; filter: blur(3px) brightness(1.15); } 55% { opacity: 1; filter: none; } 100% { transform: translate(-50%, -50%) scale(1); opacity: 1; border-radius: 24px; } }
+@keyframes spScrim { from { opacity: 0; -webkit-backdrop-filter: blur(0) saturate(1); backdrop-filter: blur(0) saturate(1); } }
+@keyframes spItem { from { opacity: 0; transform: translateY(8px); } }
+.sp-out { position: fixed; inset: 0; z-index: 105; pointer-events: none; }
+.sp-out .scrim { animation: spScrimOut .28s ease forwards; } .sp-out .drawer { animation: spClose .26s cubic-bezier(.4, 0, .8, .4) forwards; }
+@keyframes spClose { to { transform: translate(-50%, -48%) scale(.94); opacity: 0; filter: blur(2px); } }
+@keyframes spScrimOut { to { opacity: 0; } }
+@media (max-width: 720px) {
+  html[data-dmode="center"] #layer .drawer.d-task, html[data-dmode="center"] .sp-out .drawer { width: calc(100vw - 16px) !important; height: calc(100dvh - 24px); border-radius: 20px; }
+}
+html[data-perf="lite"][data-dmode="center"] #layer .drawer.d-task { background: var(--surface); }
+html[data-perf="lite"][data-dmode="center"] #layer .scrim:has(+ .drawer.d-task) { background: rgb(6 10 22 / .6); }
