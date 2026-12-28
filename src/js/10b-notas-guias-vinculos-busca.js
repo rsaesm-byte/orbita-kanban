@@ -293,7 +293,7 @@ Object.assign(acts, {
     else { it.style.transform = ""; setTimeout(() => { bg.remove(); it.style.transition = ""; }, 230); if (go && dx > 0 && n) { n.fav = !n.fav; save(); setTimeout(() => { const l = $("#nb-items"); if (l) l.innerHTML = nbItems(); const x = $(`.nb-item[data-id="${id}"]`); if (x) { x.classList.add("sw-flash"); setTimeout(() => x.classList.remove("sw-flash"), 700); } }, 240); toast(n.fav ? "Página favoritada ★" : "Tirada dos favoritos"); haptic(12); } }
   };
   document.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") return; const it = e.target.closest && e.target.closest(".nb-item"); if (!it || !it.closest("#nb-items") || e.target.closest(".nb-hov, .nb-pf") || NB.nb === "trash") return; s = { it, x: e.clientX, y: e.clientY, dx: 0, on: false, pid: e.pointerId }; }, true);
-  document.addEventListener("pointermove", e => { if (!s || e.pointerId !== s.pid) return; const dx = e.clientX - s.x, dy = e.clientY - s.y;
+  document.addEventListener("pointermove", e => { if (!s || e.pointerId !== s.pid) return; if (window.__pgDrag) { if (s.on) end(false); else s = null; return; } const dx = e.clientX - s.x, dy = e.clientY - s.y;
     if (!s.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { s = null; return; } if (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(dy) * 1.4) return; s.on = true; const it = s.it, n = nbGet(it.dataset.id), bg = document.createElement("div"); bg.className = "sw-bg"; bg.style.top = it.offsetTop + "px"; bg.style.height = it.offsetHeight + "px"; bg.style.left = it.offsetLeft + "px"; bg.style.width = it.offsetWidth + "px"; bg.innerHTML = `<span class="sw-l">${n && n.fav ? "☆ Tirar dos favoritos" : "★ Favoritar"}</span><span class="sw-r">Apagar 🗑</span>`; it.parentNode.insertBefore(bg, it); s.bg = bg; it.style.transition = "none"; }
     e.preventDefault(); s.dx = dx; const th = TH(s.it), d = Math.max(-s.it.offsetWidth, Math.min(s.it.offsetWidth * .8, dx)); s.it.style.transform = `translateX(${d}px)`;
     s.bg.classList.toggle("l", dx > 0); s.bg.classList.toggle("r", dx < 0); const was = s.bg.classList.contains("go"), now = Math.abs(dx) >= th; s.bg.classList.toggle("go", now); if (now && !was) haptic(8); }, { passive: false });
@@ -439,3 +439,40 @@ Object.assign(acts, {
 });
 /* ao voltar para o app (trocar de aba/abrir o celular), sincroniza em silêncio */
 document.addEventListener("visibilitychange", () => { if (!document.hidden && GIST.cfg && Date.now() - (syncAll.last || 0) > 60000) { syncAll.last = Date.now(); syncAll({ quiet: true }).catch(() => {}); } });
+
+/* ===== Arrastar páginas no celular (segurar ~0,4 s e arrastar) e aviso quando a ordem não é Manual ===== */
+(function () {
+  let s = null, ghost = null, block = false;
+  const clr = () => $$(".dropt, .dropb, .dropa, .dropc").forEach(x => x.classList.remove("dropt", "dropb", "dropa", "dropc"));
+  const begin = () => {
+    s.on = true; window.__pgDrag = true; haptic(15); s.it.classList.add("dragging"); const r = s.it.getBoundingClientRect();
+    ghost = s.it.cloneNode(true); ghost.classList.add("pg-ghost"); ghost.removeAttribute("id"); Object.assign(ghost.style, { position: "fixed", left: r.left + "px", top: r.top + "px", width: r.width + "px", zIndex: 9700, pointerEvents: "none", margin: 0 }); document.body.appendChild(ghost);
+    s.ox = s.x - r.left; s.oy = s.y - r.top; const nv = $(".nb-nav"); if (nv) nv.classList.add("dragging");
+    if (!nbHier() && nbBook(NB.nb) && NB.sec) toast("Para mudar a ordem arrastando, deixe as páginas em ⇅ Manual. Dá para soltar numa seção para mover.", "Usar Manual", () => { state.settings.nbSort = "manual"; save(); render(); });
+  };
+  const end = ok => {
+    if (!s) return; clearTimeout(s.t); const w = s; s = null; if (!w.on) return;
+    if (ghost) ghost.remove(); ghost = null; clr(); w.it.classList.remove("dragging"); const nv = $(".nb-nav"); if (nv) nv.classList.remove("dragging"); clearInterval(w.sc);
+    block = true; setTimeout(() => { block = false; window.__pgDrag = false; }, 80);
+    if (!ok || !w.tg) return; if (w.tg.pg) return nbPgDrop(w.id, w.tg.pg, w.tg.pos);
+    const d = w.tg.d, n = nbGet(w.id); if (!n) return; if (d.trash) nbTrashNote(n); else if (d.fav) { n.fav = true; save(); render(); toast("Página nos favoritos ★"); } else nbMoveTo(w.id, d.nb, d.sec, false);
+  };
+  document.addEventListener("pointerdown", e => { if (e.pointerType === "mouse" || s) return; const it = e.target.closest && e.target.closest("#nb-items .nb-item"); if (!it || it.getAttribute("draggable") !== "true" || e.target.closest(".nb-hov")) return; s = { it, id: it.dataset.id, x: e.clientX, y: e.clientY, pid: e.pointerId, on: false }; s.t = setTimeout(() => { if (s && !s.on) begin(); }, 420); }, true);
+  document.addEventListener("pointermove", e => { if (!s || e.pointerId !== s.pid) return;
+    if (!s.on) { if (Math.hypot(e.clientX - s.x, e.clientY - s.y) > 10) { clearTimeout(s.t); s = null; } return; }
+    e.preventDefault(); s.lx = e.clientX; s.ly = e.clientY; ghost.style.left = (e.clientX - s.ox) + "px"; ghost.style.top = (e.clientY - s.oy) + "px"; clr(); s.tg = null;
+    const L = $("#nb-items"); if (L) { const r = L.getBoundingClientRect(); clearInterval(s.sc); const v = e.clientY < r.top + 50 ? -12 : e.clientY > r.bottom - 50 ? 12 : 0; if (v) s.sc = setInterval(() => { L.scrollTop += v; }, 16); }
+    const el = document.elementFromPoint(e.clientX, e.clientY); if (!el) return;
+    const it = nbHier() && el.closest(".nb-item.pg");
+    if (it && it.dataset.id !== s.id) { const c = nbPgCtx(s.id); if (!(c && c.a.slice(c.i, c.e).some(x => x.id === it.dataset.id))) { const r = it.getBoundingClientRect(), lv = +(getComputedStyle(it).getPropertyValue("--lv") || 0), pos = e.clientY < r.top + r.height / 2 ? "b" : e.clientX > r.left + 70 + lv * 18 ? "c" : "a"; it.classList.add("drop" + pos); s.tg = { pg: it.dataset.id, pos }; } return; }
+    const t = el.closest(".nb-tab[data-act='nbSec'], .nb-row[data-act='nbBook'], .nb-row.sub[data-act='nbSec'], .nb-chip[data-act='nbSec'], .nb-bk[data-act='nbBook']");
+    if (t) { const d = t.classList.contains("nb-bk") ? (nbBook(t.dataset.id) ? { nb: t.dataset.id, sec: "" } : t.dataset.id === "trash" ? { trash: 1 } : t.dataset.id === "fav" ? { fav: 1 } : null) : nbDropTarget(t); if (d) { t.classList.add("dropt"); s.tg = { d }; } }
+  }, { passive: false });
+  document.addEventListener("pointerup", e => { if (s && e.pointerId === s.pid) end(true); }, true);
+  document.addEventListener("pointercancel", e => { if (s && e.pointerId === s.pid) end(false); }, true);
+  document.addEventListener("touchmove", e => { if (s && s.on) e.preventDefault(); }, { passive: false });
+  document.addEventListener("contextmenu", e => { if (s) e.preventDefault(); }, true);
+  document.addEventListener("click", e => { if (block) { e.preventDefault(); e.stopPropagation(); } }, true);
+  /* no computador: arrastar uma página com a ordem diferente de Manual explica o porquê */
+  document.addEventListener("dragstart", e => { const it = e.target.closest && e.target.closest("#nb-items .nb-item"); if (!it) return; if (!nbHier() && nbBook(NB.nb) && NB.sec && !NB.q.trim() && !NB.tag) toast("Para mudar a ordem arrastando, deixe as páginas em ⇅ Manual. Soltar numa seção ou caderno continua movendo a página.", "Usar Manual", () => { state.settings.nbSort = "manual"; save(); render(); }); });
+})();

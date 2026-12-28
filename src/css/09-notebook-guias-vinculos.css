@@ -351,3 +351,8 @@ html[data-perf="lite"] .nb-open-anim::before { display: none; }
 html[data-perf="lite"] .nb-open-anim::after { filter: none; }
 .set-go .set-sync { border-color: color-mix(in oklab, var(--accent) 50%, var(--line)); background: linear-gradient(135deg, var(--accent-soft), var(--surface2)); }
 .set-go button.busy span { display: inline-block; animation: spinSync 1s linear infinite; } @keyframes spinSync { to { transform: rotate(360deg); } }
+/* arrastar páginas no celular */
+.pg-ghost { opacity: .92; transform: scale(1.03) rotate(-1deg); box-shadow: 0 18px 40px -12px rgb(0 0 0 / .5), 0 0 0 2px var(--accent) !important; border-radius: 12px; background: var(--surface) !important; transition: none !important; }
+.nb-item.dragging { opacity: .35; }
+.nb-trow[data-sort].srt-drag { opacity: .5; }
+.nb-bk.dropt { box-shadow: 0 0 0 2px var(--accent) !important; }
