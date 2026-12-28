@@ -482,19 +482,28 @@ const dCenter = () => (state.settings.dMode || "center") === "center";
 function applyDMode() { document.documentElement.dataset.dmode = dCenter() ? "center" : "side"; }
 { const _as3 = applySettings; applySettings = function () { const r = _as3.apply(this, arguments); applyDMode(); return r; }; }
 try { applyDMode(); } catch {}
-{ const _rd = renderDrawer; renderDrawer = function () { const r = _rd.apply(this, arguments); const d = $("#layer .drawer"); if (d) d.classList.add("d-task"); return r; }; }
+let SP = null;
+{ const _rd = renderDrawer; renderDrawer = function () { const r = _rd.apply(this, arguments); const d = $("#layer .drawer"); if (d) { d.classList.add("d-task"); if (dCenter()) d.classList.remove("enter");
+  if (SP && Date.now() < SP.until && d !== SP.el) { const el = Date.now() - SP.t0; Object.entries(SP.vars).forEach(([k, v]) => d.style.setProperty(k, v)); d.style.animationDelay = -el + "ms"; d.classList.add("sp-in"); SP.el = d; } } return r; }; }
 { const _ot2 = openTask; openTask = function (id) {
   const fresh = ui.overlay !== "drawer", src = fresh && $(`.card[data-id="${id}"] .face, .lst-row[data-id="${id}"], [data-id="${id}"].ag-t, .card[data-id="${id}"]`);
   const sr = src ? src.getBoundingClientRect() : null; const r = _ot2.apply(this, arguments);
   if (fresh && dCenter() && !matchMedia("(prefers-reduced-motion: reduce)").matches && document.documentElement.dataset.calm !== "on") {
     const d = $("#layer .drawer"), sc = $("#layer .scrim");
     if (d) { const dr = d.getBoundingClientRect(); if (sr && sr.width) { d.style.setProperty("--fx", (sr.left + sr.width / 2 - (dr.left + dr.width / 2)) + "px"); d.style.setProperty("--fy", (sr.top + sr.height / 2 - (dr.top + dr.height / 2)) + "px"); d.style.setProperty("--fs", Math.max(.18, Math.min(.9, sr.width / dr.width)).toFixed(3)); }
-      d.classList.remove("enter"); void d.offsetWidth; d.classList.add("sp-in"); if (sc) sc.classList.add("sp-in"); setTimeout(() => { d.classList.remove("sp-in"); if (sc) sc.classList.remove("sp-in"); }, 650); }
+      d.classList.remove("enter"); void d.offsetWidth; d.classList.add("sp-in"); if (sc) sc.classList.add("sp-in"); SP = { t0: Date.now(), until: Date.now() + 460, el: d, vars: { "--fx": d.style.getPropertyValue("--fx"), "--fy": d.style.getPropertyValue("--fy"), "--fs": d.style.getPropertyValue("--fs") } };
+      setTimeout(() => { $$("#layer .sp-in").forEach(x => { x.classList.remove("sp-in"); x.style.animationDelay = ""; }); SP = null; }, 650); }
   }
   return r; }; }
 { const _cl = closeLayer; closeLayer = function () {
   const d = $("#layer .drawer.d-task"), sc = $("#layer .scrim");
   if (d && dCenter() && !matchMedia("(prefers-reduced-motion: reduce)").matches && document.documentElement.dataset.calm !== "on") {
-    try { const g = document.createElement("div"); g.className = "sp-out"; g.setAttribute("aria-hidden", "true"); const cd = d.cloneNode(true), cs = sc ? sc.cloneNode(false) : null; cd.removeAttribute("role"); cd.querySelectorAll("[id]").forEach(x => x.removeAttribute("id")); if (cs) g.appendChild(cs); g.appendChild(cd); document.body.appendChild(g); setTimeout(() => g.remove(), 300); } catch {}
+    try { const id = ui.drawer, dr = d.getBoundingClientRect(), g = document.createElement("div"); g.className = "sp-out"; g.setAttribute("aria-hidden", "true"); const cd = d.cloneNode(true), cs = sc ? sc.cloneNode(false) : null; cd.removeAttribute("role"); cd.classList.remove("sp-in"); cd.querySelectorAll("[id]").forEach(x => x.removeAttribute("id")); if (cs) { cs.classList.remove("sp-in"); g.appendChild(cs); } g.appendChild(cd);
+      const src = id && $(`.card[data-id="${id}"] .face, .lst-row[data-id="${id}"], .card[data-id="${id}"]`), sr = src && src.getBoundingClientRect(), vis = sr && sr.width && sr.bottom > 0 && sr.top < innerHeight && sr.right > 0 && sr.left < innerWidth;
+      if (vis) { cd.style.setProperty("--fx", (sr.left + sr.width / 2 - (dr.left + dr.width / 2)) + "px"); cd.style.setProperty("--fy", (sr.top + sr.height / 2 - (dr.top + dr.height / 2)) + "px"); cd.style.setProperty("--fs", Math.max(.18, Math.min(.9, sr.width / dr.width)).toFixed(3)); g.classList.add("to-card"); src.closest(".card, .lst-row") && src.closest(".card, .lst-row").classList.add("sp-land"); setTimeout(() => { const c = $(`.sp-land`); if (c) c.classList.remove("sp-land"); }, 900); }
+      document.body.appendChild(g); setTimeout(() => g.remove(), vis ? 460 : 300); } catch {}
   }
   return _cl.apply(this, arguments); }; }
+/* atalhos que guardavam a função antiga: passam a usar as versões novas */
+acts.close = function () { return closeLayer.apply(this, arguments); };
+acts.palette = function () { return openPalette.apply(this, arguments); };
