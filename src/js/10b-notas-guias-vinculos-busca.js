@@ -280,3 +280,23 @@ Object.assign(acts, {
     const t = addTask(colId, Object.assign({ title, priority: pr }, tk ? { ticket: tk } : {})); if (n) { n.task = t.id; n.updated = Date.now(); }
     const bd = state.boards.find(b => b.id === (col(colId) || {}).board); lkClose(); save(); render(); toast("Card criado em " + (bd ? bd.name : "quadro") + " › " + ((col(colId) || {}).name || "") + " e vinculado", "Abrir", () => openTask(t.id)); haptic(10); }
 });
+
+/* ===== Deslizar na lista de páginas: → favoritar · ← apagar (toque) ===== */
+(function () {
+  let s = null, block = false;
+  const TH = el => Math.min(130, el.offsetWidth * .34);
+  const end = (commit) => {
+    if (!s) return; const { it, bg, dx } = s, id = it.dataset.id, n = nbGet(id), go = commit && Math.abs(dx) >= TH(it);
+    it.style.transition = "transform .22s ease"; s = null;
+    if (go && dx < 0 && n) { it.style.transform = "translateX(-110%)"; setTimeout(() => { it.style.transition = "none"; it.style.transform = ""; bg.remove(); nbTrashNote(n); }, 200); }
+    else { it.style.transform = ""; setTimeout(() => { bg.remove(); it.style.transition = ""; }, 230); if (go && dx > 0 && n) { n.fav = !n.fav; save(); setTimeout(() => { const l = $("#nb-items"); if (l) l.innerHTML = nbItems(); const x = $(`.nb-item[data-id="${id}"]`); if (x) { x.classList.add("sw-flash"); setTimeout(() => x.classList.remove("sw-flash"), 700); } }, 240); toast(n.fav ? "Página favoritada ★" : "Tirada dos favoritos"); haptic(12); } }
+  };
+  document.addEventListener("pointerdown", e => { if (e.pointerType === "mouse") return; const it = e.target.closest && e.target.closest(".nb-item"); if (!it || !it.closest("#nb-items") || e.target.closest(".nb-hov, .nb-pf") || NB.nb === "trash") return; s = { it, x: e.clientX, y: e.clientY, dx: 0, on: false, pid: e.pointerId }; }, true);
+  document.addEventListener("pointermove", e => { if (!s || e.pointerId !== s.pid) return; const dx = e.clientX - s.x, dy = e.clientY - s.y;
+    if (!s.on) { if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx)) { s = null; return; } if (Math.abs(dx) < 14 || Math.abs(dx) < Math.abs(dy) * 1.4) return; s.on = true; const it = s.it, n = nbGet(it.dataset.id), bg = document.createElement("div"); bg.className = "sw-bg"; bg.style.top = it.offsetTop + "px"; bg.style.height = it.offsetHeight + "px"; bg.style.left = it.offsetLeft + "px"; bg.style.width = it.offsetWidth + "px"; bg.innerHTML = `<span class="sw-l">${n && n.fav ? "☆ Tirar dos favoritos" : "★ Favoritar"}</span><span class="sw-r">Apagar 🗑</span>`; it.parentNode.insertBefore(bg, it); s.bg = bg; it.style.transition = "none"; }
+    e.preventDefault(); s.dx = dx; const th = TH(s.it), d = Math.max(-s.it.offsetWidth, Math.min(s.it.offsetWidth * .8, dx)); s.it.style.transform = `translateX(${d}px)`;
+    s.bg.classList.toggle("l", dx > 0); s.bg.classList.toggle("r", dx < 0); const was = s.bg.classList.contains("go"), now = Math.abs(dx) >= th; s.bg.classList.toggle("go", now); if (now && !was) haptic(8); }, { passive: false });
+  document.addEventListener("pointerup", e => { if (!s || e.pointerId !== s.pid) return; if (s.on) { block = true; setTimeout(() => { block = false; }, 80); end(true); } else s = null; }, true);
+  document.addEventListener("pointercancel", () => { if (s && s.on) end(false); else s = null; }, true);
+  document.addEventListener("click", e => { if (block) { e.preventDefault(); e.stopPropagation(); } }, true);
+})();
