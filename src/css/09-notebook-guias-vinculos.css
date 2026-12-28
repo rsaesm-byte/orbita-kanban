@@ -349,3 +349,5 @@ html[data-perf="lite"] *, html[data-perf="lite"] *::before, html[data-perf="lite
 html[data-perf="lite"] .col, html[data-perf="lite"] .card .face, html[data-perf="lite"] .top, html[data-perf="lite"] .bnav { transition-duration: .12s !important; }
 html[data-perf="lite"] .nb-open-anim::before { display: none; }
 html[data-perf="lite"] .nb-open-anim::after { filter: none; }
+.set-go .set-sync { border-color: color-mix(in oklab, var(--accent) 50%, var(--line)); background: linear-gradient(135deg, var(--accent-soft), var(--surface2)); }
+.set-go button.busy span { display: inline-block; animation: spinSync 1s linear infinite; } @keyframes spinSync { to { transform: rotate(360deg); } }

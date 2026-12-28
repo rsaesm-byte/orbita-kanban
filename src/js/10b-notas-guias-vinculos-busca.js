@@ -147,6 +147,7 @@ palItems = function (q) {
       APP_ICONS.filter(([id, n]) => (wantI || iq.length > 2) && fuzzy(iq, norm(n)) > (wantI ? 0 : 30)).slice(0, wantI ? 10 : 2).forEach(([id, n]) => cmds.push({ n: "Ícone do app: " + n, e: "🖼", d: (state.settings.appIcon || "orbita") === id ? "Em uso" : "Trocar agora", run: () => { state.settings.appIcon = id; save(); applyIcon(); toast("Ícone: " + n); } }));
     }
     cmds.push({ n: nbLayTabs() ? "Notebook: usar painel lateral" : "Notebook: usar guias horizontais (OneNote)", e: "📓", run: () => { state.settings.nbLay = nbLayTabs() ? "side" : "tabs"; save(); if (ui.view !== "notas") location.hash = "notas"; else render(); } });
+    cmds.push({ n: "Sincronizar tudo agora", e: "☁️", d: "Salva e sincroniza com o GitHub e o arquivo", run: () => acts.syncAllNow() }, { n: "Sincronizar e atualizar o app", e: "⟳", d: "Sincroniza tudo e baixa a versão mais nova", run: () => acts.appUpdate($("#btn-upd")) });
     cmds.push({ n: "Abrir Relatórios", e: "📊", run: () => { location.hash = "relatorios"; } }, { n: "Abrir Manual do Usuário", e: "📘", run: () => { location.hash = "manual"; } });
     if (ui.view === "notas" && nbGet(NB.sel)) cmds.push({ n: "Vincular a página aberta a um card", e: "🔗", run: () => lkOpen("task", NB.sel) });
     if (ui.drawer && task(ui.drawer)) cmds.push({ n: "Vincular uma página a este card", e: "🔗", run: () => lkOpen("note", ui.drawer) });
@@ -419,3 +420,22 @@ function perfMode() { const p = state.settings.perf || "auto"; if (p !== "auto")
 function applyPerf() { document.documentElement.dataset.perf = perfMode(); }
 { const _as2 = applySettings; applySettings = function () { const r = _as2.apply(this, arguments); applyPerf(); return r; }; }
 try { applyPerf(); } catch {}
+
+/* ===== Sincronizar tudo (antes de atualizar o app, no puxar para baixo e nas Configurações) ===== */
+const withTimeout = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("tempo")), ms))]);
+async function syncAll(opts = {}) {
+  const res = { file: null, gist: null }, say = m => { if (!opts.quiet) toast(m); };
+  try { persistFlush(); await persistir(); } catch {}
+  if (typeof handle !== "undefined" && handle) { say("Sincronizando o arquivo de dados…"); try { await withTimeout(gravarArquivo(), 10000); res.file = true; } catch { res.file = false; } }
+  if (GIST.cfg && navigator.onLine !== false) { say("Sincronizando com o GitHub…"); setSync("busy"); try { await withTimeout(gistSync(), 15000); setSync("cloud"); res.gist = true; } catch (e) { setSync("err"); res.gist = false; try { gistErr(e); } catch {} } }
+  try { remCheck(); } catch {} try { refresh(); } catch {}
+  return res;
+}
+function syncMsg(r) { const p = []; if (r.gist === true) p.push("GitHub ✓"); if (r.gist === false) p.push("GitHub ✗ (sem conexão ou token)"); if (r.file === true) p.push("arquivo ✓"); if (r.file === false) p.push("arquivo ✗"); return "Tudo salvo neste aparelho" + (p.length ? " · " + p.join(" · ") : ""); }
+{ const _au = acts.appUpdate; acts.appUpdate = async function (el) { if (el && el.classList) el.classList.add("busy"); const r = await syncAll(); toast(syncMsg(r) + " · atualizando o app…"); await new Promise(z => setTimeout(z, 500)); return _au.call(this, el); }; }
+Object.assign(acts, {
+  syncAllNow: async el => { if (el && el.classList) el.classList.add("busy"); const r = await syncAll(); if (el && el.classList) el.classList.remove("busy"); try { await updCheck(true); } catch {} toast(syncMsg(r)); },
+  syncAndUpdate: el => { closeLayer(); acts.appUpdate($("#btn-upd")); }
+});
+/* ao voltar para o app (trocar de aba/abrir o celular), sincroniza em silêncio */
+document.addEventListener("visibilitychange", () => { if (!document.hidden && GIST.cfg && Date.now() - (syncAll.last || 0) > 60000) { syncAll.last = Date.now(); syncAll({ quiet: true }).catch(() => {}); } });
