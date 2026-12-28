@@ -31,7 +31,7 @@ window.addEventListener("hashchange", route);
   const stop = () => { cancelAnimationFrame(raf); raf = 0; if (cv) { cv.remove(); cv = null; } mode = ""; };
   const start = light => {
     stop(); mode = light ? "l" : "d"; cv = document.createElement("canvas"); cv.id = "mx-rain"; cv.setAttribute("aria-hidden", "true"); document.body.prepend(cv);
-    const ctx = cv.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 1.5), fs = innerWidth < 600 ? 14 : 17, BG = light ? "246,247,245" : "0,0,0";
+    const ctx = cv.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 1), fs = innerWidth < 600 ? 14 : 17, BG = light ? "246,247,245" : "0,0,0";
     let W = 0, H = 0;
     const size = () => { W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.fillStyle = `rgb(${BG})`; ctx.fillRect(0, 0, W, H); ctx.font = `${fs}px "Share Tech Mono", "MS Gothic", monospace`; ctx.textBaseline = "top"; cols = Array.from({ length: Math.ceil(W / fs) }, () => ({ y: -Math.random() * H / fs * 1.5, v: .35 + Math.random() * .75, c: pick() })); };
     const step = () => {
@@ -502,10 +502,10 @@ export function agendar(token, gistId) {
       let c2 = null, x2 = null, ctex = null, cst = {}; if (S.cvs) { c2 = document.createElement("canvas"); x2 = c2.getContext("2d"); ctex = gl.createTexture(); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, ctex); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.LINEAR)); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE)); gl.uniform1i(gl.getUniformLocation(P, "S3"), 3); CVS[S.cvs].init(cst); }
       texs.forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(gl.getUniformLocation(P, "S" + i), i); });
       const motion = fxOn(), t0 = performance.now() - 40000; let lt = 0;
-      const size = () => { const big = innerWidth * innerHeight > 1.6e6, sc = Math.min(devicePixelRatio || 1, big ? 1 : 1.5); cv.width = Math.round(innerWidth * sc); cv.height = Math.round(innerHeight * sc); gl.viewport(0, 0, cv.width, cv.height); };
+      let q = 1, fq = 0, fs = 0; const lite = () => document.documentElement.dataset.perf === "lite"; const size = () => { const big = innerWidth * innerHeight > 1.6e6, sc = Math.min(devicePixelRatio || 1, 1) * (big ? .6 : .75) * (lite() ? .8 : 1) * q; cv.width = Math.max(160, Math.round(innerWidth * sc)); cv.height = Math.max(120, Math.round(innerHeight * sc)); gl.viewport(0, 0, cv.width, cv.height); };
       const draw = now => { const tt = (now - t0) / 1000; if (c2) { if (c2.width !== cv.width || c2.height !== cv.height) { c2.width = cv.width; c2.height = cv.height; cst._w = 0; } if (!cst._w) { cst._w = 1; const N = CVS[S.cvs].warm || 0, b = motion ? tt - 40 : 30; for (let k = N; k > 0; k--) CVS[S.cvs].draw(x2, c2.width, c2.height, b - k / 30, cst); } CVS[S.cvs].draw(x2, c2.width, c2.height, motion ? tt - 40 : 30, cst); gl.activeTexture(gl.TEXTURE3); gl.bindTexture(gl.TEXTURE_2D, ctex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c2); } gl.uniform2f(uR, cv.width, cv.height); gl.uniform1f(uT, tt); gl.drawArrays(gl.TRIANGLES, 0, 3); };
       size(); cv._size = () => { size(); draw(performance.now()); };
-      const loop = now => { if (!cv) return; raf = requestAnimationFrame(loop); if (document.hidden || now - lt < 33) return; lt = now; draw(now); };
+      const loop = now => { if (!cv) return; raf = requestAnimationFrame(loop); const tg = lite() ? 42 : 33; if (document.hidden || now - lt < tg) return; const gap = lt ? now - lt : tg; lt = now; const a = performance.now(); draw(now); fs += Math.max(performance.now() - a, gap - tg); if (++fq === 45) { if (fs / 45 > 16 && q > .5) { q *= .8; size(); } fq = 0; fs = 0; } };
       if (motion) raf = requestAnimationFrame(loop); else draw(performance.now());
       cv.addEventListener("webglcontextlost", e => { e.preventDefault(); const k = on; stop(); setTimeout(() => { if (document.documentElement.getAttribute("data-skin") === k) start(k); }, 500); });
     } catch (e) { console.warn("fundo WebGL", e); cv.classList.add("nogl"); }

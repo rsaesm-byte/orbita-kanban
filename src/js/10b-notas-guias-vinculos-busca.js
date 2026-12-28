@@ -31,10 +31,10 @@ function nbBookAnim() {
   const d = new Date(), dt = d.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }), wd = d.toLocaleDateString("pt-BR", { weekday: "long" }).replace(/-feira$/, "");
   const bk = nbLastBook(), hand = wd.charAt(0).toUpperCase() + wd.slice(1) + ", " + d.getDate() + " de " + d.toLocaleDateString("pt-BR", { month: "long" });
   o.innerHTML = `<div class="nboa-book"><div class="nboa-back"></div><div class="nboa-pages"><b>${bk ? esc(bk.icon + " " + bk.name) : "Notebook"}</b><div class="nboa-write"><span class="nboa-hand">${esc(hand)}</span><span class="nboa-pen"><span class="nboa-penw">${NB_PEN}</span></span></div></div><div class="nboa-flip"></div><div class="nboa-flip f2"></div><div class="nboa-flip f3"></div><div class="nboa-cover"><div class="nboa-front"><span class="nboa-emb">📓</span><b>${esc((state.settings.nbCoverT ?? "Notebook").trim())}</b>${(state.settings.nbCoverS || "").trim() ? `<small>${esc(state.settings.nbCoverS.trim())}</small>` : ""}<span class="nboa-strap"></span><span class="nboa-rib"></span></div><div class="nboa-in"></div></div></div>`;
-  document.body.appendChild(o); o.addEventListener("click", () => o.remove()); setTimeout(() => o.remove(), 3150);
+  document.body.appendChild(o); o.addEventListener("click", () => o.remove()); setTimeout(() => o.remove(), 1760);
 }
 /* letra de mão para a caneta (se estiver online; sem internet usa a cursiva do sistema) */
-try { if (!document.querySelector('link[data-nbhand]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.dataset.nbhand = "1"; l.href = "https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap"; document.head.appendChild(l); } } catch {}
+(window.requestIdleCallback || (f => setTimeout(f, 2500)))(() => { try { if (!document.querySelector('link[data-nbhand]')) { const l = document.createElement("link"); l.rel = "stylesheet"; l.dataset.nbhand = "1"; l.href = "https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&display=swap"; document.head.appendChild(l); } } catch {} });
 { const _rn = renderNotes; renderNotes = function () { const enter = nbPrevV !== "notas"; if (enter && !renderNotes.once) { renderNotes.once = true; const lb = state.settings.nbLastBook; if (lb && nbBook(lb) && NB.nb === "all" && !NB.sel) { NB.nb = lb; NB.sec = ""; } } _rn(); const tp = $(".nb-top"), nb = $(".nb"); if (tp && nb) nb.style.setProperty("--nbtop", tp.offsetHeight + "px"); if (enter) nbBookAnim(); }; }
 { const _rv = renderView; renderView = function () { _rv(); nbPrevV = ui.view; }; }
 
@@ -261,7 +261,7 @@ function nbTrashAnim(fromEl, title) {
   const o = document.createElement("div"); o.className = "tr-anim"; o.setAttribute("aria-hidden", "true");
   o.style.cssText = `--px:${x}px;--py:${y}px;--pw:${w}px;--ph:${h}px;--bx:${bx}px;--by:${by}px;--dx:${tx - bx}px;--dy:${ty - by}px;--cx:${cx}px;--cy:${cy}px;--cw:${cw}px;--up:${-Math.max(90, Math.min(220, Math.abs(tx - bx) * .35 + 60))}px`;
   o.innerHTML = `<div class="tr-paper"><b>${esc(title || "Página")}</b><i></i><i></i><i></i><i></i></div><div class="tr-fx"><div class="tr-fy"><div class="tr-ball">${NB_BALL}</div></div></div><div class="tr-can">${NB_CAN}</div>`;
-  document.body.appendChild(o); setTimeout(() => o.remove(), 2000);
+  document.body.appendChild(o); setTimeout(() => o.remove(), 1320);
 }
 { const _tn = nbTrashNote; nbTrashNote = function (n) { try { const el = n && ($(`.nb-item[data-id="${n.id}"]`) || (NB.sel === n.id ? $(".nb-page") : null)); nbTrashAnim(el, n && nbTitle(n)); } catch {} return _tn.apply(this, arguments); }; }
 
@@ -413,3 +413,9 @@ function palAlt(e) {
   return extra.length ? (k ? extra.concat(out) : out.slice(0, out.findIndex(x => x.sec !== "Recentes") < 0 ? out.length : out.findIndex(x => x.sec !== "Recentes")).concat(extra, out.filter(x => x.sec !== "Recentes"))) : out;
 }; }
 { const _rp = renderPal; renderPal = function () { _rp.apply(this, arguments); const f = $(".pal-foot"), it = ui.pal && ui.pal.items[ui.pal.i]; if (!f) return; let h = $(".pal-acts", f); if (it && it.t) { const lk = nbNotesOf(it.t.id).length; const html = `<span class="pal-acts"><kbd>Alt</kbd>+<kbd>↩</kbd> ${isDone(it.t) ? "reabrir" : "concluir"} · <kbd>Shift</kbd>+<kbd>↩</kbd> ${lk ? "abrir página ligada" : "criar página ligada"}</span>`; if (h) h.outerHTML = html; else f.insertAdjacentHTML("afterbegin", html); } else if (h) h.remove(); }; }
+
+/* ===== Desempenho: automático (leve em aparelhos simples), máximo leve ou máxima qualidade ===== */
+function perfMode() { const p = state.settings.perf || "auto"; if (p !== "auto") return p; const n = navigator.hardwareConcurrency || 4, m = navigator.deviceMemory || 4, coarse = matchMedia("(pointer: coarse)").matches; return (n <= 4 || m <= 4 || (coarse && innerWidth < 900)) ? "lite" : "full"; }
+function applyPerf() { document.documentElement.dataset.perf = perfMode(); }
+{ const _as2 = applySettings; applySettings = function () { const r = _as2.apply(this, arguments); applyPerf(); return r; }; }
+try { applyPerf(); } catch {}
