@@ -1889,7 +1889,7 @@ body:has(.modal.lk-modal) .toasts { display: none; }
 @keyframes colFlash { 0%, 100% { box-shadow: none; } 25%, 60% { box-shadow: 0 0 0 3px var(--accent); } }
 
 /* ===== Animação: diário abrindo em tela inteira ===== */
-.nb-open-anim { --bh: min(74vh, 620px, 118vw); --bw: calc(var(--bh) * .72); position: fixed; inset: 0; z-index: 9500; display: grid; place-items: center; pointer-events: auto; perspective: 2200px; overflow: hidden;
+.nb-open-anim { --bh: min(74vh, 620px, 62vw); --bw: calc(var(--bh) * .72); --sh: calc(var(--bw) / 2); position: fixed; inset: 0; z-index: 9500; display: grid; place-items: center; pointer-events: auto; perspective: 2200px; overflow: hidden;
   background: radial-gradient(ellipse at 50% 45%, #3a2a1f 0, #1d140e 55%, #0c0806 100%); animation: nboaBg 3.1s ease forwards; }
 .nb-open-anim::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(92deg, rgb(255 255 255 / .018) 0 3px, transparent 3px 11px), radial-gradient(ellipse at 50% 120%, rgb(255 190 120 / .14), transparent 60%); }
 .nb-open-anim::after { content: ""; position: absolute; left: 50%; top: 50%; width: calc(var(--bw) * 2.6); height: calc(var(--bh) * .5); transform: translate(-50%, 40%); border-radius: 50%; background: radial-gradient(rgb(0 0 0 / .55), transparent 70%); filter: blur(10px); animation: nboaShadow 3.1s ease forwards; }
@@ -1912,7 +1912,7 @@ body:has(.modal.lk-modal) .toasts { display: none; }
 @keyframes nboaOpen { 0%, 11% { transform: rotateY(0); } 39%, 100% { transform: rotateY(-178deg); } }
 @keyframes nboaFlip { 0%, 15% { transform: rotateY(0); opacity: 1; } 44% { transform: rotateY(-178deg); opacity: 1; } 47%, 100% { transform: rotateY(-178deg); opacity: 0; } }
 @keyframes nboaWrite { from { transform: scaleX(0); } }
-@keyframes nboaZoom { 0% { transform: translateX(0) scale(.6) rotateX(18deg); opacity: 0; } 11% { transform: translateX(0) scale(1) rotateX(0); opacity: 1; } 38% { transform: translateX(calc(var(--bw) / 2)) scale(1); opacity: 1; } 84% { transform: translateX(calc(var(--bw) / 2)) scale(1.03); opacity: 1; } 100% { transform: translateX(calc(var(--bw) / 2)) scale(3.2); opacity: 0; } }
+@keyframes nboaZoom { 0% { transform: translateX(0) scale(.6) rotateX(18deg); opacity: 0; } 11% { transform: translateX(0) scale(1) rotateX(0); opacity: 1; } 38% { transform: translateX(var(--sh)) scale(1); opacity: 1; } 84% { transform: translateX(var(--sh)) scale(1.03); opacity: 1; } 100% { transform: translateX(var(--sh)) scale(3.2); opacity: 0; } }
 @keyframes nboaShadow { 0%, 10% { opacity: 0; } 18%, 82% { opacity: 1; } 100% { opacity: 0; } }
 @keyframes nboaBg { 0%, 86% { opacity: 1; } 100% { opacity: 0; } }
 /* caneta escrevendo a data */
@@ -2101,6 +2101,45 @@ html[data-font="mono"] body input, html[data-font="mono"] body textarea, html[da
 .sw-bg.go span { opacity: 1; transform: scale(1.12); }
 .nb-item.sw-flash { animation: swFlash .7s ease; }
 @keyframes swFlash { 30% { box-shadow: 0 0 0 3px #e8b730; } }
+
+/* ===== Lembretes ===== */
+.d-rem { margin: 0 0 12px; }
+.rem-panel { display: grid; gap: 8px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface2); }
+.rem-panel.on { border-color: color-mix(in oklab, #e8b730 55%, var(--line)); background: color-mix(in oklab, #e8b730 8%, var(--surface2)); }
+.rem-cur { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 13.5px; } .rem-cur.done { color: var(--ink3); font-weight: 600; }
+.rem-cur .btn { margin-left: auto; }
+.rem-q { display: flex; flex-wrap: wrap; gap: 6px; } .rem-q .chip { font-size: 12px; padding: 4px 10px; }
+.rem-dt { display: grid; gap: 4px; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--ink3); } .rem-dt .inp { text-transform: none; letter-spacing: 0; font-weight: 400; max-width: 260px; }
+.rem-cal { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding-top: 6px; border-top: 1px dashed var(--line); } .rem-cal .meta { flex: 1 1 100%; font-size: 12px; }
+.rempop { position: fixed; z-index: 9450; width: min(360px, 94vw); display: grid; gap: 8px; padding: 12px; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 18px 40px -14px rgb(0 0 0 / .55); animation: lkIn .16s ease; }
+.rempop .rem-panel { border: 0; padding: 0; background: none; }
+.rem-ph { display: flex; align-items: center; justify-content: space-between; }
+.nb-rembtn { padding: 2px 8px; font-size: 12px; } .nb-rembtn.on { color: #b8860b; border-color: #e8b730; background: color-mix(in oklab, #e8b730 12%, transparent); font-weight: 700; }
+.c-rem { display: inline-flex; align-items: center; gap: 3px; font-size: 11px; font-weight: 700; color: #b8860b; background: color-mix(in oklab, #e8b730 14%, transparent); border-radius: 999px; padding: 2px 8px; margin: 0 4px 4px 0; }
+
+/* ===== Celular: animação, guias, seletor de visualização e tela de edição ===== */
+@media (max-width: 760px) {
+  .nb-open-anim { --bh: min(66vh, 122vw); --sh: 0px; }
+  .nb-tb2 { flex-wrap: wrap; row-gap: 6px; padding: 8px 10px 4px; }
+  .nb-tb2 > .btn.nb-ib { order: 0; }
+  .nb-tb2 .nb-books { order: 1; flex: 1 1 calc(100% - 48px); }
+  .nb-tb2 > .spacer { display: none; }
+  .nb-tb2 > .nb-sort { order: 2; }
+  .nb-tb2 > .nb-lay { order: 3; margin-left: auto; }
+  .nb.lay-tabs[data-pane="edit"] .nb-top { display: none; }
+  .nb.lay-tabs[data-pane="edit"] .nb-main { grid-row: 1 / -1; }
+  .nb-list > .nb-lay { margin: 0 10px 6px; padding: 4px 6px; flex-wrap: nowrap; }
+  .nb-list > .nb-lay .nb-lay-l { display: none; }
+  .nb-list > .nb-lay .nb-lay-seg { flex: 1 1 auto; }
+  .nb-lay-seg button { padding: 5px 6px; font-size: 12px; }
+  .nb-title { font-size: 21px !important; }
+  .nb-head { gap: 8px; }
+  .nb-card { padding: 9px 10px 10px; } .nbc-tt b { font-size: 15px; }
+  .nb-subband .nb-subl { min-width: 0 !important; font-size: 10px; }
+  .nb-subrow { flex-wrap: wrap; row-gap: 4px; } .nb-subtabs { flex: 1 1 100%; }
+  .rem-dt .inp { max-width: none; }
+}
+.pal-acts { flex: 1 1 100%; font-size: 11.5px; color: var(--ink2); } .pal-acts kbd { font-size: 10.5px; }
 
 </style>
 <style id="skin-live"></style><template id="skin-css"><style data-sk="oceano">html:root[data-skin="oceano"][data-theme] { --bg: #0b0f17; --bg2: #0f1520; --surface: #151c2a; --surface2: #1b2434; --ink: #e8edf6; --ink2: #a7b3c6; --ink3: #74829a; --line: #26324a; --edge: #05070c;
@@ -2758,7 +2797,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261227.2153";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261227.2227";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -3597,7 +3636,7 @@ function cardHTML(t, j) {
       ${t.block && !done ? `<span title="Bloco reservado no calendário">${ic("cal")}${t.block.d.slice(8)}/${t.block.d.slice(5, 7)} ${t.block.s}</span>` : ""}${t.rep && !done ? `<span class="repb" title="Repete: ${esc(repLabel(t.rep))}">↻ ${esc(repLabel(t.rep))}</span>` : ""}`;
   return `<article class="card p${t.priority}${ui.flipped.has(t.id) ? " flipped" : ""}${done ? " done" : ""}${done && ui.doneOpen === t.id ? " done-open" : ""}${run ? " running" : ""}${di && di.ms < 0 && !done ? " late" : ""}" data-id="${t.id}" style="--j:${j || 0};--p:${t.priority}" tabindex="0" aria-label="${esc(t.title)}">
   <div class="card-in"><div class="face front">
-    ${stOf(t) ? (() => { const x = stOf(t), ov = stOver(t), ag = x.lim || t.pauseAt ? " · " + fmtAge(stAge(t)) : ""; return `<button type="button" class="c-st${ov ? " over" : ""}" style="--h:${x.hue}" data-act="stQuick" data-id="${t.id}" title="Status: ${esc(x.name)} há ${fmtAge(stAge(t))}${x.lim ? " (limite " + x.lim + " h)" : ""}${t.pauseAt ? " · prazo pausado" : ""}. Clique para trocar" aria-label="Status: ${esc(x.name)}${ov ? ", passou do limite" : ""}. Trocar status"><i></i>${t.pauseAt ? "⏸ " : ""}${esc(x.name)}${ag}${ov ? " ⚠" : ""}</button>`; })() : ""}
+    ${stOf(t) ? (() => { const x = stOf(t), ov = stOver(t), ag = x.lim || t.pauseAt ? " · " + fmtAge(stAge(t)) : ""; return `<button type="button" class="c-st${ov ? " over" : ""}" style="--h:${x.hue}" data-act="stQuick" data-id="${t.id}" title="Status: ${esc(x.name)} há ${fmtAge(stAge(t))}${x.lim ? " (limite " + x.lim + " h)" : ""}${t.pauseAt ? " · prazo pausado" : ""}. Clique para trocar" aria-label="Status: ${esc(x.name)}${ov ? ", passou do limite" : ""}. Trocar status"><i></i>${t.pauseAt ? "⏸ " : ""}${esc(x.name)}${ag}${ov ? " ⚠" : ""}</button>`; })() : ""}${t.rem && !t.remDone ? `<span class="c-rem" title="Lembrete: ${esc(remFmt(t.rem))}">🔔 ${esc(remFmt(t.rem))}</span>` : ""}
     <div class="c-head"><button class="c-done" data-act="toggleDone" data-id="${t.id}" aria-label="${done ? "Reabrir tarefa" : "Concluir tarefa"}">${ic("tick")}</button><h3>${esc(t.title)}</h3>${done && ui.doneOpen === t.id ? `<button class="icon-btn" data-act="doneFold" title="Recolher cartão concluído" aria-label="Recolher cartão concluído">${ic("x")}</button>` : ""}<button class="icon-btn" data-act="flip" data-id="${t.id}" title="Virar o cartão" aria-label="Virar o cartão">${ic("flip")}</button></div>${tags ? `<div class="tags">${tags}</div>` : ""}${infoLine(t)}
     ${meta.trim() ? `<div class="c-meta">${meta}</div>` : ""}
     ${ck ? `<div class="ckl"><div class="ckl-dots" aria-hidden="true">${t.check.map(c => `<i class="${c.d ? "d" : ""}" style="${ckHue(c)}"></i>`).join("")}</div><div class="ckl-view">${t.check.map(c => `<button type="button" class="ckl-i ${c.d ? "d" : ""}" style="${ckHue(c)}" data-act="ckTap" data-id="${t.id}" data-ck="${c.id}" title="${c.d ? "Desmarcar" : "Marcar como feito"}" aria-label="${c.d ? "Desmarcar" : "Marcar"}: ${esc(c.t)}"><b>${c.d ? ic("tick") : ""}</b><span>${c.icon ? c.icon + " " : ""}${esc(c.t)}</span><em>${c.d ? "feito" : "falta"}</em></button>`).join("")}</div></div>` : ""}
@@ -4195,7 +4234,7 @@ const MANUAL = () => {
   add("O dia a dia", "busca", "search", "Filtros, busca e comandos", "Achar rápido é metade da produtividade.",
     grid(["Filtros da faixa", "Prioridade, prazo (Atrasadas, Hoje, 7 dias) e <b>🏷 Tags</b>: toque no botão Tags para abrir a lista com caixas de seleção (tem busca) e marque quantas quiser; as marcadas aparecem ao lado e tocar nelas tira o filtro. Combine quantos quiser. Para limpar, clique de novo ou use o comando <b>Limpar filtros</b>."], ["Filtros salvos", "Com algum filtro ligado, toque em <b>★ Salvar filtro</b>: ele vira um botão fixo na faixa (ex.: ★ Alta + Hoje). Renomeie ou apague em <b>Configurações</b>, na aba do quadro. Cada quadro tem os seus filtros."], ["Busca e comandos", `${k("Ctrl")} ${k("K")} (ou ${k("/")}) abre a busca. Digite parte do título, o número do chamado (#CH-48213), tag ou até texto de campos e do diário.`])
     + step(`Aperte ${k("Ctrl")} ${k("K")}.`, `Digite o que procura. Use ↑ ↓ para escolher e Enter para abrir.`, `Para executar uma ação, digite o nome dela: <i>tema</i>, <i>novo quadro</i>, <i>backup</i>, <i>csv</i>, <i>configurações</i>…`)
-    + grid(["Atalhos da busca", "Comece com <code>&gt;</code> para ver <b>só comandos</b>, <code>/</code> para <b>só páginas do Notebook</b>, <code>#</code> para <b>só tarefas e chamados</b> e <code>?</code> para a <b>ajuda</b>. Os botões no rodapé da busca fazem o mesmo."], ["Recentes", "Com a busca vazia aparecem as tarefas e páginas que você abriu por último."], ["Páginas, cadernos e seções", "A busca acha páginas pelo título, pelas tags e por um trecho do texto (mostra o pedaço encontrado), e também cadernos, seções e divisórias para abrir direto."], ["Temas, ícones e colunas", "Digite <i>tema noir</i> ou <i>ícone prazo</i> para aplicar na hora, ou o nome de uma coluna para pular até ela no quadro."], ["Contas", "<i>12*8+4</i> ou <i>15% de 200</i>: Enter copia o resultado."], ["Criar", "Escreva um título e escolha <b>Criar tarefa</b> ou <b>Criar página</b>."])
+    + grid(["Atalhos da busca", "Comece com <code>&gt;</code> para ver <b>só comandos</b>, <code>/</code> para <b>só páginas do Notebook</b>, <code>#</code> para <b>só tarefas e chamados</b> e <code>?</code> para a <b>ajuda</b>. Os botões no rodapé da busca fazem o mesmo."], ["Recentes", "Com a busca vazia aparecem as tarefas e páginas que você abriu por último."], ["Páginas, cadernos e seções", "A busca acha páginas pelo título, pelas tags e por um trecho do texto (mostra o pedaço encontrado), e também cadernos, seções e divisórias para abrir direto."], ["Temas, ícones e colunas", "Digite <i>tema noir</i> ou <i>ícone prazo</i> para aplicar na hora, ou o nome de uma coluna para pular até ela no quadro."], ["Contas", "<i>12*8+4</i> ou <i>15% de 200</i>: Enter copia o resultado."], ["Filtros por palavra", "Digite <i>atrasadas</i>, <i>hoje</i>, <i>amanhã</i>, <i>semana</i>, <i>sem prazo</i>, <i>concluídas</i>, <i>críticas</i>, o nome de um <b>status</b> ou de uma <b>coluna</b> para ver só essas tarefas."], ["Lembretes pela busca", "<i>lembretes</i> mostra os próximos. Para criar: <i>lembrar 15min ligar para o fornecedor</i>, <i>lembrar amanhã 9h trocar toner</i>, <i>lembrar hoje 18h …</i> ou <i>lembrar 31/12 14h …</i> (vira um card com lembrete)."], ["Ações rápidas no card", "Com um card selecionado na busca: <b>Alt+Enter</b> conclui (ou reabre) e <b>Shift+Enter</b> abre a página ligada do Notebook (ou cria uma já ligada)."], ["Criar", "Escreva um título e escolha <b>Criar tarefa</b> ou <b>Criar página</b>."])
     + trick("A busca também <b>cria</b> tarefas: escreva a frase com marcadores e escolha Criar tarefa.")
     + `<p class="man-try-row">${go("Abrir a busca agora", "palette")}</p>`,
     "Além do quadro, o sistema tem outras formas de enxergar as mesmas tarefas.");
@@ -4235,6 +4274,12 @@ const MANUAL = () => {
     + tip("O período do relatório (7, 14 ou 30 dias) é o que está selecionado na tela quando você clica em baixar.")
     + `<p class="man-try-row">${go("Ir para os Relatórios", "view:relatorios")}</p>`,
     "Agora um assunto importante: onde seus dados ficam guardados.");
+
+  add("Ajustes", "lembretes", "bell", "Lembretes e calendário", "Avisos no celular ou no computador na hora que você escolher, para cards e páginas.",
+    step(`Abra um <b>card</b> (a seção <b>🔔 Lembrete</b> fica logo abaixo do status) ou uma <b>página do Notebook</b> (botão <b>🔔 Lembrete</b> ao lado da data).`, `Escolha um atalho (<b>+15 min</b>, <b>+1 h</b>, <b>Hoje 18:00</b>, <b>Amanhã 9:00</b>, <b>Segunda 9:00</b>, <b>No prazo</b>) ou o dia e a hora exatos.`, `Na primeira vez o navegador pede permissão para mostrar avisos: aceite.`)
+    + grid(["Como avisa", "Na hora marcada aparece uma <b>notificação</b> (o celular vibra) e um aviso dentro do app com <b>Abrir</b>. Tocar na notificação abre o card ou a página. Se o app estava fechado, o aviso aparece assim que você abrir, marcado como atrasado."], ["Com o app fechado", "Navegador nenhum garante aviso com o app totalmente fechado. Para ter certeza, use <b>📅 Calendário do celular</b> (abre o compartilhar/baixa um arquivo que o calendário do celular importa, com alarme na hora) ou <b>Google Agenda</b>."], ["No cartão", "Cards com lembrete mostram a etiqueta dourada <b>🔔 Hoje 18:00</b>."], ["Pela busca", "Ctrl+K: digite <i>lembretes</i> para ver os próximos, ou <i>lembrar amanhã 9h trocar toner</i> para criar."])
+    + `<p class="man-try-row">${go("Abrir a busca", "palette")}</p>`,
+    "Agora, o Notebook.");
 
   add("Visões", "notebook", "book", "Notebook (estilo OneNote)", "Um caderno completo dentro do app, organizado como o OneNote: cadernos, seções, divisórias, subdivisórias e páginas com subpáginas, ligadas entre si e às suas tarefas.",
     step(`Abra a aba <b>Notebook</b>. À esquerda fica a <b>árvore</b>: <b>Caderno › Seção › Divisória › Subdivisória</b>. A setinha ▸ abre e fecha cada nível; o <b>＋</b> ao lado de um item cria um nível abaixo dele e o <b>✎</b> renomeia, troca a cor, move (↑ ↓ ⇤ ⇥) ou exclui.`, `No topo de cada página, as <b>abas coloridas</b> mostram onde ela está (Caderno › Seção › Divisória › Subdivisória), como as divisórias do OneNote: clique numa aba para ir até ela ou em <b>＋ Seção / ⇄ Trocar</b> para mudar a página de lugar. O ícone da página tem categorias de emojis, incluindo <b>TI e suporte</b>. No topo da lista, as <b>abas coloridas</b> são as seções do caderno. Ao escolher uma seção aparecem as <b>Divisórias</b> e <b>Subdivisórias</b> dela em pílulas, com <b>＋</b> para criar mais.`, `Toque em <b>＋ Página</b> (ou <b>Nova página</b>; a seta ▾ abre <b>modelos</b>). Digite o título e escreva: tudo é salvo sozinho.`)
@@ -4440,6 +4485,7 @@ function renderDrawer() {
     <textarea class="inp title-inp" id="d_title" rows="2" data-in="tTitle" aria-label="Título">${esc(t.title)}</textarea>
     ${stBar(t)}
     ${dNotesLink(t)}
+    <div class="d-rem">${remPanel("t", t.id)}</div>
     <div class="field tipo-f tipo-top"><label for="d_tipo">Tipo de serviço <span class="meta">define os campos, o checklist e a mensagem</span></label><div class="tipo-row"><select class="inp" id="d_tipo" data-in="tplApply" aria-label="Tipo de serviço (carrega campos, checklist e mensagem)"><option value="">Escolha: Formatação, Certificado…</option>${state.templates.slice().sort((a, b) => a.name.localeCompare(b.name)).map(tp => `<option value="${tp.id}" ${t.tplId === tp.id ? "selected" : ""}>${esc(tp.name.replace(/^Exemplo:\s*/i, ""))} (${tp.items.length})</option>`).join("")}<option value="__new">＋ Inserir novo tipo…</option><option value="__edit">✎ Editar tipos de serviço…</option></select><button type="button" class="btn sm tipo-ed" data-act="tiposOpen" data-id="${t.id}" title="Editar este tipo: campos, checklist e mensagem">✎ Editar tipo</button></div>${(() => { const tp = state.templates.find(x => x.id === t.tplId), r = tp && state.replies.find(x => x.id === tp.reply); return r ? `<button class="btn sm tipo-msg" data-act="tipoMsg" data-id="${t.id}" title="Copia a mensagem já preenchida">✉ Copiar mensagem: ${esc(r.name)}</button>` : ""; })()}</div>
     ${dTabsHtml(t)}
     <div class="dtab" data-tab="geral" ${ui.dtab === "geral" ? "" : "hidden"}>
@@ -5216,7 +5262,7 @@ function nbEditor() {
     ${nbCardBanner(n, ro)}
     <div class="nb-head"><button class="nb-icon" data-act="nbEmo" aria-label="Escolher ícone da página">${n.icon || (b ? b.icon : "📝")}</button><input class="nb-title" id="nb-title" value="${esc(n.title)}" placeholder="Sem título" data-in="nbTitle" data-id="${n.id}" data-old="${esc(n.title)}" aria-label="Título da página" ${ro ? "readonly" : ""}></div>
     ${NB.emo ? nbEmoGrid("nbIcon", "", true) : ""}
-    <div class="nb-meta"><select class="inp" data-in="nbMove" aria-label="Caderno da página" ${ro ? "disabled" : ""}>${state.notebooks.map(x => `<option value="${x.id}" ${x.id === n.nb ? "selected" : ""}>${x.icon} ${esc(x.name)}</option>`).join("")}</select>${tf.length ? `<select class="inp" data-in="nbMoveSec" aria-label="Seção da página" ${ro ? "disabled" : ""}><option value="">Sem seção</option>${tf.map(([x, d]) => `<option value="${x.id}" ${x.id === n.sec ? "selected" : ""}>${" ".repeat(d)}${d ? "↳ " : ""}${esc(x.name)}</option>`).join("")}</select>` : ""}${!n.task && !ro ? `<button type="button" class="btn sm ghost nb-lnk" data-act="lkOpen" data-k="task" data-id="${n.id}" title="Ligar esta página a um card do quadro">🔗 Vincular a um card</button>` : ""}<span>Criada ${new Date(n.created).toLocaleDateString("pt-BR")}</span><span id="nb-stats"></span></div>
+    <div class="nb-meta"><select class="inp" data-in="nbMove" aria-label="Caderno da página" ${ro ? "disabled" : ""}>${state.notebooks.map(x => `<option value="${x.id}" ${x.id === n.nb ? "selected" : ""}>${x.icon} ${esc(x.name)}</option>`).join("")}</select>${tf.length ? `<select class="inp" data-in="nbMoveSec" aria-label="Seção da página" ${ro ? "disabled" : ""}><option value="">Sem seção</option>${tf.map(([x, d]) => `<option value="${x.id}" ${x.id === n.sec ? "selected" : ""}>${" ".repeat(d)}${d ? "↳ " : ""}${esc(x.name)}</option>`).join("")}</select>` : ""}${ro ? "" : nbRemBtn(n)}${!n.task && !ro ? `<button type="button" class="btn sm ghost nb-lnk" data-act="lkOpen" data-k="task" data-id="${n.id}" title="Ligar esta página a um card do quadro">🔗 Vincular a um card</button>` : ""}<span>Criada ${new Date(n.created).toLocaleDateString("pt-BR")}</span><span id="nb-stats"></span></div>
     ${vis ? `${rib}<div class="nb-vwrap"><div id="nb-ve" class="nb-ve" contenteditable="${ro ? "false" : "true"}" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Texto da página" data-ph="Comece a escrever…  Digite / para blocos e [[ para ligar páginas"></div><div id="nb-menu" class="nb-menu" role="listbox" hidden></div></div>`
       : `${tb}<div class="nb-split"><div class="nb-edwrap"><textarea id="nb-ta" class="nb-ta" spellcheck="true" placeholder="Comece a escrever…  Digite / para blocos e [[ para ligar notas" aria-label="Texto da nota" ${ro ? "readonly" : ""}>${esc(n.body)}</textarea><div id="nb-menu" class="nb-menu" role="listbox" hidden></div></div><article id="nb-pv" class="nb-pv" aria-label="Pré-visualização"></article></div>`}
     <div class="nb-foot" id="nb-foot"></div></div></div></div>`;
@@ -6687,7 +6733,7 @@ document.addEventListener("keydown", e => {
   if (e.ctrlKey && !e.shiftKey && !e.altKey && e.code === "Space") { e.preventDefault(); return ui.overlay === "pal" ? closeLayer() : openPalette(); }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); return ui.overlay === "pal" ? closeLayer() : openPalette(); }
   if (e.key === "Escape") { if (!$("#lb").hidden) return acts.lbClose(); if (ctxId) return closeCtx(); if (ui.overlay) { closeLayer(); return; } if (typing) tg.blur(); return; }
-  if (ui.overlay === "pal") { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = ui.pal.items.length; ui.pal.i = (ui.pal.i + (e.key === "ArrowDown" ? 1 : n - 1)) % Math.max(n, 1); renderPal(); } else if (e.key === "Enter") { e.preventDefault(); palRun(ui.pal.i); } return; }
+  if (ui.overlay === "pal") { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = ui.pal.items.length; ui.pal.i = (ui.pal.i + (e.key === "ArrowDown" ? 1 : n - 1)) % Math.max(n, 1); renderPal(); } else if (e.key === "Enter" && (e.altKey || e.shiftKey) && palAlt(e)) { e.preventDefault(); } else if (e.key === "Enter") { e.preventDefault(); palRun(ui.pal.i); } return; }
   if (e.key === "Enter" && tg.dataset) {
     if (tg.dataset.in === "subNew" && tg.value.trim()) { const p = cur(); addTask(p.col, { title: tg.value.trim(), parent: p.id, priority: p.priority, tags: p.tags.slice() }); save(); render(); renderDrawer(); const i = $("#d_newsub"); if (i) i.focus(); return; }
     if (tg.dataset.in === "ckNew" && tg.value.trim()) { cur().check.push({ id: uid(), t: tg.value.trim(), d: false }); save(); render(); renderDrawer(); $("#d_newck").focus(); return; }
@@ -7165,7 +7211,7 @@ palItems = function (q) {
     cmds.map(c => ({ c, s: k ? fuzzy(k, norm(c.n)) : 1 })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, mode ? 40 : k ? 8 : 12).forEach(({ c }) => out.push({ sec: "Ações", c }));
   }
   if (k && mode !== ">") {
-    const mkT = { sec: "Criar", c: { n: `Criar tarefa “${qq.trim()}”`, e: "＋", d: "Nova tarefa no quadro", run: () => { const p = parseQuick(qq); if (p.title) { const t = addTask(null, p); render(); openTask(t.id); } } } };
+    const mkT = { sec: "Criar", c: { n: `Criar tarefa “${qq.trim()}”`, e: "➕", d: "Nova tarefa no quadro", run: () => { const p = parseQuick(qq); if (p.title) { const t = addTask(null, p); render(); openTask(t.id); } } } };
     const mkN = { sec: "Criar", c: { n: `Criar página “${qq.trim()}”`, e: "📝", d: "Nova página no Notebook", run: () => nbNew("", { title: qq.trim() }) } };
     if (mode === "/") out.push(mkN); else if (mode === "#") out.push(mkT); else out.push(mkT, mkN);
   }
@@ -7312,6 +7358,119 @@ Object.assign(acts, {
   document.addEventListener("pointercancel", () => { if (s && s.on) end(false); else s = null; }, true);
   document.addEventListener("click", e => { if (block) { e.preventDefault(); e.stopPropagation(); } }, true);
 })();
+
+/* ===================== Lembretes (notificação no celular/computador) e calendário ===================== */
+const remObj = (k, id) => k === "n" ? nbGet(id) : task(id);
+const remTitle = (k, o) => k === "n" ? nbTitle(o) : (o.ticket ? "#" + o.ticket + " " : "") + o.title;
+const remFmt = s => { const d = new Date(s); if (isNaN(d)) return ""; const today = dkey(new Date()), tm = dkey(new Date(Date.now() + 864e5)), k = dkey(d), hm = pad2(d.getHours()) + ":" + pad2(d.getMinutes()); return (k === today ? "Hoje" : k === tm ? "Amanhã" : d.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" })) + " " + hm; };
+const remLocal = d => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T" + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+function remAll() { const r = []; state.tasks.forEach(t => { if (t.rem && !t.archived) r.push({ k: "t", o: t }); }); state.notes.forEach(n => { if (n.rem && !n.trashed) r.push({ k: "n", o: n }); }); return r; }
+const remUpcoming = () => remAll().filter(x => !x.o.remDone).sort((a, b) => new Date(a.o.rem) - new Date(b.o.rem));
+async function remPerm() { try { if ("Notification" in window && Notification.permission === "default") { const r = await Notification.requestPermission(); if (r === "granted") toast("Avisos ligados: os lembretes vão aparecer como notificação"); else toast("Sem permissão de avisos: o lembrete aparece só dentro do app. Para garantir no celular, use “Calendário do celular”."); } } catch {} }
+async function remNotify(title, body, data) {
+  try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch {}
+  try { if ("Notification" in window && Notification.permission === "granted") { const reg = navigator.serviceWorker && location.protocol !== "file:" ? await navigator.serviceWorker.getRegistration() : null; const opt = { body, tag: "orbita-" + data.k + data.id, renotify: true, requireInteraction: true, data, icon: "icons/icon-192.png", badge: "icons/icon-192.png", vibrate: [200, 100, 200] }; if (reg && reg.showNotification) await reg.showNotification(title, opt); else new Notification(title, opt); } } catch {}
+}
+function remOpen(k, id) { if (k === "n") nbShow(id); else openTask(id); }
+function remCheck() {
+  const now = Date.now(); let fired = 0;
+  remAll().forEach(({ k, o }) => { if (o.remDone) return; const at = new Date(o.rem); if (isNaN(at) || at > now) return; o.remDone = true; fired++; const late = now - at > 5 * 6e4, ttl = remTitle(k, o);
+    remNotify("🔔 " + ttl, (late ? "Lembrete atrasado (" + remFmt(o.rem) + ")" : "Lembrete") + " · " + (k === "n" ? "Página do Notebook" : "Card do quadro"), { k, id: o.id });
+    toast("🔔 " + ttl, "Abrir", () => remOpen(k, o.id)); });
+  if (fired) { save(); haptic(20); }
+}
+setInterval(remCheck, 20000); document.addEventListener("visibilitychange", () => { if (!document.hidden) remCheck(); }); setTimeout(remCheck, 4000);
+try { if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", e => { const d = e.data && e.data.orbitaOpen; if (d && d.id) remOpen(d.k, d.id); }); } catch {}
+function remSetVal(k, id, v) { const o = remObj(k, id); if (!o) return; if (v) { o.rem = v; o.remDone = new Date(v) <= Date.now() ? true : false; remPerm(); } else { delete o.rem; delete o.remDone; } save(); remRefresh(k, id); if (v) toast("🔔 Lembrete: " + remFmt(v)); }
+function remRefresh(k, id) { if (k === "t" && ui.overlay === "drawer") renderDrawer(); const pp = $("#rempop"); if (pp) { pp.innerHTML = remPanel(k, id, true); } if (k === "n" && ui.view === "notas") { const m = $(".nb-rembtn"); if (m) m.outerHTML = nbRemBtn(remObj(k, id)); } }
+function remPanel(k, id, inPop) {
+  const o = remObj(k, id); if (!o) return ""; const on = o.rem && !o.remDone, due = k === "t" && o.due;
+  const q = [["15", "+15 min"], ["60", "+1 h"], ["h18", "Hoje 18:00"], ["m9", "Amanhã 9:00"], ["seg", "Segunda 9:00"]].concat(due ? [["due", "No prazo"]] : []);
+  return `${inPop ? `<div class="rem-ph"><b>🔔 Lembrete</b><button type="button" class="icon-btn" data-act="remPopClose" aria-label="Fechar">${ic("x")}</button></div>` : ""}<div class="rem-panel${on ? " on" : ""}">${inPop ? "" : `<span class="lbl">🔔 Lembrete</span>`}
+    ${o.rem ? `<div class="rem-cur${o.remDone ? " done" : ""}"><span>${o.remDone ? "✓ Avisado" : "⏰"} ${esc(remFmt(o.rem))}</span><button type="button" class="btn sm ghost" data-act="remClear" data-k="${k}" data-id="${id}" title="Tirar o lembrete">✕ Tirar</button></div>` : ""}
+    <div class="rem-q">${q.map(([v, l]) => `<button type="button" class="chip" data-act="remQuick" data-k="${k}" data-id="${id}" data-v="${v}">${l}</button>`).join("")}</div>
+    <label class="rem-dt"><span>Ou escolha dia e hora</span><input type="datetime-local" class="inp" data-in="remSet" data-k="${k}" data-id="${id}" value="${o.rem && !o.remDone ? esc(o.rem) : ""}"></label>
+    ${o.rem ? `<div class="rem-cal"><span class="meta">Para avisar mesmo com o app fechado:</span><button type="button" class="btn sm" data-act="remIcs" data-k="${k}" data-id="${id}">📅 Calendário do celular</button><button type="button" class="btn sm" data-act="remGcal" data-k="${k}" data-id="${id}">Google Agenda</button></div>` : ""}</div>`;
+}
+const nbRemBtn = n => n ? `<button type="button" class="btn sm ghost nb-rembtn${n.rem && !n.remDone ? " on" : ""}" data-act="remPop" data-k="n" data-id="${n.id}" title="Lembrete desta página">🔔 ${n.rem && !n.remDone ? esc(remFmt(n.rem)) : "Lembrete"}</button>` : "";
+function remIcs(k, o) {
+  const a = new Date(o.rem), z = new Date(+a + 15 * 6e4), f = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""), e = x => String(x).replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\n/g, "\\n");
+  const desc = k === "n" ? "Página do Notebook (Órbita Kanban): " + nbTitle(o) : blockText(o);
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Orbita Kanban//PT-BR", "METHOD:PUBLISH", "BEGIN:VEVENT", "UID:rem-" + o.id + "-" + +a + "@orbita-kanban", "DTSTAMP:" + f(new Date()), "DTSTART:" + f(a), "DTEND:" + f(z), "SUMMARY:" + e("🔔 " + remTitle(k, o)), "DESCRIPTION:" + e(desc), "TRANSP:TRANSPARENT", "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:" + e(remTitle(k, o)), "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+}
+function remPopOpen(k, id, anchor) {
+  remPopClose(); const p = document.createElement("div"); p.id = "rempop"; p.className = "rempop"; p.setAttribute("role", "dialog"); p.innerHTML = remPanel(k, id, true); document.body.appendChild(p);
+  const r = anchor.getBoundingClientRect(); p.style.left = Math.max(8, Math.min(r.left, innerWidth - p.offsetWidth - 8)) + "px"; p.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - p.offsetHeight - 8)) + "px";
+}
+function remPopClose() { const p = $("#rempop"); if (p) p.remove(); }
+document.addEventListener("pointerdown", e => { const p = $("#rempop"); if (p && !p.contains(e.target) && !e.target.closest('[data-act="remPop"]')) remPopClose(); }, true);
+ins.remSet = el => { if (el.value) remSetVal(el.dataset.k, el.dataset.id, el.value); };
+Object.assign(acts, {
+  remPop: el => { if ($("#rempop")) return remPopClose(); remPopOpen(el.dataset.k, el.dataset.id, el); },
+  remPopClose: () => remPopClose(),
+  remClear: el => remSetVal(el.dataset.k, el.dataset.id, ""),
+  remQuick: el => { const v = el.dataset.v, d = new Date(); let t;
+    if (/^\d+$/.test(v)) t = new Date(Date.now() + +v * 6e4);
+    else if (v === "h18") { t = new Date(d); t.setHours(18, 0, 0, 0); if (t <= d) t.setDate(t.getDate() + 1); }
+    else if (v === "m9") { t = new Date(d); t.setDate(t.getDate() + 1); t.setHours(9, 0, 0, 0); }
+    else if (v === "seg") { t = new Date(d); t.setDate(t.getDate() + ((8 - t.getDay()) % 7 || 7)); t.setHours(9, 0, 0, 0); }
+    else if (v === "due") { const o = remObj(el.dataset.k, el.dataset.id); t = new Date(o.due.length > 10 ? o.due : o.due + "T09:00"); }
+    if (t && !isNaN(t)) remSetVal(el.dataset.k, el.dataset.id, remLocal(t)); },
+  remIcs: async el => { const k = el.dataset.k, o = remObj(k, el.dataset.id); if (!o || !o.rem) return; const txt = remIcs(k, o), name = "lembrete-" + (o.ticket || o.id) + ".ics";
+    try { const f = new File([txt], name, { type: "text/calendar" }); if (navigator.canShare && navigator.canShare({ files: [f] }) && matchMedia("(pointer: coarse)").matches) { await navigator.share({ files: [f], title: remTitle(k, o) }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "text/calendar;charset=utf-8" })); a.download = name; document.body.append(a); a.click(); a.remove(); toast("Arquivo do calendário baixado: abra para adicionar o lembrete"); } catch { toast("Não foi possível gerar o arquivo"); } },
+  remGcal: el => { const k = el.dataset.k, o = remObj(k, el.dataset.id); if (!o || !o.rem) return; const a = new Date(o.rem), z = new Date(+a + 15 * 6e4), f = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+    window.open("https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("🔔 " + remTitle(k, o)) + "&dates=" + f(a) + "/" + f(z) + "&details=" + encodeURIComponent(k === "n" ? "Página do Notebook: " + nbTitle(o) : blockText(o)), "_blank", "noopener"); }
+});
+
+/* ===== Ctrl+K: filtros por palavra, lembretes, criar lembrete e ações rápidas no card ===== */
+const PAL_DAY = { hoje: 0, amanha: 1 };
+function palFilter(k) {
+  const now = new Date(), sod0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), live = state.tasks.filter(t => !t.archived), dd = t => t.due ? new Date(t.due.length > 10 ? t.due : t.due + "T23:59") : null;
+  const F = [
+    [/^(atrasad[ao]s?|vencid[ao]s?)$/, "Atrasadas", t => !isDone(t) && dd(t) && dd(t) < now],
+    [/^(hoje|pra hoje|para hoje)$/, "Para hoje", t => !isDone(t) && dd(t) && dkey(dd(t)) === dkey(now)],
+    [/^amanha$/, "Para amanhã", t => !isDone(t) && dd(t) && dkey(dd(t)) === dkey(new Date(+sod0 + 864e5))],
+    [/^(semana|esta semana|7 dias)$/, "Próximos 7 dias", t => !isDone(t) && dd(t) && dd(t) >= sod0 && dd(t) < new Date(+sod0 + 8 * 864e5)],
+    [/^sem prazo$/, "Sem prazo", t => !isDone(t) && !t.due],
+    [/^(concluid[ao]s?|feit[ao]s?)$/, "Concluídas", t => isDone(t)],
+    [/^(criticas?|urgentes?)$/, "Prioridade crítica", t => !isDone(t) && t.priority === 0],
+    [/^(com lembrete|lembretes?)$/, null, null]
+  ];
+  for (const [re, lab, fn] of F) if (re.test(k)) return lab ? { lab, list: live.filter(fn) } : { rem: true };
+  const st = (state.statuses || []).find(x => norm(x.name) === k || (k.length > 3 && norm(x.name).startsWith(k)));
+  if (st) return { lab: "Status: " + st.name, list: live.filter(t => t.status === st.id) };
+  const c = cols(board().id).find(x => norm(x.name) === k);
+  if (c) return { lab: "Coluna: " + c.name, list: live.filter(t => t.col === c.id) };
+  return null;
+}
+function palRemParse(q) {
+  const m = q.match(/^\s*(lembrar|lembrete|me lembre|lembre)\s+(?:de\s+)?(.+)$/i); if (!m) return null; let rest = m[2].trim(), at = null; const now = new Date();
+  let r;
+  if ((r = rest.match(/^(?:em\s+)?(\d+)\s*(min|minutos?|m|h|horas?)\b\s*(.*)$/i))) { at = new Date(Date.now() + +r[1] * (/^h/i.test(r[2]) ? 36e5 : 6e4)); rest = r[3]; }
+  else if ((r = rest.match(/^(hoje|amanh[ãa])\s*(?:às|as|a)?\s*(\d{1,2})(?:[:h](\d{2}))?\s*h?\b\s*(.*)$/i))) { at = new Date(now); if (/^amanh/i.test(r[1])) at.setDate(at.getDate() + 1); at.setHours(+r[2], +(r[3] || 0), 0, 0); rest = r[4]; }
+  else if ((r = rest.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\s*(?:às|as)?\s*(\d{1,2})?(?:[:h](\d{2}))?\s*h?\b\s*(.*)$/i))) { at = new Date(r[3] ? (r[3].length === 2 ? 2000 + +r[3] : +r[3]) : now.getFullYear(), +r[2] - 1, +r[1], r[4] ? +r[4] : 9, +(r[5] || 0)); rest = r[6]; }
+  rest = rest.replace(/^(de|para|que)\s+/i, "").trim();
+  return at && !isNaN(at) && rest ? { at, title: rest } : (rest || at ? { at, title: rest, incomplete: true } : null);
+}
+function palAlt(e) {
+  const it = ui.pal && ui.pal.items[ui.pal.i]; if (!it || !it.t) return false; const t = it.t;
+  if (e.altKey) { closeLayer(); const was = isDone(t); const dc = cols(boardOf(t)).find(c => c.done) || cols(boardOf(t)).slice(-1)[0], first = cols(boardOf(t))[0]; if (!was && dc) setCol(t, dc.id); else if (was && first) setCol(t, first.id); t.updated = Date.now(); save(); render(); toast(was ? "Tarefa reaberta" : "Tarefa concluída ✓", "Abrir", () => openTask(t.id)); return true; }
+  if (e.shiftKey) { closeLayer(); const ns = nbNotesOf(t.id); if (ns.length) nbShow(ns[0].id); else { nbNew("", { title: t.title, body: "", task: t.id }); toast("Página criada e ligada ao card"); } return true; }
+  return false;
+}
+{ const _pi = palItems; palItems = function (q) {
+  const out = _pi(q), k = norm(q.trim()), extra = [];
+  const rp = palRemParse(q);
+  if (rp) { if (rp.incomplete) extra.push({ sec: "Lembrete", c: { n: "Lembrar: “" + (rp.title || "…") + "”", e: "🔔", d: "Diga quando: lembrar 15min …, lembrar amanhã 9h …, lembrar 31/12 14h …", keep: q } });
+    else extra.push({ sec: "Lembrete", c: { n: "Criar lembrete: " + rp.title, e: "🔔", d: remFmt(remLocal(rp.at)) + " · vira um card com lembrete", run: () => { const t = addTask(null, { title: rp.title }); t.rem = remLocal(rp.at); t.remDone = false; save(); remPerm(); render(); toast("🔔 Lembrete " + remFmt(t.rem) + ": " + rp.title, "Abrir", () => openTask(t.id)); } } }); }
+  const f = k && !/^[>\/#?]/.test(q.trim()) ? palFilter(k) : null;
+  if (f && f.rem) { const up = remUpcoming(); (up.length ? up.slice(0, 12) : []).forEach(({ k: kk, o }) => extra.push({ sec: "Próximos lembretes", c: { n: remTitle(kk, o), e: "🔔", d: remFmt(o.rem) + " · " + (kk === "n" ? "Página" : "Card"), run: () => remOpen(kk, o.id) } })); if (!up.length) extra.push({ sec: "Próximos lembretes", c: { n: "Nenhum lembrete marcado", e: "🔕", d: "Abra um card ou página e toque em 🔔 Lembrete, ou digite: lembrar amanhã 9h …", keep: "lembrar " } }); }
+  else if (f) { const shown = new Set(out.filter(x => x.t).map(x => x.t.id)); f.list.sort((a, b) => score(b) - score(a)).slice(0, 15).forEach(t => { if (!shown.has(t.id)) extra.push({ sec: f.lab + " (" + f.list.length + ")", t }); }); if (!f.list.length) extra.push({ sec: f.lab, c: { n: "Nada aqui 🎉", e: "✓", d: "Nenhuma tarefa nesse filtro", keep: q } }); }
+  if (!k) { const up = remUpcoming().slice(0, 3); up.forEach(({ k: kk, o }) => extra.push({ sec: "Próximos lembretes", c: { n: remTitle(kk, o), e: "🔔", d: remFmt(o.rem), run: () => remOpen(kk, o.id) } })); }
+  return extra.length ? (k ? extra.concat(out) : out.slice(0, out.findIndex(x => x.sec !== "Recentes") < 0 ? out.length : out.findIndex(x => x.sec !== "Recentes")).concat(extra, out.filter(x => x.sec !== "Recentes"))) : out;
+}; }
+{ const _rp = renderPal; renderPal = function () { _rp.apply(this, arguments); const f = $(".pal-foot"), it = ui.pal && ui.pal.items[ui.pal.i]; if (!f) return; let h = $(".pal-acts", f); if (it && it.t) { const lk = nbNotesOf(it.t.id).length; const html = `<span class="pal-acts"><kbd>Alt</kbd>+<kbd>↩</kbd> ${isDone(it.t) ? "reabrir" : "concluir"} · <kbd>Shift</kbd>+<kbd>↩</kbd> ${lk ? "abrir página ligada" : "criar página ligada"}</span>`; if (h) h.outerHTML = html; else f.insertAdjacentHTML("afterbegin", html); } else if (h) h.remove(); }; }
 
 /* ================= início ================= */
 function route() { const h = location.hash.slice(1), prev = ui.view; ui.view = VIEWS.some(v => v[0] === h) ? h : "quadro"; if (route.done && prev !== ui.view) { renderChrome(); transit("flip", render); } else { if (!route.done) ui.enter = true; render(); } route.done = true; }

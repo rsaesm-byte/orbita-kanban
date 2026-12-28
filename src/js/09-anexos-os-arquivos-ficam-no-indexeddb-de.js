@@ -589,7 +589,7 @@ document.addEventListener("keydown", e => {
   if (e.ctrlKey && !e.shiftKey && !e.altKey && e.code === "Space") { e.preventDefault(); return ui.overlay === "pal" ? closeLayer() : openPalette(); }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); return ui.overlay === "pal" ? closeLayer() : openPalette(); }
   if (e.key === "Escape") { if (!$("#lb").hidden) return acts.lbClose(); if (ctxId) return closeCtx(); if (ui.overlay) { closeLayer(); return; } if (typing) tg.blur(); return; }
-  if (ui.overlay === "pal") { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = ui.pal.items.length; ui.pal.i = (ui.pal.i + (e.key === "ArrowDown" ? 1 : n - 1)) % Math.max(n, 1); renderPal(); } else if (e.key === "Enter") { e.preventDefault(); palRun(ui.pal.i); } return; }
+  if (ui.overlay === "pal") { if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); const n = ui.pal.items.length; ui.pal.i = (ui.pal.i + (e.key === "ArrowDown" ? 1 : n - 1)) % Math.max(n, 1); renderPal(); } else if (e.key === "Enter" && (e.altKey || e.shiftKey) && palAlt(e)) { e.preventDefault(); } else if (e.key === "Enter") { e.preventDefault(); palRun(ui.pal.i); } return; }
   if (e.key === "Enter" && tg.dataset) {
     if (tg.dataset.in === "subNew" && tg.value.trim()) { const p = cur(); addTask(p.col, { title: tg.value.trim(), parent: p.id, priority: p.priority, tags: p.tags.slice() }); save(); render(); renderDrawer(); const i = $("#d_newsub"); if (i) i.focus(); return; }
     if (tg.dataset.in === "ckNew" && tg.value.trim()) { cur().check.push({ id: uid(), t: tg.value.trim(), d: false }); save(); render(); renderDrawer(); $("#d_newck").focus(); return; }

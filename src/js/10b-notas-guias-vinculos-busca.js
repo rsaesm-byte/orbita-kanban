@@ -153,7 +153,7 @@ palItems = function (q) {
     cmds.map(c => ({ c, s: k ? fuzzy(k, norm(c.n)) : 1 })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).slice(0, mode ? 40 : k ? 8 : 12).forEach(({ c }) => out.push({ sec: "Ações", c }));
   }
   if (k && mode !== ">") {
-    const mkT = { sec: "Criar", c: { n: `Criar tarefa “${qq.trim()}”`, e: "＋", d: "Nova tarefa no quadro", run: () => { const p = parseQuick(qq); if (p.title) { const t = addTask(null, p); render(); openTask(t.id); } } } };
+    const mkT = { sec: "Criar", c: { n: `Criar tarefa “${qq.trim()}”`, e: "➕", d: "Nova tarefa no quadro", run: () => { const p = parseQuick(qq); if (p.title) { const t = addTask(null, p); render(); openTask(t.id); } } } };
     const mkN = { sec: "Criar", c: { n: `Criar página “${qq.trim()}”`, e: "📝", d: "Nova página no Notebook", run: () => nbNew("", { title: qq.trim() }) } };
     if (mode === "/") out.push(mkN); else if (mode === "#") out.push(mkT); else out.push(mkT, mkN);
   }
@@ -300,3 +300,116 @@ Object.assign(acts, {
   document.addEventListener("pointercancel", () => { if (s && s.on) end(false); else s = null; }, true);
   document.addEventListener("click", e => { if (block) { e.preventDefault(); e.stopPropagation(); } }, true);
 })();
+
+/* ===================== Lembretes (notificação no celular/computador) e calendário ===================== */
+const remObj = (k, id) => k === "n" ? nbGet(id) : task(id);
+const remTitle = (k, o) => k === "n" ? nbTitle(o) : (o.ticket ? "#" + o.ticket + " " : "") + o.title;
+const remFmt = s => { const d = new Date(s); if (isNaN(d)) return ""; const today = dkey(new Date()), tm = dkey(new Date(Date.now() + 864e5)), k = dkey(d), hm = pad2(d.getHours()) + ":" + pad2(d.getMinutes()); return (k === today ? "Hoje" : k === tm ? "Amanhã" : d.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" })) + " " + hm; };
+const remLocal = d => d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + "T" + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+function remAll() { const r = []; state.tasks.forEach(t => { if (t.rem && !t.archived) r.push({ k: "t", o: t }); }); state.notes.forEach(n => { if (n.rem && !n.trashed) r.push({ k: "n", o: n }); }); return r; }
+const remUpcoming = () => remAll().filter(x => !x.o.remDone).sort((a, b) => new Date(a.o.rem) - new Date(b.o.rem));
+async function remPerm() { try { if ("Notification" in window && Notification.permission === "default") { const r = await Notification.requestPermission(); if (r === "granted") toast("Avisos ligados: os lembretes vão aparecer como notificação"); else toast("Sem permissão de avisos: o lembrete aparece só dentro do app. Para garantir no celular, use “Calendário do celular”."); } } catch {} }
+async function remNotify(title, body, data) {
+  try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch {}
+  try { if ("Notification" in window && Notification.permission === "granted") { const reg = navigator.serviceWorker && location.protocol !== "file:" ? await navigator.serviceWorker.getRegistration() : null; const opt = { body, tag: "orbita-" + data.k + data.id, renotify: true, requireInteraction: true, data, icon: "icons/icon-192.png", badge: "icons/icon-192.png", vibrate: [200, 100, 200] }; if (reg && reg.showNotification) await reg.showNotification(title, opt); else new Notification(title, opt); } } catch {}
+}
+function remOpen(k, id) { if (k === "n") nbShow(id); else openTask(id); }
+function remCheck() {
+  const now = Date.now(); let fired = 0;
+  remAll().forEach(({ k, o }) => { if (o.remDone) return; const at = new Date(o.rem); if (isNaN(at) || at > now) return; o.remDone = true; fired++; const late = now - at > 5 * 6e4, ttl = remTitle(k, o);
+    remNotify("🔔 " + ttl, (late ? "Lembrete atrasado (" + remFmt(o.rem) + ")" : "Lembrete") + " · " + (k === "n" ? "Página do Notebook" : "Card do quadro"), { k, id: o.id });
+    toast("🔔 " + ttl, "Abrir", () => remOpen(k, o.id)); });
+  if (fired) { save(); haptic(20); }
+}
+setInterval(remCheck, 20000); document.addEventListener("visibilitychange", () => { if (!document.hidden) remCheck(); }); setTimeout(remCheck, 4000);
+try { if (navigator.serviceWorker) navigator.serviceWorker.addEventListener("message", e => { const d = e.data && e.data.orbitaOpen; if (d && d.id) remOpen(d.k, d.id); }); } catch {}
+function remSetVal(k, id, v) { const o = remObj(k, id); if (!o) return; if (v) { o.rem = v; o.remDone = new Date(v) <= Date.now() ? true : false; remPerm(); } else { delete o.rem; delete o.remDone; } save(); remRefresh(k, id); if (v) toast("🔔 Lembrete: " + remFmt(v)); }
+function remRefresh(k, id) { if (k === "t" && ui.overlay === "drawer") renderDrawer(); const pp = $("#rempop"); if (pp) { pp.innerHTML = remPanel(k, id, true); } if (k === "n" && ui.view === "notas") { const m = $(".nb-rembtn"); if (m) m.outerHTML = nbRemBtn(remObj(k, id)); } }
+function remPanel(k, id, inPop) {
+  const o = remObj(k, id); if (!o) return ""; const on = o.rem && !o.remDone, due = k === "t" && o.due;
+  const q = [["15", "+15 min"], ["60", "+1 h"], ["h18", "Hoje 18:00"], ["m9", "Amanhã 9:00"], ["seg", "Segunda 9:00"]].concat(due ? [["due", "No prazo"]] : []);
+  return `${inPop ? `<div class="rem-ph"><b>🔔 Lembrete</b><button type="button" class="icon-btn" data-act="remPopClose" aria-label="Fechar">${ic("x")}</button></div>` : ""}<div class="rem-panel${on ? " on" : ""}">${inPop ? "" : `<span class="lbl">🔔 Lembrete</span>`}
+    ${o.rem ? `<div class="rem-cur${o.remDone ? " done" : ""}"><span>${o.remDone ? "✓ Avisado" : "⏰"} ${esc(remFmt(o.rem))}</span><button type="button" class="btn sm ghost" data-act="remClear" data-k="${k}" data-id="${id}" title="Tirar o lembrete">✕ Tirar</button></div>` : ""}
+    <div class="rem-q">${q.map(([v, l]) => `<button type="button" class="chip" data-act="remQuick" data-k="${k}" data-id="${id}" data-v="${v}">${l}</button>`).join("")}</div>
+    <label class="rem-dt"><span>Ou escolha dia e hora</span><input type="datetime-local" class="inp" data-in="remSet" data-k="${k}" data-id="${id}" value="${o.rem && !o.remDone ? esc(o.rem) : ""}"></label>
+    ${o.rem ? `<div class="rem-cal"><span class="meta">Para avisar mesmo com o app fechado:</span><button type="button" class="btn sm" data-act="remIcs" data-k="${k}" data-id="${id}">📅 Calendário do celular</button><button type="button" class="btn sm" data-act="remGcal" data-k="${k}" data-id="${id}">Google Agenda</button></div>` : ""}</div>`;
+}
+const nbRemBtn = n => n ? `<button type="button" class="btn sm ghost nb-rembtn${n.rem && !n.remDone ? " on" : ""}" data-act="remPop" data-k="n" data-id="${n.id}" title="Lembrete desta página">🔔 ${n.rem && !n.remDone ? esc(remFmt(n.rem)) : "Lembrete"}</button>` : "";
+function remIcs(k, o) {
+  const a = new Date(o.rem), z = new Date(+a + 15 * 6e4), f = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, ""), e = x => String(x).replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\n/g, "\\n");
+  const desc = k === "n" ? "Página do Notebook (Órbita Kanban): " + nbTitle(o) : blockText(o);
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Orbita Kanban//PT-BR", "METHOD:PUBLISH", "BEGIN:VEVENT", "UID:rem-" + o.id + "-" + +a + "@orbita-kanban", "DTSTAMP:" + f(new Date()), "DTSTART:" + f(a), "DTEND:" + f(z), "SUMMARY:" + e("🔔 " + remTitle(k, o)), "DESCRIPTION:" + e(desc), "TRANSP:TRANSPARENT", "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:" + e(remTitle(k, o)), "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+}
+function remPopOpen(k, id, anchor) {
+  remPopClose(); const p = document.createElement("div"); p.id = "rempop"; p.className = "rempop"; p.setAttribute("role", "dialog"); p.innerHTML = remPanel(k, id, true); document.body.appendChild(p);
+  const r = anchor.getBoundingClientRect(); p.style.left = Math.max(8, Math.min(r.left, innerWidth - p.offsetWidth - 8)) + "px"; p.style.top = Math.max(8, Math.min(r.bottom + 6, innerHeight - p.offsetHeight - 8)) + "px";
+}
+function remPopClose() { const p = $("#rempop"); if (p) p.remove(); }
+document.addEventListener("pointerdown", e => { const p = $("#rempop"); if (p && !p.contains(e.target) && !e.target.closest('[data-act="remPop"]')) remPopClose(); }, true);
+ins.remSet = el => { if (el.value) remSetVal(el.dataset.k, el.dataset.id, el.value); };
+Object.assign(acts, {
+  remPop: el => { if ($("#rempop")) return remPopClose(); remPopOpen(el.dataset.k, el.dataset.id, el); },
+  remPopClose: () => remPopClose(),
+  remClear: el => remSetVal(el.dataset.k, el.dataset.id, ""),
+  remQuick: el => { const v = el.dataset.v, d = new Date(); let t;
+    if (/^\d+$/.test(v)) t = new Date(Date.now() + +v * 6e4);
+    else if (v === "h18") { t = new Date(d); t.setHours(18, 0, 0, 0); if (t <= d) t.setDate(t.getDate() + 1); }
+    else if (v === "m9") { t = new Date(d); t.setDate(t.getDate() + 1); t.setHours(9, 0, 0, 0); }
+    else if (v === "seg") { t = new Date(d); t.setDate(t.getDate() + ((8 - t.getDay()) % 7 || 7)); t.setHours(9, 0, 0, 0); }
+    else if (v === "due") { const o = remObj(el.dataset.k, el.dataset.id); t = new Date(o.due.length > 10 ? o.due : o.due + "T09:00"); }
+    if (t && !isNaN(t)) remSetVal(el.dataset.k, el.dataset.id, remLocal(t)); },
+  remIcs: async el => { const k = el.dataset.k, o = remObj(k, el.dataset.id); if (!o || !o.rem) return; const txt = remIcs(k, o), name = "lembrete-" + (o.ticket || o.id) + ".ics";
+    try { const f = new File([txt], name, { type: "text/calendar" }); if (navigator.canShare && navigator.canShare({ files: [f] }) && matchMedia("(pointer: coarse)").matches) { await navigator.share({ files: [f], title: remTitle(k, o) }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+    try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "text/calendar;charset=utf-8" })); a.download = name; document.body.append(a); a.click(); a.remove(); toast("Arquivo do calendário baixado: abra para adicionar o lembrete"); } catch { toast("Não foi possível gerar o arquivo"); } },
+  remGcal: el => { const k = el.dataset.k, o = remObj(k, el.dataset.id); if (!o || !o.rem) return; const a = new Date(o.rem), z = new Date(+a + 15 * 6e4), f = d => d.toISOString().replace(/[-:]/g, "").replace(/\.\d+/, "");
+    window.open("https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("🔔 " + remTitle(k, o)) + "&dates=" + f(a) + "/" + f(z) + "&details=" + encodeURIComponent(k === "n" ? "Página do Notebook: " + nbTitle(o) : blockText(o)), "_blank", "noopener"); }
+});
+
+/* ===== Ctrl+K: filtros por palavra, lembretes, criar lembrete e ações rápidas no card ===== */
+const PAL_DAY = { hoje: 0, amanha: 1 };
+function palFilter(k) {
+  const now = new Date(), sod0 = new Date(now.getFullYear(), now.getMonth(), now.getDate()), live = state.tasks.filter(t => !t.archived), dd = t => t.due ? new Date(t.due.length > 10 ? t.due : t.due + "T23:59") : null;
+  const F = [
+    [/^(atrasad[ao]s?|vencid[ao]s?)$/, "Atrasadas", t => !isDone(t) && dd(t) && dd(t) < now],
+    [/^(hoje|pra hoje|para hoje)$/, "Para hoje", t => !isDone(t) && dd(t) && dkey(dd(t)) === dkey(now)],
+    [/^amanha$/, "Para amanhã", t => !isDone(t) && dd(t) && dkey(dd(t)) === dkey(new Date(+sod0 + 864e5))],
+    [/^(semana|esta semana|7 dias)$/, "Próximos 7 dias", t => !isDone(t) && dd(t) && dd(t) >= sod0 && dd(t) < new Date(+sod0 + 8 * 864e5)],
+    [/^sem prazo$/, "Sem prazo", t => !isDone(t) && !t.due],
+    [/^(concluid[ao]s?|feit[ao]s?)$/, "Concluídas", t => isDone(t)],
+    [/^(criticas?|urgentes?)$/, "Prioridade crítica", t => !isDone(t) && t.priority === 0],
+    [/^(com lembrete|lembretes?)$/, null, null]
+  ];
+  for (const [re, lab, fn] of F) if (re.test(k)) return lab ? { lab, list: live.filter(fn) } : { rem: true };
+  const st = (state.statuses || []).find(x => norm(x.name) === k || (k.length > 3 && norm(x.name).startsWith(k)));
+  if (st) return { lab: "Status: " + st.name, list: live.filter(t => t.status === st.id) };
+  const c = cols(board().id).find(x => norm(x.name) === k);
+  if (c) return { lab: "Coluna: " + c.name, list: live.filter(t => t.col === c.id) };
+  return null;
+}
+function palRemParse(q) {
+  const m = q.match(/^\s*(lembrar|lembrete|me lembre|lembre)\s+(?:de\s+)?(.+)$/i); if (!m) return null; let rest = m[2].trim(), at = null; const now = new Date();
+  let r;
+  if ((r = rest.match(/^(?:em\s+)?(\d+)\s*(min|minutos?|m|h|horas?)\b\s*(.*)$/i))) { at = new Date(Date.now() + +r[1] * (/^h/i.test(r[2]) ? 36e5 : 6e4)); rest = r[3]; }
+  else if ((r = rest.match(/^(hoje|amanh[ãa])\s*(?:às|as|a)?\s*(\d{1,2})(?:[:h](\d{2}))?\s*h?\b\s*(.*)$/i))) { at = new Date(now); if (/^amanh/i.test(r[1])) at.setDate(at.getDate() + 1); at.setHours(+r[2], +(r[3] || 0), 0, 0); rest = r[4]; }
+  else if ((r = rest.match(/^(\d{1,2})\/(\d{1,2})(?:\/(\d{2,4}))?\s*(?:às|as)?\s*(\d{1,2})?(?:[:h](\d{2}))?\s*h?\b\s*(.*)$/i))) { at = new Date(r[3] ? (r[3].length === 2 ? 2000 + +r[3] : +r[3]) : now.getFullYear(), +r[2] - 1, +r[1], r[4] ? +r[4] : 9, +(r[5] || 0)); rest = r[6]; }
+  rest = rest.replace(/^(de|para|que)\s+/i, "").trim();
+  return at && !isNaN(at) && rest ? { at, title: rest } : (rest || at ? { at, title: rest, incomplete: true } : null);
+}
+function palAlt(e) {
+  const it = ui.pal && ui.pal.items[ui.pal.i]; if (!it || !it.t) return false; const t = it.t;
+  if (e.altKey) { closeLayer(); const was = isDone(t); const dc = cols(boardOf(t)).find(c => c.done) || cols(boardOf(t)).slice(-1)[0], first = cols(boardOf(t))[0]; if (!was && dc) setCol(t, dc.id); else if (was && first) setCol(t, first.id); t.updated = Date.now(); save(); render(); toast(was ? "Tarefa reaberta" : "Tarefa concluída ✓", "Abrir", () => openTask(t.id)); return true; }
+  if (e.shiftKey) { closeLayer(); const ns = nbNotesOf(t.id); if (ns.length) nbShow(ns[0].id); else { nbNew("", { title: t.title, body: "", task: t.id }); toast("Página criada e ligada ao card"); } return true; }
+  return false;
+}
+{ const _pi = palItems; palItems = function (q) {
+  const out = _pi(q), k = norm(q.trim()), extra = [];
+  const rp = palRemParse(q);
+  if (rp) { if (rp.incomplete) extra.push({ sec: "Lembrete", c: { n: "Lembrar: “" + (rp.title || "…") + "”", e: "🔔", d: "Diga quando: lembrar 15min …, lembrar amanhã 9h …, lembrar 31/12 14h …", keep: q } });
+    else extra.push({ sec: "Lembrete", c: { n: "Criar lembrete: " + rp.title, e: "🔔", d: remFmt(remLocal(rp.at)) + " · vira um card com lembrete", run: () => { const t = addTask(null, { title: rp.title }); t.rem = remLocal(rp.at); t.remDone = false; save(); remPerm(); render(); toast("🔔 Lembrete " + remFmt(t.rem) + ": " + rp.title, "Abrir", () => openTask(t.id)); } } }); }
+  const f = k && !/^[>\/#?]/.test(q.trim()) ? palFilter(k) : null;
+  if (f && f.rem) { const up = remUpcoming(); (up.length ? up.slice(0, 12) : []).forEach(({ k: kk, o }) => extra.push({ sec: "Próximos lembretes", c: { n: remTitle(kk, o), e: "🔔", d: remFmt(o.rem) + " · " + (kk === "n" ? "Página" : "Card"), run: () => remOpen(kk, o.id) } })); if (!up.length) extra.push({ sec: "Próximos lembretes", c: { n: "Nenhum lembrete marcado", e: "🔕", d: "Abra um card ou página e toque em 🔔 Lembrete, ou digite: lembrar amanhã 9h …", keep: "lembrar " } }); }
+  else if (f) { const shown = new Set(out.filter(x => x.t).map(x => x.t.id)); f.list.sort((a, b) => score(b) - score(a)).slice(0, 15).forEach(t => { if (!shown.has(t.id)) extra.push({ sec: f.lab + " (" + f.list.length + ")", t }); }); if (!f.list.length) extra.push({ sec: f.lab, c: { n: "Nada aqui 🎉", e: "✓", d: "Nenhuma tarefa nesse filtro", keep: q } }); }
+  if (!k) { const up = remUpcoming().slice(0, 3); up.forEach(({ k: kk, o }) => extra.push({ sec: "Próximos lembretes", c: { n: remTitle(kk, o), e: "🔔", d: remFmt(o.rem), run: () => remOpen(kk, o.id) } })); }
+  return extra.length ? (k ? extra.concat(out) : out.slice(0, out.findIndex(x => x.sec !== "Recentes") < 0 ? out.length : out.findIndex(x => x.sec !== "Recentes")).concat(extra, out.filter(x => x.sec !== "Recentes"))) : out;
+}; }
+{ const _rp = renderPal; renderPal = function () { _rp.apply(this, arguments); const f = $(".pal-foot"), it = ui.pal && ui.pal.items[ui.pal.i]; if (!f) return; let h = $(".pal-acts", f); if (it && it.t) { const lk = nbNotesOf(it.t.id).length; const html = `<span class="pal-acts"><kbd>Alt</kbd>+<kbd>↩</kbd> ${isDone(it.t) ? "reabrir" : "concluir"} · <kbd>Shift</kbd>+<kbd>↩</kbd> ${lk ? "abrir página ligada" : "criar página ligada"}</span>`; if (h) h.outerHTML = html; else f.insertAdjacentHTML("afterbegin", html); } else if (h) h.remove(); }; }
