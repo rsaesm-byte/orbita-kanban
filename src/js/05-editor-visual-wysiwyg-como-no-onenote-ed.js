@@ -17,8 +17,8 @@ function nbMdVE(src) {
     if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(ln)) { put("<hr>"); i++; continue; }
     if ((m = ln.trim().match(/^\{\{(tarefas-hoje|concluidas-hoje)\}\}$/))) { put(`<div class="nb-livebox" contenteditable="false" data-live="${m[1]}">${nbMd(ln.trim())}</div>`); i++; continue; }
     if (ln.includes("|") && nbSep(L[i + 1])) {
-      const row = s => s.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim()), hd = row(ln); i += 2; const rows = []; while (i < L.length && L[i].trim() && L[i].includes("|")) rows.push(row(L[i++]));
-      put(`<table class="nb-vt"><tbody><tr>${hd.map(c => `<th>${I(c) || "<br>"}</th>`).join("")}</tr>${rows.map(r => `<tr>${hd.map((_, j) => `<td>${I(r[j] || "") || "<br>"}</td>`).join("")}</tr>`).join("")}</tbody></table>`); continue;
+      const row = s => s.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim()), hd = row(ln), al = row(L[i + 1]).map(c => /^:-+:$/.test(c) ? "center" : /^-+:$/.test(c) ? "right" : /^:-+$/.test(c) ? "left" : ""), A = j => al[j] ? ` style="text-align:${al[j]}"` : ""; i += 2; const rows = []; while (i < L.length && L[i].trim() && L[i].includes("|")) rows.push(row(L[i++]));
+      put(`<table class="nb-vt"><tbody><tr>${hd.map((c, j) => `<th${A(j)}>${I(c) || "<br>"}</th>`).join("")}</tr>${rows.map(r => `<tr>${hd.map((_, j) => `<td${A(j)}>${I(r[j] || "") || "<br>"}</td>`).join("")}</tr>`).join("")}</tbody></table>`); continue;
     }
     if (/^\s*>/.test(ln)) {
       const buf = []; while (i < L.length && /^\s*>/.test(L[i])) buf.push(L[i++].replace(/^\s*>\s?/, ""));
@@ -98,7 +98,7 @@ function nbHtmlMd(root) {
     if (t === "UL" || t === "OL") { const out = []; list(n, 0, false, out); return out.length ? add(out.join("\n"), false) : 0; }
     if (t === "PRE") return add("```\n" + txt(n).replace(/\n$/, "").replace(/```/g, "ˋˋˋ") + "\n```", false);
     if (t === "TABLE") { const rows = [...n.querySelectorAll("tr")].map(r => [...r.children].filter(x => /^T[DH]$/.test(x.tagName)).map(x => paraN([...x.childNodes]).replace(/\n/g, " ").replace(/\|/g, "/").trim())).filter(r => r.length); if (!rows.length) return;
-      const w = Math.max(...rows.map(r => r.length)), f = r => "| " + Array.from({ length: w }, (_, j) => r[j] || " ").join(" | ") + " |"; return add([f(rows[0]), "|" + " --- |".repeat(w), ...rows.slice(1).map(f)].join("\n"), false); }
+      const w = Math.max(...rows.map(r => r.length)), f = r => "| " + Array.from({ length: w }, (_, j) => r[j] || " ").join(" | ") + " |", fr = n.querySelector("tr"), al = Array.from({ length: w }, (_, j) => { const c = fr && fr.children[j], a = c ? (c.style.textAlign || c.getAttribute("align") || "") : ""; return a === "center" ? " :---: |" : a === "right" ? " ---: |" : a === "left" ? " :--- |" : " --- |"; }); return add([f(rows[0]), "|" + al.join(""), ...rows.slice(1).map(f)].join("\n"), false); }
     if (t === "HR") return add("---", false);
     if ([...n.children].some(isB)) return walk(n);
     return add(paraN([...n.childNodes]), true);

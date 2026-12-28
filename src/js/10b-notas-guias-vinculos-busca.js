@@ -147,6 +147,8 @@ palItems = function (q) {
       APP_ICONS.filter(([id, n]) => (wantI || iq.length > 2) && fuzzy(iq, norm(n)) > (wantI ? 0 : 30)).slice(0, wantI ? 10 : 2).forEach(([id, n]) => cmds.push({ n: "Ícone do app: " + n, e: "🖼", d: (state.settings.appIcon || "orbita") === id ? "Em uso" : "Trocar agora", run: () => { state.settings.appIcon = id; save(); applyIcon(); toast("Ícone: " + n); } }));
     }
     cmds.push({ n: nbLayTabs() ? "Notebook: usar painel lateral" : "Notebook: usar guias horizontais (OneNote)", e: "📓", run: () => { state.settings.nbLay = nbLayTabs() ? "side" : "tabs"; save(); if (ui.view !== "notas") location.hash = "notas"; else render(); } });
+    if (ui.view === "notas" && nbGet(NB.sel)) cmds.push({ n: "Exportar esta página em PDF", e: "📄", run: () => acts.nbPdf() });
+    if (ui.view === "notas") cmds.push({ n: "Exportar a lista de páginas em PDF", e: "📚", run: () => acts.nbPdfList() });
     cmds.push({ n: "Sincronizar tudo agora", e: "☁️", d: "Salva e sincroniza com o GitHub e o arquivo", run: () => acts.syncAllNow() }, { n: "Sincronizar e atualizar o app", e: "⟳", d: "Sincroniza tudo e baixa a versão mais nova", run: () => acts.appUpdate($("#btn-upd")) });
     cmds.push({ n: "Abrir Relatórios", e: "📊", run: () => { location.hash = "relatorios"; } }, { n: "Abrir Manual do Usuário", e: "📘", run: () => { location.hash = "manual"; } });
     if (ui.view === "notas" && nbGet(NB.sel)) cmds.push({ n: "Vincular a página aberta a um card", e: "🔗", run: () => lkOpen("task", NB.sel) });
@@ -509,3 +511,82 @@ acts.close = function () { return closeLayer.apply(this, arguments); };
 acts.palette = function () { return openPalette.apply(this, arguments); };
 /* transição ao trocar de tela (usada pelo tema Fichário Vivo) */
 { let lv = null; const _rv2 = renderView; renderView = function () { const ch = lv !== null && lv !== ui.view; lv = ui.view; const r = _rv2.apply(this, arguments); if (ch && /^fichariovivo/.test(state.settings.skin)) { const v = $("#view"); if (v) { v.classList.remove("fv-in"); void v.offsetWidth; v.classList.add("fv-in"); clearTimeout(v._fv); v._fv = setTimeout(() => v.classList.remove("fv-in"), 700); } } return r; }; }
+
+/* ===================== Tabelas no Notebook (estilo OneNote/Obsidian) ===================== */
+function nbTblIns(r, c) {
+  const ve = $("#nb-ve"); if (!ve || !ve.isContentEditable) return; nbVeRestore();
+  const h = `<table data-nbnew="1" class="nb-vt"><tbody><tr>${Array.from({ length: c }, (_, j) => `<th>Coluna ${j + 1}</th>`).join("")}</tr>${Array.from({ length: Math.max(1, r - 1) }, () => `<tr>${"<td><br></td>".repeat(c)}</tr>`).join("")}</tbody></table><p><br></p>`;
+  try { document.execCommand("insertHTML", false, h); } catch {} try { nbVeNew(ve); } catch {} nbVeInput(); nbTblBar();
+}
+function nbTblPick(anchor) {
+  const old = $("#tblpick"); if (old) { old.remove(); return; }
+  const p = document.createElement("div"); p.id = "tblpick"; p.className = "tblpick"; p.setAttribute("role", "dialog");
+  p.innerHTML = `<div class="tp-h"><b>Inserir tabela</b><span id="tp-n">3 × 3</span></div><div class="tp-g">${Array.from({ length: 64 }, (_, i) => `<i data-r="${(i / 8 | 0) + 1}" data-c="${i % 8 + 1}"></i>`).join("")}</div><small>Passe o mouse e clique no tamanho. A 1ª linha vira o cabeçalho; <b>Tab</b> na última célula cria outra linha.</small>`;
+  document.body.appendChild(p); const r = anchor.getBoundingClientRect(); p.style.left = Math.max(8, Math.min(r.left, innerWidth - p.offsetWidth - 8)) + "px"; p.style.top = Math.min(r.bottom + 6, innerHeight - p.offsetHeight - 8) + "px";
+  const mark = (R, C) => { $$("i", p).forEach(x => x.classList.toggle("on", +x.dataset.r <= R && +x.dataset.c <= C)); $("#tp-n").textContent = R + " × " + C; }; mark(3, 3);
+  p.addEventListener("pointerover", e => { const x = e.target.closest("i"); if (x) mark(+x.dataset.r, +x.dataset.c); });
+  p.addEventListener("pointerdown", e => e.preventDefault());
+  p.addEventListener("click", e => { const x = e.target.closest("i"); if (!x) return; p.remove(); nbTblIns(+x.dataset.r, +x.dataset.c); });
+  setTimeout(() => document.addEventListener("pointerdown", function f(e) { if (!p.contains(e.target)) { p.remove(); document.removeEventListener("pointerdown", f, true); } }, true), 0);
+}
+{ const _v = acts.nbV; acts.nbV = function (el) { if (el && el.dataset && el.dataset.v === "table" && el.closest && el.closest(".nb-rib, .nb-tb, .nb-rg")) return nbTblPick(el); return _v.apply(this, arguments); }; }
+/* barra flutuante da tabela */
+const tblCell = () => { const s = getSelection(); if (!s || !s.rangeCount) return null; let n = s.focusNode; if (n && n.nodeType === 3) n = n.parentNode; const c = n && n.closest && n.closest("#nb-ve td, #nb-ve th"); return c && c.closest("#nb-ve").isContentEditable ? c : null; };
+function nbTblBar() {
+  let b = $("#tblbar"); const c = tblCell();
+  if (!c) { if (b) b.remove(); return; }
+  const t = c.closest("table");
+  if (!b) { b = document.createElement("div"); b.id = "tblbar"; b.className = "tblbar"; b.setAttribute("role", "toolbar"); b.setAttribute("aria-label", "Tabela");
+    const B = (v, l, ti) => `<button type="button" data-tb="${v}" title="${ti}" aria-label="${ti}">${l}</button>`;
+    b.innerHTML = `<span class="tb-l">▦</span>${B("rowA", "⤒ Linha", "Inserir linha acima")}${B("rowB", "⤓ Linha", "Inserir linha abaixo")}${B("colL", "⇤ Coluna", "Inserir coluna à esquerda")}${B("colR", "⇥ Coluna", "Inserir coluna à direita")}<i></i>${B("delRow", "✕ Linha", "Excluir linha")}${B("delCol", "✕ Coluna", "Excluir coluna")}<i></i>${B("al-left", "⯇", "Alinhar coluna à esquerda")}${B("al-center", "≡", "Centralizar coluna")}${B("al-right", "⯈", "Alinhar coluna à direita")}<i></i>${B("sort", "A→Z", "Ordenar pela coluna (de novo inverte)")}${B("head", "▔ Cabeçalho", "Ligar/desligar linha de cabeçalho")}<i></i>${B("delTbl", "🗑", "Excluir tabela")}`;
+    b.addEventListener("pointerdown", e => e.preventDefault());
+    b.addEventListener("click", e => { const x = e.target.closest("[data-tb]"); if (x) nbTblDo(x.dataset.tb); });
+    document.body.appendChild(b); }
+  const r = t.getBoundingClientRect(), top = r.top - b.offsetHeight - 8;
+  b.style.left = Math.max(8, Math.min(r.left, innerWidth - b.offsetWidth - 8)) + "px"; b.style.top = (top < 60 ? Math.min(r.bottom + 8, innerHeight - b.offsetHeight - 8) : top) + "px";
+}
+function nbTblDo(k) {
+  const c = tblCell(); if (!c) return; const t = c.closest("table"), tr = c.closest("tr"), rows = [...t.querySelectorAll("tr")], ci = [...tr.children].indexOf(c), n = tr.children.length;
+  const caret = el => { if (!el) return; const r = document.createRange(), s = getSelection(); r.selectNodeContents(el); r.collapse(true); s.removeAllRanges(); s.addRange(r); };
+  const newRow = () => { const nr = document.createElement("tr"); nr.innerHTML = [...tr.children].map(x => `<td${x.style.textAlign ? ` style="text-align:${x.style.textAlign}"` : ""}><br></td>`).join(""); return nr; };
+  if (k === "rowA") { if (tr === rows[0] && c.tagName === "TH") { const nr = newRow(); tr.after(nr); caret(nr.children[ci]); } else { const nr = newRow(); tr.before(nr); caret(nr.children[ci]); } }
+  else if (k === "rowB") { const nr = newRow(); tr.after(nr); caret(nr.children[ci]); }
+  else if (k === "colL" || k === "colR") { rows.forEach((r, i) => { const ref = r.children[ci], cel = document.createElement(ref && ref.tagName === "TH" ? "th" : "td"); cel.innerHTML = ref && ref.tagName === "TH" ? "Coluna" : "<br>"; if (ref) (k === "colL" ? ref.before(cel) : ref.after(cel)); else r.appendChild(cel); }); caret(tr.children[k === "colL" ? ci : ci + 1]); }
+  else if (k === "delRow") { if (rows.length <= 1) return nbTblDo("delTbl"); const nx = tr.nextElementSibling || tr.previousElementSibling; tr.remove(); caret(nx && nx.children[Math.min(ci, nx.children.length - 1)]); }
+  else if (k === "delCol") { if (n <= 1) return nbTblDo("delTbl"); rows.forEach(r => { if (r.children[ci]) r.children[ci].remove(); }); caret(tr.children[Math.min(ci, tr.children.length - 1)]); }
+  else if (k.startsWith("al-")) { const a = k.slice(3); rows.forEach(r => { const x = r.children[ci]; if (x) x.style.textAlign = a === "left" ? "" : a; }); }
+  else if (k === "sort") { const head = rows[0].querySelector("th") ? rows[0] : null, body = rows.filter(r => r !== head), dir = t.dataset.sortc === String(ci) && t.dataset.sortd === "1" ? -1 : 1; body.sort((a, b2) => dir * String((a.children[ci] || {}).textContent || "").localeCompare(String((b2.children[ci] || {}).textContent || ""), "pt-BR", { numeric: true, sensitivity: "base" })); const tb = body[0] && body[0].parentNode; body.forEach(r => tb.appendChild(r)); t.dataset.sortc = ci; t.dataset.sortd = dir === 1 ? "1" : "0"; toast(dir === 1 ? "Ordenado de A → Z" : "Ordenado de Z → A"); }
+  else if (k === "head") { const f = rows[0], isH = !!f.querySelector("th"); [...f.children].forEach(x => { const y = document.createElement(isH ? "td" : "th"); y.innerHTML = x.innerHTML; if (x.style.textAlign) y.style.textAlign = x.style.textAlign; x.replaceWith(y); }); toast(isH ? "Sem cabeçalho (no Markdown a 1ª linha continua sendo o cabeçalho)" : "1ª linha virou cabeçalho"); }
+  else if (k === "delTbl") { const p = document.createElement("p"); p.innerHTML = "<br>"; t.replaceWith(p); caret(p); }
+  nbVeInput(); setTimeout(nbTblBar, 0);
+}
+document.addEventListener("selectionchange", () => { clearTimeout(nbTblBar._t); nbTblBar._t = setTimeout(nbTblBar, 60); });
+addEventListener("scroll", () => { if ($("#tblbar")) nbTblBar(); }, true);
+addEventListener("resize", () => { if ($("#tblbar")) nbTblBar(); });
+
+/* ===================== Exportar PDF (página, seção ou o que está na lista) ===================== */
+function nbPdf(list, title) {
+  list = list.filter(Boolean); if (!list.length) return toast("Nada para exportar");
+  const pages = list.map(n => { let body = ""; try { body = nbMdVE(n.body || ""); } catch { body = "<pre>" + esc(n.body || "") + "</pre>"; }
+    const t = n.task && task(n.task), tg = nbTagsOf(n);
+    return `<article class="pg"><header><div class="crumb">${esc(nbWhere(n.nb, n.sec || ""))}</div><h1>${esc((n.icon ? n.icon + " " : "") + nbTitle(n))}</h1><div class="meta">Criada em ${new Date(n.created || Date.now()).toLocaleDateString("pt-BR")} · editada em ${new Date(n.updated || Date.now()).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}${tg.length ? " · " + tg.map(x => "#" + esc(x)).join(" ") : ""}${t ? " · 🔗 Card: " + esc((t.ticket ? "#" + t.ticket + " " : "") + t.title) : ""}</div></header><section class="bd">${body}</section></article>`; }).join("");
+  const css = `@page{size:A4;margin:16mm 15mm 18mm}*{box-sizing:border-box}body{font:11pt/1.55 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;color:#1f2328;margin:0}
+  .pg{break-after:page}.pg:last-child{break-after:auto}header{border-bottom:2px solid #7719aa;padding-bottom:8px;margin-bottom:14px}.crumb{font-size:8.5pt;color:#7719aa;font-weight:600;letter-spacing:.03em;text-transform:uppercase}h1{font-size:20pt;margin:4px 0 4px;line-height:1.2}.meta{font-size:8.5pt;color:#6e7781}
+  .bd h1{font-size:16pt}.bd h2{font-size:14pt;margin:16px 0 6px}.bd h3{font-size:12pt;margin:14px 0 4px}.bd p{margin:0 0 8px}.bd ul,.bd ol{margin:0 0 8px;padding-left:22px}.bd li[data-ck]{list-style:none;position:relative}.bd li[data-ck]::before{content:"☐";position:absolute;left:-18px}.bd li[data-ck="1"]::before{content:"☑"}.bd li[data-ck="1"]{color:#6e7781;text-decoration:line-through}
+  table{border-collapse:collapse;width:100%;margin:8px 0 12px;font-size:10pt;break-inside:auto}tr{break-inside:avoid}th,td{border:1px solid #c9ced6;padding:6px 8px;vertical-align:top;text-align:left}th{background:#f3eef9;font-weight:700}tr:nth-child(even) td{background:#fafafa}
+  blockquote{margin:8px 0;padding:6px 12px;border-left:4px solid #c9b3e6;background:#faf7fd;color:#444}pre{background:#f6f8fa;border:1px solid #e1e4e8;border-radius:6px;padding:10px;font:9pt/1.45 Consolas,"JetBrains Mono",monospace;white-space:pre-wrap;break-inside:avoid}code{font:9.5pt Consolas,monospace;background:#f3f4f6;padding:1px 4px;border-radius:4px}
+  img{max-width:100%;height:auto;break-inside:avoid}hr{border:0;border-top:1px solid #d0d7de;margin:14px 0}.nb-call{border:1px solid #e3d5f2;border-left:4px solid #7719aa;border-radius:6px;padding:8px 12px;margin:8px 0;background:#fbf8fe;break-inside:avoid}mark{background:#fff3a3}a{color:#0969da}
+  .nb-tk{display:inline-block;border:1px solid #d0d7de;border-radius:999px;padding:0 6px;font-size:9pt}.nb-livebox{border:1px dashed #c9ced6;border-radius:6px;padding:6px 10px}[contenteditable]{outline:none}`;
+  const doc = `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>${esc(title)}</title><style>${css}</style></head><body>${pages}</body></html>`;
+  const mob = matchMedia("(pointer: coarse)").matches;
+  if (mob) { const w = window.open("", "_blank"); if (!w) return toast("Permita pop-ups para gerar o PDF"); w.document.open(); w.document.write(doc.replace("</body>", `<script>addEventListener("load",()=>setTimeout(()=>print(),350))<\/script></body>`)); w.document.close(); toast("Na tela de impressão, escolha “Salvar como PDF”"); return; }
+  const f = document.createElement("iframe"); f.setAttribute("aria-hidden", "true"); Object.assign(f.style, { position: "fixed", right: "0", bottom: "0", width: "0", height: "0", border: "0" }); document.body.appendChild(f);
+  const d = f.contentDocument; d.open(); d.write(doc); d.close();
+  const go = () => { try { f.contentWindow.focus(); f.contentWindow.print(); } catch { toast("Não foi possível abrir a impressão"); } setTimeout(() => f.remove(), 60000); };
+  const imgs = [...d.images]; Promise.all(imgs.map(im => im.complete ? 0 : new Promise(r => { im.onload = im.onerror = r; }))).then(() => setTimeout(go, 150));
+  toast("Escolha “Salvar como PDF” na janela de impressão");
+}
+Object.assign(acts, {
+  nbPdf: () => { const n = nbGet(NB.sel); if (!n) return toast("Abra uma página primeiro"); nbPdf([n], nbTitle(n)); },
+  nbPdfList: () => { const L = nbList().filter(n => !n.trashed); const b = nbBook(NB.nb), sc = NB.sec && NB.sec !== "none" ? nbSecById(NB.sec) : null; nbPdf(L, sc ? sc.name : b ? b.name : "Notebook"); }
+});
