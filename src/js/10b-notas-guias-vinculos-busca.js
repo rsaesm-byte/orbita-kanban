@@ -508,4 +508,4 @@ let SP = null;
 acts.close = function () { return closeLayer.apply(this, arguments); };
 acts.palette = function () { return openPalette.apply(this, arguments); };
 /* transição ao trocar de tela (usada pelo tema Fichário Vivo) */
-{ let lv = null; const _rv2 = renderView; renderView = function () { const ch = lv !== null && lv !== ui.view; lv = ui.view; const r = _rv2.apply(this, arguments); if (ch && state.settings.skin === "fichariovivo") { const v = $("#view"); if (v) { v.classList.remove("fv-in"); void v.offsetWidth; v.classList.add("fv-in"); clearTimeout(v._fv); v._fv = setTimeout(() => v.classList.remove("fv-in"), 700); } } return r; }; }
+{ let lv = null; const _rv2 = renderView; renderView = function () { const ch = lv !== null && lv !== ui.view; lv = ui.view; const r = _rv2.apply(this, arguments); if (ch && /^fichariovivo/.test(state.settings.skin)) { const v = $("#view"); if (v) { v.classList.remove("fv-in"); void v.offsetWidth; v.classList.add("fv-in"); clearTimeout(v._fv); v._fv = setTimeout(() => v.classList.remove("fv-in"), 700); } } return r; }; }
