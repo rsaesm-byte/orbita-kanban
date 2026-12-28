@@ -241,3 +241,7 @@ Object.assign(acts, {
   renOpen: el => renOpen(el.dataset.k, el.dataset.id, el.closest("[data-sort], .nb-item, .nb-tab, .nb-chip, .nb-bk") || el),
   renSave: () => renClose(true), renCancel: () => renClose(false)
 });
+Object.assign(acts, {
+  nbFavQ: el => { const n = nbGet(el.dataset.id); if (!n) return; n.fav = !n.fav; save(); const l = $("#nb-items"); if (l) l.innerHTML = nbItems(); else render(); if (ui.view === "notas" && NB.sel === n.id) { const b = $('.nb-bar [data-act="nbFav"]'); if (b) { b.classList.toggle("on", n.fav); b.textContent = n.fav ? "★" : "☆"; } } toast(n.fav ? "Página favoritada ★" : "Tirada dos favoritos"); haptic(6); },
+  nbDelQ: el => { const n = nbGet(el.dataset.id); if (!n) return; if (!el.classList.contains("arm")) { $$(".srt-del.arm").forEach(x => { x.classList.remove("arm"); x.textContent = "✕"; }); el.classList.add("arm"); el.textContent = "Apagar?"; el.title = "Clique para confirmar"; clearTimeout(el._t); el._t = setTimeout(() => { if (el.isConnected) { el.classList.remove("arm"); el.textContent = "✕"; } }, 3000); return; } nbTrashNote(n); }
+});
