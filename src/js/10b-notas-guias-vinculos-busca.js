@@ -62,8 +62,10 @@ function lkOpen(kind, ctx) {
   lkClose();
   const s = document.createElement("div"); s.id = "lkscrim"; s.className = "lkscrim"; s.dataset.act = "lkClose"; document.body.appendChild(s);
   const p = document.createElement("div"); p.id = "lkpick"; p.className = "lkpick"; p.setAttribute("role", "dialog"); p.dataset.kind = kind; p.dataset.ctx = ctx;
-  p.innerHTML = `<div class="lkp-h"><b>${kind === "task" ? "🔗 Vincular esta página a um card" : "🔗 Vincular uma página a este card"}</b><button type="button" class="icon-btn" data-act="lkClose" aria-label="Fechar">${ic("x")}</button></div><div class="lkp-s">${ic("search")}<input class="inp" id="lkp-q" placeholder="${kind === "task" ? "Buscar card pelo título ou nº do chamado…" : "Buscar página pelo título…"}" autocomplete="off" spellcheck="false"></div><div class="lkp-l" id="lkp-l" role="listbox"></div>`;
-  document.body.appendChild(p); lkFill();
+  p.innerHTML = `<div class="lkp-h"><b>${kind === "task" ? "🔗 Vincular esta página a um card" : "🔗 Vincular uma página a este card"}</b><button type="button" class="icon-btn" data-act="lkClose" aria-label="Fechar">${ic("x")}</button></div><div class="lkp-s">${ic("search")}<input class="inp" id="lkp-q" placeholder="${kind === "task" ? "Buscar card pelo título ou nº do chamado…" : "Buscar página pelo título…"}" autocomplete="off" spellcheck="false"></div>${kind === "task" ? `<div class="lkp-new" id="lkp-new"><button type="button" class="lkp-newbtn" data-act="lkNewTog" aria-expanded="false"><span class="lkp-plus">＋</span><span><b>Criar um card novo</b><small>e já vincular a esta página</small></span><span class="lkp-chev">▾</span></button><div class="lkp-form" hidden><label>Título<input class="inp" id="lkn-t" maxlength="200" placeholder="Título do card"></label><div class="lkp-row"><label>Quadro<select class="inp" id="lkn-b">${state.boards.map(b => `<option value="${b.id}"${b.id === board().id ? " selected" : ""}>${esc(b.name)}</option>`).join("")}</select></label><label>Coluna<select class="inp" id="lkn-c"></select></label></div><div class="lkp-row"><label>Prioridade<select class="inp" id="lkn-p">${PRI.map((x, i) => `<option value="${i}"${i === 2 ? " selected" : ""}>${x}</option>`).join("")}</select></label><label>Nº do chamado<input class="inp mono" id="lkn-k" placeholder="opcional"></label></div><button type="button" class="btn main lkp-go" data-act="lkCreate">＋ Criar card e vincular</button></div></div>` : ""}<div class="lkp-l" id="lkp-l" role="listbox"></div>`;
+  document.body.appendChild(p);
+  if (kind === "task") { const bs = $("#lkn-b"), fillC = () => { const c = $("#lkn-c"); c.innerHTML = cols(bs.value).map(x => `<option value="${x.id}">${esc(x.name)}</option>`).join(""); }; bs.addEventListener("change", fillC); fillC(); const n = nbGet(ctx); $("#lkn-t").value = n ? nbTitle(n).replace(/^Sem título$/, "") : ""; $("#lkn-t").addEventListener("input", e => { e.target.dataset.touched = "1"; }); $("#lkn-t").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); acts.lkCreate(); } }); }
+  lkFill();
   const q = $("#lkp-q"); q.addEventListener("input", lkFill);
   q.addEventListener("keydown", e => { if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); lkClose(); } else if (e.key === "Enter") { e.preventDefault(); const b = $("#lkp-l button"); if (b) b.click(); } });
   setTimeout(() => q.focus(), 30);
@@ -73,7 +75,8 @@ function lkFill() {
   if (p.dataset.kind === "task") {
     const cur = (nbGet(p.dataset.ctx) || {}).task;
     const ts = state.tasks.filter(t => !t.archived && (!k || norm(t.title + " " + (t.ticket || "")).includes(k))).sort((a, b) => (isDone(a) - isDone(b)) || (b.updated || 0) - (a.updated || 0)).slice(0, 40);
-    l.innerHTML = ts.map(t => { const s = stOf(t), c = col(t.col); return `<button type="button" class="lkp-i p${t.priority}${t.id === cur ? " on" : ""}" data-act="lkSet" data-id="${t.id}"><span class="lkp-t">${t.ticket ? `<span class="tk">#${esc(t.ticket)}</span> ` : ""}${isDone(t) ? "✓ " : ""}${esc(t.title)}</span><small>${esc(c ? c.name : "")}${s ? " · " + esc(s.name) : ""}</small></button>`; }).join("") || `<p class="meta lkp-e">Nenhum card encontrado.</p>`;
+    const nw = $("#lkp-new"); if (nw) { if (!ts.length && k) { lkNewTog(true); const ti = $("#lkn-t"); if (ti && !ti.dataset.touched) ti.value = (($("#lkp-q") || {}).value || "").trim(); } }
+    l.innerHTML = ts.map(t => { const s = stOf(t), c = col(t.col); return `<button type="button" class="lkp-i p${t.priority}${t.id === cur ? " on" : ""}" data-act="lkSet" data-id="${t.id}"><span class="lkp-t">${t.ticket ? `<span class="tk">#${esc(t.ticket)}</span> ` : ""}${isDone(t) ? "✓ " : ""}${esc(t.title)}</span><small>${esc(c ? c.name : "")}${s ? " · " + esc(s.name) : ""}</small></button>`; }).join("") || `<p class="meta lkp-e">Nenhum card encontrado. Crie um novo acima ☝</p>`;
   } else {
     const ns = nbLive().filter(n => !k || norm(nbTitle(n)).includes(k)).sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 40);
     l.innerHTML = ns.map(n => { const t = n.task && task(n.task); return `<button type="button" class="lkp-i${n.task === p.dataset.ctx ? " on" : ""}" data-act="lkSet" data-id="${n.id}"><span class="lkp-t">${n.icon || "📝"} ${esc(nbTitle(n))}</span><small>${esc(nbWhere(n.nb, n.sec || ""))}${t && n.task !== p.dataset.ctx ? " · já ligada a: " + esc(t.title) : ""}</small></button>`; }).join("") || `<p class="meta lkp-e">Nenhuma página encontrada.</p>`;
@@ -269,3 +272,11 @@ function applyAppFont() {
 }
 { const _as = applySettings; applySettings = function () { const r = _as.apply(this, arguments); applyAppFont(); return r; }; }
 try { applyAppFont(); } catch {}
+function lkNewTog(force) { const w = $("#lkp-new"); if (!w) return; const f = $(".lkp-form", w), b = $(".lkp-newbtn", w), open = force === undefined ? f.hidden : force; f.hidden = !open; b.setAttribute("aria-expanded", open); w.classList.toggle("op", open); if (open && force === undefined) setTimeout(() => { const t = $("#lkn-t"); if (t) { t.focus(); t.select(); } }, 20); }
+Object.assign(acts, {
+  lkNewTog: () => lkNewTog(),
+  lkCreate: () => { const p = $("#lkpick"); if (!p) return; const n = nbGet(p.dataset.ctx), title = ($("#lkn-t").value || "").trim(), colId = $("#lkn-c").value, pr = +$("#lkn-p").value, tk = ($("#lkn-k").value || "").trim();
+    if (!title) { $("#lkn-t").focus(); return toast("Dê um título ao card"); } if (!colId) return toast("Esse quadro não tem colunas");
+    const t = addTask(colId, Object.assign({ title, priority: pr }, tk ? { ticket: tk } : {})); if (n) { n.task = t.id; n.updated = Date.now(); }
+    const bd = state.boards.find(b => b.id === (col(colId) || {}).board); lkClose(); save(); render(); toast("Card criado em " + (bd ? bd.name : "quadro") + " › " + ((col(colId) || {}).name || "") + " e vinculado", "Abrir", () => openTask(t.id)); haptic(10); }
+});
