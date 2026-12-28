@@ -427,14 +427,17 @@ try { applyPerf(); } catch {}
 const withTimeout = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("tempo")), ms))]);
 async function syncAll(opts = {}) {
   const res = { file: null, gist: null }, say = m => { if (!opts.quiet) toast(m); };
-  try { persistFlush(); await persistir(); } catch {}
-  if (typeof handle !== "undefined" && handle) { say("Sincronizando o arquivo de dados…"); try { await withTimeout(gravarArquivo(), 10000); res.file = true; } catch { res.file = false; } }
-  if (GIST.cfg && navigator.onLine !== false) { say("Sincronizando com o GitHub…"); setSync("busy"); try { await withTimeout(gistSync(), 15000); setSync("cloud"); res.gist = true; } catch (e) { setSync("err"); res.gist = false; try { gistErr(e); } catch {} } }
+  const st = opts.onStep || (() => {}); st("local", "run");
+  try { persistFlush(); await persistir(); } catch {} st("local", "ok");
+  st("file", typeof handle !== "undefined" && handle ? "run" : "skip");
+  if (typeof handle !== "undefined" && handle) { say("Sincronizando o arquivo de dados…"); try { await withTimeout(gravarArquivo(), 10000); res.file = true; st("file", "ok"); } catch { res.file = false; st("file", "err"); } }
+  st("gist", GIST.cfg && navigator.onLine !== false ? "run" : "skip");
+  if (GIST.cfg && navigator.onLine !== false) { say("Sincronizando com o GitHub…"); setSync("busy"); try { await withTimeout(gistSync(), 15000); setSync("cloud"); res.gist = true; st("gist", "ok"); } catch (e) { setSync("err"); res.gist = false; st("gist", "err"); try { gistErr(e); } catch {} } }
   try { remCheck(); } catch {} try { refresh(); } catch {}
   return res;
 }
 function syncMsg(r) { const p = []; if (r.gist === true) p.push("GitHub ✓"); if (r.gist === false) p.push("GitHub ✗ (sem conexão ou token)"); if (r.file === true) p.push("arquivo ✓"); if (r.file === false) p.push("arquivo ✗"); return "Tudo salvo neste aparelho" + (p.length ? " · " + p.join(" · ") : ""); }
-{ const _au = acts.appUpdate; acts.appUpdate = async function (el) { if (el && el.classList) el.classList.add("busy"); const r = await syncAll(); toast(syncMsg(r) + " · atualizando o app…"); await new Promise(z => setTimeout(z, 500)); return _au.call(this, el); }; }
+{ const _au = acts.appUpdate; acts.appUpdateRaw = _au; acts.appUpdate = async function (el) { if (el && el.classList) el.classList.add("busy"); const r = await syncAll(); toast(syncMsg(r) + " · atualizando o app…"); await new Promise(z => setTimeout(z, 500)); return _au.call(this, el); }; }
 Object.assign(acts, {
   syncAllNow: async el => { if (el && el.classList) el.classList.add("busy"); const r = await syncAll(); if (el && el.classList) el.classList.remove("busy"); try { await updCheck(true); } catch {} toast(syncMsg(r)); },
   syncAndUpdate: el => { closeLayer(); acts.appUpdate($("#btn-upd")); }
@@ -589,4 +592,33 @@ function nbPdf(list, title) {
 Object.assign(acts, {
   nbPdf: () => { const n = nbGet(NB.sel); if (!n) return toast("Abra uma página primeiro"); nbPdf([n], nbTitle(n)); },
   nbPdfList: () => { const L = nbList().filter(n => !n.trashed); const b = nbBook(NB.nb), sc = NB.sec && NB.sec !== "none" ? nbSecById(NB.sec) : null; nbPdf(L, sc ? sc.name : b ? b.name : "Notebook"); }
+});
+
+/* ===================== Aviso de nova versão: cartão animado com progresso ===================== */
+const updFmt = v => { const m = String(v || "").match(/^(\d{4})(\d{2})(\d{2})\.(\d{2})(\d{2})$/); return m ? `${m[3]}/${m[2]} às ${m[4]}:${m[5]}` : String(v || "—"); };
+updShow = function (v) {
+  UPD.v = v; const b = $("#btn-upd"); if (b) b.classList.add("has-upd"); if ($("#upd-bar")) return;
+  const el = document.createElement("div"); el.id = "upd-bar"; el.className = "upd-card"; el.setAttribute("role", "alertdialog"); el.setAttribute("aria-label", "Nova versão disponível");
+  el.innerHTML = `<div class="uc-glow" aria-hidden="true"></div>
+    <div class="uc-top"><div class="uc-ic" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="ucg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cf"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><circle class="uc-ring" cx="32" cy="32" r="28" fill="none" stroke="url(#ucg)" stroke-width="3" stroke-linecap="round" stroke-dasharray="120 56"/><g class="uc-rk"><path d="M32 12c7 5 10 13 9 22l-4 6h-10l-4-6c-1-9 2-17 9-22z" fill="#fff"/><circle cx="32" cy="27" r="4" fill="#7c5cff"/><path d="M23 34l-5 7 7-1M41 34l5 7-7-1" fill="#c7d2fe"/><path class="uc-fl" d="M28 41q4 10 8 0" fill="#fb923c"/></g></svg></div>
+      <div class="uc-t"><b>Nova versão pronta ✨</b><small>Você está na versão de <b>${updFmt(APP_BUILD)}</b>; a nova é de <b>${updFmt(v)}</b>.</small></div>
+      <button type="button" class="uc-x" data-act="updLater" data-h="4" aria-label="Fechar e lembrar depois">✕</button></div>
+    <ul class="uc-list"><li>🛟 Seus cards, notas e configurações <b>não são apagados</b></li><li>☁️ Antes de atualizar, tudo é salvo e sincronizado</li><li>⚡ Leva só alguns segundos</li></ul>
+    <div class="uc-steps" hidden><div class="uc-st" data-s="local"><i></i>Salvando neste aparelho</div><div class="uc-st" data-s="file"><i></i>Arquivo de dados</div><div class="uc-st" data-s="gist"><i></i>Sincronizando com o GitHub</div><div class="uc-st" data-s="dl"><i></i>Baixando a versão nova</div><div class="uc-bar"><span></span></div></div>
+    <div class="uc-act"><button type="button" class="uc-go" data-act="updNow"><span>Atualizar agora</span></button><div class="uc-later"><span>Lembrar em</span><button type="button" data-act="updLater" data-h="1">1 h</button><button type="button" data-act="updLater" data-h="4">4 h</button><button type="button" data-act="updLater" data-h="tm">amanhã</button></div></div>`;
+  document.body.append(el); requestAnimationFrame(() => el.classList.add("in")); haptic(12);
+  try { if (document.hidden && "Notification" in window && Notification.permission === "granted" && localStorage.getItem("orbita_upd_notified") !== v) { localStorage.setItem("orbita_upd_notified", v); new Notification("Órbita Kanban", { body: "Nova versão disponível. Abra o app para atualizar." }); } } catch {}
+};
+updHide = function () { const e = $("#upd-bar"); if (e) { e.classList.remove("in"); e.classList.add("out"); setTimeout(() => e.remove(), 320); } const b = $("#btn-upd"); if (b) b.classList.remove("has-upd"); };
+Object.assign(acts, {
+  updLater: el => { const h = el && el.dataset && el.dataset.h || "4"; let until; if (h === "tm") { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(8, 0, 0, 0); until = +d; } else until = Date.now() + +h * 36e5;
+    try { localStorage.setItem("orbita_upd_snooze", JSON.stringify({ v: UPD.v, until })); } catch {} const e = $("#upd-bar"); if (e) { e.classList.remove("in"); e.classList.add("out"); setTimeout(() => e.remove(), 320); }
+    toast(h === "tm" ? "Vou lembrar amanhã cedo. O botão ↻ no topo continua marcado." : `Vou lembrar em ${h} h. O botão ↻ no topo continua marcado.`); },
+  updNow: async () => { const e = $("#upd-bar"); if (!e) return acts.appUpdate($("#btn-upd"));
+    e.classList.add("busy"); $(".uc-list", e).hidden = true; $(".uc-act", e).hidden = true; $(".uc-steps", e).hidden = false; $(".uc-t b", e).textContent = "Atualizando…"; $(".uc-x", e).hidden = true;
+    const set = (k, s2) => { const x = $(`.uc-st[data-s="${k}"]`, e); if (!x) return; x.className = "uc-st " + s2; };
+    const total = 4; let done = 0; const bar = $(".uc-bar span", e), prog = () => { bar.style.width = Math.min(100, ++done / total * 100) + "%"; };
+    await syncAll({ quiet: true, onStep: (k, s2) => { set(k, s2); if (s2 !== "run") prog(); } });
+    set("dl", "run"); await new Promise(r => setTimeout(r, 450)); prog(); set("dl", "ok"); $(".uc-t b", e).textContent = "Pronto! Reiniciando…"; e.classList.add("done"); haptic(15);
+    setTimeout(() => acts.appUpdateRaw($("#btn-upd")), 550); }
 });
