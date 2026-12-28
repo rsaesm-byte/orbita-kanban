@@ -306,12 +306,12 @@ function cklInit() {
 const BD = { seen: false, until: 0, endT: 0, live: false };
 function bdEnd() { BD.live = false; BD.until = 0; clearTimeout(BD.endT); const b = $(".board.cine"); if (b) b.classList.remove("cine"); $$(".bd-fx").forEach(e => e.remove()); $$(".count[data-fin]").forEach(e => { e.textContent = e.dataset.fin; delete e.dataset.fin; }); }
 function bdPlay() {
-  const v = $("#view"); BD.seen = true; BD.live = true; BD.until = Date.now() + 3300; clearTimeout(BD.endT);
+  const v = $("#view"); BD.seen = true; BD.live = true; BD.until = Date.now() + 1900; clearTimeout(BD.endT);
   const cols = ["var(--accent)", "var(--p1)", "var(--s2)", "var(--s1)"];
   const sp = Array.from({ length: 22 }, (_, i) => `<i style="--x:${(8 + Math.random() * 84).toFixed(1)}%;--y:${(20 + Math.random() * 66).toFixed(1)}%;--s:${(3 + Math.random() * 4).toFixed(1)}px;--d:${(.5 + Math.random() * 1.6).toFixed(2)}s;--c:${cols[i % 4]}"></i>`).join("");
   v.insertAdjacentHTML("beforeend", `<div class="bd-fx" aria-hidden="true"><div class="bd-sweep"></div><div class="bd-wave"></div><div class="bd-sp">${sp}</div></div>`);
   $$(".board .count", v).forEach((el, i) => { const m = /^(\d+)(.*)$/.exec(el.textContent.trim()); if (!m || !+m[1]) return; el.dataset.fin = el.textContent; const to = +m[1], tail = m[2], t0 = performance.now() + 900 + i * 100, dur = 800; el.textContent = "0" + tail; const step = now => { if (!BD.live || !el.isConnected) return; const u = Math.min(1, Math.max(0, (now - t0) / dur)); el.textContent = Math.round(to * (1 - Math.pow(1 - u, 3))) + tail; if (u < 1) requestAnimationFrame(step); else delete el.dataset.fin; }; requestAnimationFrame(step); });
-  BD.endT = setTimeout(bdEnd, 3300);
+  BD.endT = setTimeout(bdEnd, 1900);
 }
 function cardHTML(t, j) {
   const di = dueInfo(t), done = isDone(t), ck = t.check.length, ckd = t.check.filter(c => c.d).length, run = state.timer && state.timer.id === t.id, sp = spent(t);
@@ -371,8 +371,8 @@ function renderOrbit() {
   const v = $("#view"), vw = v.clientWidth, wide = vw >= 1080, mode = state.settings.orbIntro || "always";
   const old = $(".lay.spin", v); if (old) { const a = parseFloat(getComputedStyle(old).getPropertyValue("--spin")); if (isFinite(a)) ORB.sd = ((a % 360) + 360) % 360 / 360 * 320; }
   const replay = ui.orbReplay; ui.orbReplay = false;
-  let cine = !!ui.en && fxOn() && mode !== "off"; let cs = 1;
-  if (replay && fxOn()) { cine = true; cs = 1; } else if (cine && mode === "first" && ORB.seen) cs = .4;
+  let cine = !!ui.en && fxOn() && mode !== "off"; let cs = .55;
+  if (replay && fxOn()) { cine = true; cs = .7; } else if (cine && mode === "first" && ORB.seen) cine = false; else if (cine && ORB.seen) cs = .35;
   if (cine) { ORB.seen = true; ORB.until = Date.now() + 3600 * cs; }
   const S = Math.max(320, Math.min(wide ? vw - 32 - 500 - 28 - 32 : vw - 32 - 20, 900));
   const rings = [[], [], [], [], []], sizes = [44, 36, 29, 23], open = live().filter(t => !isDone(t) && passes(t));
@@ -456,14 +456,14 @@ function orbGL(obs) {
   const old = $(".obs-gl", obs); if (old) old.remove(); obs.insertBefore(cv, $(".obs-stars", obs).nextSibling); obs.classList.add("gl-on");
   const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
   const tex = gl.createTexture(), fb = gl.createFramebuffer(); let W = 0, H = 0, dpr = 1;
-  const size = () => { const r = obs.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 2); const w = Math.max(2, Math.round(r.width * dpr)), h = Math.max(2, Math.round(r.height * dpr)); if (w === W && h === H) return; W = w; H = h; cv.width = W; cv.height = H;
+  const size = () => { const r = obs.getBoundingClientRect(); dpr = Math.min(devicePixelRatio || 1, 1.25) * (document.documentElement.dataset.perf === "lite" ? .75 : 1) * (OGL.q || 1); const w = Math.max(2, Math.round(r.width * dpr)), h = Math.max(2, Math.round(r.height * dpr)); if (w === W && h === H) return; W = w; H = h; cv.width = W; cv.height = H;
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, W, H, 0, gl.RGBA, gl.UNSIGNED_BYTE, null); [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST)); [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(k => gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE));
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0); gl.viewport(0, 0, W, H); gl.useProgram(P.bake.p); gl.uniform2f(P.bake.u.R, W, H); gl.uniform1f(P.bake.u.T, 0); gl.disable(gl.BLEND); gl.drawArrays(gl.TRIANGLES, 0, 6); gl.bindFramebuffer(gl.FRAMEBUFFER, null); };
   const PAL = PL_PAL.map(c => c.map(v => v.map(x => x / 255)));
   const motion = fxOn(), t0 = performance.now(); let lt = 0, bgA = obs.classList.contains("cine") ? 0 : 1;
   const frame = now => {
     if (!cv.isConnected) { OGL.st = null; return; }
-    OGL.st.raf = requestAnimationFrame(frame); if (document.hidden) return; if (!motion && now - lt < 200) return; lt = now;
+    OGL.st.raf = requestAnimationFrame(frame); if (document.hidden) return; const tg = !motion ? 200 : document.documentElement.dataset.perf === "lite" ? 40 : 30; if (now - lt < tg) return; const gap = lt ? now - lt : tg; lt = now; OGL.fs = (OGL.fs || 0) + Math.max(0, gap - tg); if ((OGL.fq = (OGL.fq || 0) + 1) >= 45) { if (OGL.fs / 45 > 14 && (OGL.q || 1) > .55) OGL.q = (OGL.q || 1) * .8; OGL.fq = 0; OGL.fs = 0; }
     size(); const T = motion ? (now - t0) / 1000 : 30, or = obs.getBoundingClientRect(), hr = obs.dataset.hr, hp = obs.dataset.hp;
     bgA = obs.classList.contains("cine") ? Math.min(.35, bgA + .004) : Math.min(1, bgA + .03);
     gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); gl.disable(gl.BLEND);
@@ -632,7 +632,7 @@ function orbPlanets(obs) {
 /* céu: estrelas em profundidade; na abertura viram a "dobra espacial" e depois só flutuam */
 function orbStars(cv, cs, cine) {
   cancelAnimationFrame(ORB.raf); if (!cv) return;
-  const ctx = cv.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 2), r0 = cv.getBoundingClientRect(), W = Math.max(1, r0.width), H = Math.max(1, r0.height);
+  const ctx = cv.getContext("2d"), dpr = Math.min(devicePixelRatio || 1, 1.25), r0 = cv.getBoundingClientRect(), W = Math.max(1, r0.width), H = Math.max(1, r0.height);
   cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (ORB.ro) ORB.ro.disconnect();
   if (window.ResizeObserver && cv.parentElement) { ORB.ro = new ResizeObserver(() => { cancelAnimationFrame(ORB.rz); ORB.rz = requestAnimationFrame(() => { const r = cv.getBoundingClientRect(); if (cv.isConnected && (Math.abs(r.width - W) > 4 || Math.abs(r.height - H) > 4)) orbStars(cv, cs, false); }); }); ORB.ro.observe(cv.parentElement); }
@@ -647,6 +647,7 @@ function orbStars(cv, cs, cine) {
     if (!cv.isConnected) return;
     if (motion) ORB.raf = requestAnimationFrame(frame);
     if (document.hidden) { last = now; return; }
+    if (now - (ORB.lf || 0) < (Date.now() < (ORB.until || 0) ? 15 : document.documentElement.dataset.perf === "lite" ? 45 : 33)) return; ORB.lf = now;
     const dt = Math.min(50, now - last); last = now; const w = warp(now - t0), rot = (ui.so || 0) * .004;
     ctx.clearRect(0, 0, W, H);
     const speed = motion ? (.00005 + w * w * .0021) * dt : 0;
