@@ -288,7 +288,7 @@ html:root[data-skin="codigoclaro"][data-theme] .bnav { bottom: 22px; }
 /* ===== Fichário (inspirado no OneNote) ===== */
 html:root[data-skin="fichario"][data-theme] { --bg: #f3f2f1; --bg2: #edebe9; --surface: #ffffff; --surface2: #faf9f8; --ink: #252423; --ink2: #484644; --ink3: #797775; --line: #e1dfdd; --edge: #c8c6c4; --accent: #7719aa; --accent-ink: #ffffff; --accent-soft: rgb(119 25 170 / .1); --sel: #7719aa; --sel-ink: #ffffff; --shadow: 0 0 0; --p0: #c50f1f; --p1: #ca5010; --p2: #7719aa; --p3: #498205; --body: "Segoe UI", "Segoe UI Variable", system-ui, sans-serif; --display: "Segoe UI", "Segoe UI Variable", system-ui, sans-serif; --r-card: 4px; --bg-img: linear-gradient(#7719aa 0 58px, #f3f2f1 58px); }
 html:root[data-skin="fichario"][data-theme] .top { background: #7719aa !important; color: #fff; border-bottom: 0 !important; box-shadow: 0 1px 0 rgb(0 0 0 / .1); -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-html:root[data-skin="fichario"][data-theme] .top .brand, html:root[data-skin="fichario"][data-theme] .top .brand *, html:root[data-skin="fichario"][data-theme] .top .bsel, html:root[data-skin="fichario"][data-theme] .top h1 { color: #fff !important; }
+html:root[data-skin="fichario"][data-theme] .top .brand, html:root[data-skin="fichario"][data-theme] .top .brand > :not(.menu), html:root[data-skin="fichario"][data-theme] .top .brand > .menu > summary, html:root[data-skin="fichario"][data-theme] .top .bsel, html:root[data-skin="fichario"][data-theme] .top h1 { color: #fff !important; }
 html:root[data-skin="fichario"][data-theme] .top .btn, html:root[data-skin="fichario"][data-theme] .top .icon-btn { color: #fff; background: rgb(255 255 255 / .12); border-color: rgb(255 255 255 / .22); }
 html:root[data-skin="fichario"][data-theme] .top .btn.main { background: #fff; color: #7719aa; border-color: #fff; }
 html:root[data-skin="fichario"][data-theme] .tabs { background: rgb(0 0 0 / .14); border-color: transparent; }
@@ -310,7 +310,7 @@ html:root[data-skin="fichario"][data-theme] .bnav { background: #ffffff; border-
 /* ===== Fichário Escuro (inspirado no OneNote) ===== */
 html:root[data-skin="ficharioesc"][data-theme] { --bg: #1f1f1f; --bg2: #1b1b1b; --surface: #2b2b2b; --surface2: #323130; --ink: #f3f2f1; --ink2: #d2d0ce; --ink3: #a19f9d; --line: #3b3a39; --edge: #111; --accent: #b47de8; --accent-ink: #ffffff; --accent-soft: rgb(180 125 232 / .16); --sel: #b47de8; --sel-ink: #ffffff; --shadow: 0 0 0; --p0: #c50f1f; --p1: #ca5010; --p2: #7719aa; --p3: #498205; --body: "Segoe UI", "Segoe UI Variable", system-ui, sans-serif; --display: "Segoe UI", "Segoe UI Variable", system-ui, sans-serif; --r-card: 4px; --bg-img: linear-gradient(#5c2e91 0 58px, #1f1f1f 58px); }
 html:root[data-skin="ficharioesc"][data-theme] .top { background: #5c2e91 !important; color: #fff; border-bottom: 0 !important; box-shadow: 0 1px 0 rgb(0 0 0 / .1); -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
-html:root[data-skin="ficharioesc"][data-theme] .top .brand, html:root[data-skin="ficharioesc"][data-theme] .top .brand *, html:root[data-skin="ficharioesc"][data-theme] .top .bsel, html:root[data-skin="ficharioesc"][data-theme] .top h1 { color: #fff !important; }
+html:root[data-skin="ficharioesc"][data-theme] .top .brand, html:root[data-skin="ficharioesc"][data-theme] .top .brand > :not(.menu), html:root[data-skin="ficharioesc"][data-theme] .top .brand > .menu > summary, html:root[data-skin="ficharioesc"][data-theme] .top .bsel, html:root[data-skin="ficharioesc"][data-theme] .top h1 { color: #fff !important; }
 html:root[data-skin="ficharioesc"][data-theme] .top .btn, html:root[data-skin="ficharioesc"][data-theme] .top .icon-btn { color: #fff; background: rgb(255 255 255 / .12); border-color: rgb(255 255 255 / .22); }
 html:root[data-skin="ficharioesc"][data-theme] .top .btn.main { background: #fff; color: #5c2e91; border-color: #fff; }
 html:root[data-skin="ficharioesc"][data-theme] .tabs { background: rgb(0 0 0 / .14); border-color: transparent; }
@@ -342,7 +342,7 @@ html:root[data-skin="fichariovivo"][data-theme] .top::before { background: trans
 html:root[data-skin="fichariovivo"][data-theme] .top .btn, html:root[data-skin="fichariovivo"][data-theme] .top .icon-btn { color: #fff; background: rgb(255 255 255 / .14); border-color: rgb(255 255 255 / .24); transition: background .2s, transform .2s; }
 html:root[data-skin="fichariovivo"][data-theme] .top .btn:hover { background: rgb(255 255 255 / .26); transform: translateY(-1px); }
 html:root[data-skin="fichariovivo"][data-theme] .top .btn.main { background: #fff; color: #7719aa; border-color: #fff; }
-html:root[data-skin="fichariovivo"][data-theme] .board-name, html:root[data-skin="fichariovivo"][data-theme] .top summary { color: #fff !important; }
+html:root[data-skin="fichariovivo"][data-theme] .board-name, html:root[data-skin="fichariovivo"][data-theme] .top .brand > .menu > summary, html:root[data-skin="fichariovivo"][data-theme] .top .top-more > summary { color: #fff !important; }
 html:root[data-skin="fichariovivo"][data-theme] .tabs { background: rgb(0 0 0 / .16); border-color: transparent; }
 html:root[data-skin="fichariovivo"][data-theme] .tabs a { color: rgb(255 255 255 / .86); transition: background .25s, color .25s, border-radius .25s; }
 html:root[data-skin="fichariovivo"][data-theme] .tabs a:hover { background: rgb(255 255 255 / .14); }
@@ -379,7 +379,7 @@ html:root[data-skin="fichariovivoesc"][data-theme] .top::before { background: tr
 html:root[data-skin="fichariovivoesc"][data-theme] .top .btn, html:root[data-skin="fichariovivoesc"][data-theme] .top .icon-btn { color: #fff; background: rgb(255 255 255 / .14); border-color: rgb(255 255 255 / .24); transition: background .2s, transform .2s; }
 html:root[data-skin="fichariovivoesc"][data-theme] .top .btn:hover { background: rgb(255 255 255 / .26); transform: translateY(-1px); }
 html:root[data-skin="fichariovivoesc"][data-theme] .top .btn.main { background: #b47de8; color: #1a0f26; border-color: #b47de8; }
-html:root[data-skin="fichariovivoesc"][data-theme] .board-name, html:root[data-skin="fichariovivoesc"][data-theme] .top summary { color: #fff !important; }
+html:root[data-skin="fichariovivoesc"][data-theme] .board-name, html:root[data-skin="fichariovivoesc"][data-theme] .top .brand > .menu > summary, html:root[data-skin="fichariovivoesc"][data-theme] .top .top-more > summary { color: #fff !important; }
 html:root[data-skin="fichariovivoesc"][data-theme] .tabs { background: rgb(0 0 0 / .16); border-color: transparent; }
 html:root[data-skin="fichariovivoesc"][data-theme] .tabs a { color: rgb(255 255 255 / .86); transition: background .25s, color .25s, border-radius .25s; }
 html:root[data-skin="fichariovivoesc"][data-theme] .tabs a:hover { background: rgb(255 255 255 / .14); }
@@ -405,3 +405,34 @@ html:root[data-skin="fichariovivoesc"][data-theme] .bnav { background: rgb(26 21
 html:root[data-skin="fichariovivoesc"][data-theme] #view.fv-in > * { animation: fvView .38s cubic-bezier(.2,.9,.25,1) both; }
 html:root[data-skin="fichariovivoesc"][data-theme] #view.fv-in .col { animation: fvCol .45s cubic-bezier(.2,.9,.25,1.1) both; animation-delay: calc(var(--i, 0) * .05s); }
 html[data-calm="on"] html:root[data-skin="fichariovivoesc"][data-theme] *, html[data-perf="lite"] html:root[data-skin="fichariovivoesc"][data-theme] .col::before { animation: none !important; }
+
+html:root[data-skin="fichario"][data-theme] .top .brand .menu-body, html:root[data-skin="fichario"][data-theme] .top .brand .menu-body * { color: var(--ink) !important; }
+html:root[data-skin="fichario"][data-theme] .top .board-name { background: transparent; } html:root[data-skin="fichario"][data-theme] .top .board-name:hover, html:root[data-skin="fichario"][data-theme] .top .board-name:focus { background: rgb(255 255 255 / .16) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .45); }
+html:root[data-skin="fichario"][data-theme] .top .brand > .menu > summary::after, html:root[data-skin="fichario"][data-theme] .top .brand > .menu > summary { color: #fff !important; }
+html:root[data-skin="ficharioesc"][data-theme] .top .brand .menu-body, html:root[data-skin="ficharioesc"][data-theme] .top .brand .menu-body * { color: var(--ink) !important; }
+html:root[data-skin="ficharioesc"][data-theme] .top .board-name { background: transparent; } html:root[data-skin="ficharioesc"][data-theme] .top .board-name:hover, html:root[data-skin="ficharioesc"][data-theme] .top .board-name:focus { background: rgb(255 255 255 / .16) !important; color: #fff !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .45); }
+html:root[data-skin="ficharioesc"][data-theme] .top .brand > .menu > summary::after, html:root[data-skin="ficharioesc"][data-theme] .top .brand > .menu > summary { color: #fff !important; }
+html:root[data-skin="fichario"][data-theme] .top .menu-body { color: var(--ink); }
+html:root[data-skin="fichario"][data-theme] .top .menu-body .btn, html:root[data-skin="fichario"][data-theme] .top .menu-body summary { color: var(--ink) !important; background: transparent; border-color: transparent; transform: none; }
+html:root[data-skin="fichario"][data-theme] .top .menu-body .btn:hover { background: var(--accent-soft); }
+html:root[data-skin="fichario"][data-theme] .top .menu-body .btn.main { color: #fff !important; background: var(--accent); }
+html:root[data-skin="fichario"][data-theme] .top .board-name { background: transparent !important; color: #fff !important; } html:root[data-skin="fichario"][data-theme] .top .board-name:hover, html:root[data-skin="fichario"][data-theme] .top .board-name:focus { background: rgb(255 255 255 / .16) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .45) !important; }
+html:root[data-skin="ficharioesc"][data-theme] .top .menu-body { color: var(--ink); }
+html:root[data-skin="ficharioesc"][data-theme] .top .menu-body .btn, html:root[data-skin="ficharioesc"][data-theme] .top .menu-body summary { color: var(--ink) !important; background: transparent; border-color: transparent; transform: none; }
+html:root[data-skin="ficharioesc"][data-theme] .top .menu-body .btn:hover { background: var(--accent-soft); }
+html:root[data-skin="ficharioesc"][data-theme] .top .menu-body .btn.main { color: #fff !important; background: var(--accent); }
+html:root[data-skin="ficharioesc"][data-theme] .top .board-name { background: transparent !important; color: #fff !important; } html:root[data-skin="ficharioesc"][data-theme] .top .board-name:hover, html:root[data-skin="ficharioesc"][data-theme] .top .board-name:focus { background: rgb(255 255 255 / .16) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .45) !important; }
+html:root[data-skin="fichariovivo"][data-theme] .top .menu-body { color: var(--ink); }
+html:root[data-skin="fichariovivo"][data-theme] .top .menu-body .btn, html:root[data-skin="fichariovivo"][data-theme] .top .menu-body summary { color: var(--ink) !important; background: transparent; border-color: transparent; transform: none; }
+html:root[data-skin="fichariovivo"][data-theme] .top .menu-body .btn:hover { background: var(--accent-soft); }
+html:root[data-skin="fichariovivo"][data-theme] .top .menu-body .btn.main { color: #fff !important; background: var(--accent); }
+html:root[data-skin="fichariovivo"][data-theme] .top .board-name { background: transparent !important; color: #fff !important; } html:root[data-skin="fichariovivo"][data-theme] .top .board-name:hover, html:root[data-skin="fichariovivo"][data-theme] .top .board-name:focus { background: rgb(255 255 255 / .16) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .45) !important; }
+html:root[data-skin="fichariovivoesc"][data-theme] .top .menu-body { color: var(--ink); }
+html:root[data-skin="fichariovivoesc"][data-theme] .top .menu-body .btn, html:root[data-skin="fichariovivoesc"][data-theme] .top .menu-body summary { color: var(--ink) !important; background: transparent; border-color: transparent; transform: none; }
+html:root[data-skin="fichariovivoesc"][data-theme] .top .menu-body .btn:hover { background: var(--accent-soft); }
+html:root[data-skin="fichariovivoesc"][data-theme] .top .menu-body .btn.main { color: #fff !important; background: var(--accent); }
+html:root[data-skin="fichariovivoesc"][data-theme] .top .board-name { background: transparent !important; color: #fff !important; } html:root[data-skin="fichariovivoesc"][data-theme] .top .board-name:hover, html:root[data-skin="fichariovivoesc"][data-theme] .top .board-name:focus { background: rgb(255 255 255 / .16) !important; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .45) !important; }
+html:root[data-skin="fichario"][data-theme] .top .menu-body { background: color-mix(in oklab, var(--surface) 97%, transparent) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+html:root[data-skin="ficharioesc"][data-theme] .top .menu-body { background: color-mix(in oklab, var(--surface) 97%, transparent) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+html:root[data-skin="fichariovivo"][data-theme] .top .menu-body { background: color-mix(in oklab, var(--surface) 97%, transparent) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+html:root[data-skin="fichariovivoesc"][data-theme] .top .menu-body { background: color-mix(in oklab, var(--surface) 97%, transparent) !important; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }

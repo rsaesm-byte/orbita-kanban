@@ -8,7 +8,7 @@ function nbLaySwitch() {
 }
 function nbTopBar() {
   const b = nbBook(NB.nb), books = [["all", "🗂️", "Todas"], ["fav", "⭐", "Favoritas"], ...nbBooksOrdered().map(x => [x.id, x.icon, x.name, x.hue]), ["trash", "🗑️", "Lixeira"]];
-  return `<div class="nb-tb2"><button type="button" class="btn sm nb-ib" data-act="nbSide" title="Cadernos, tags, calendário e ferramentas" aria-label="Abrir o painel">☰</button>
+  return `<div class="nb-tb2"><button type="button" class="btn sm nb-ib" data-act="nbSide" title="Cadernos, tags, calendário e ferramentas" aria-label="Abrir o painel">☰</button><button type="button" class="btn sm nb-ib nb-wbtn" data-act="nbWheel" title="Roda de cadernos 3D (Ctrl+Alt+N)" aria-label="Abrir a roda de cadernos">${NB_WHEEL_IC}</button>
     <div class="nb-books" role="tablist" aria-label="Cadernos">${books.map(([id, i, n, h]) => `<button type="button" role="tab" aria-selected="${NB.nb === id}" class="nb-bk${NB.nb === id && !NB.graph ? " on" : ""}"${h != null ? ` style="--ch:${h}" data-sort="book" data-sid="${id}" data-ax="x"` : ""} data-act="nbBook" data-id="${id}"><span>${i}</span>${esc(n)}${h != null ? `<span class="srt-ed" role="button" tabindex="-1" data-act="renOpen" data-k="book" data-id="${id}" title="Renomear" aria-label="Renomear ${esc(n)}">✎</span>` : ""}</button>`).join("")}<button type="button" class="nb-bk add" data-act="nbBookAdd" title="Novo caderno" aria-label="Novo caderno">＋</button></div>${nbSortSel("book")}
     <span class="spacer"></span>${nbLaySwitch()}</div>
     ${b ? nbSecBar() : `<div class="nb-tabs nb-tabs-empty"><span class="meta">${NB.nb === "trash" ? "Lixeira" : "Escolha um caderno acima para ver as seções em guias"}</span></div>`}`;

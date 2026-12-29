@@ -53,7 +53,7 @@ function nbSide() {
   <nav class="nb-nav" aria-label="Cadernos">
     <button class="nb-row${on("all")}" data-act="nbBook" data-id="all"><span>🗂️</span>Todas as páginas<small>${live.length}</small></button>
     <button class="nb-row${on("fav")}" data-act="nbBook" data-id="fav"><span>⭐</span>Favoritas<small>${live.filter(n => n.fav).length}</small></button>
-    <div class="nb-lbl nb-lbls">Cadernos ${nbSortSel("book")}<span>Caderno › Seção › Divisória › Subdivisória</span></div>
+    <div class="nb-lbl nb-lbls">Cadernos <button type="button" class="nb-wbtn sm" data-act="nbWheel" title="Roda de cadernos 3D (Ctrl+Alt+N)" aria-label="Abrir a roda de cadernos">${NB_WHEEL_IC}</button>${nbSortSel("book")}<span>Caderno › Seção › Divisória › Subdivisória</span></div>
     ${nbBooksOrdered().map(tree).join("")}
     <button class="nb-row add" data-act="nbBookAdd"><span>＋</span>Novo caderno</button>
     <button class="nb-row${on("trash")}" data-act="nbBook" data-id="trash"><span>🗑️</span>Lixeira<small>${trash}</small></button>
