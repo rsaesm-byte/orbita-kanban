@@ -87,3 +87,12 @@ details.nb-call.nb-fold[open] > :not(summary) { animation: nbRrow .2s ease; }
   #nbimgbar { max-width: 96vw; }
 }
 @media print { #nbimgbar, .nbann { display: none !important; } }
+
+/* ===== arrastar páginas: linha de destino bem visível ===== */
+#nb-items .nb-item { position: relative; }
+#nb-items .nb-item.dropb, #nb-items .nb-item.dropa { box-shadow: none; }
+#nb-items .nb-item.dropb::after, #nb-items .nb-item.dropa::after { content: ""; position: absolute; left: 6px; right: 6px; height: 3px; border-radius: 3px; background: var(--accent); pointer-events: none; z-index: 3; box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 25%, transparent); }
+#nb-items .nb-item.dropb::after { top: -4px; } #nb-items .nb-item.dropa::after { bottom: -4px; }
+#nb-items .nb-item.dropb::before, #nb-items .nb-item.dropa::before { content: ""; position: absolute; left: 0; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); z-index: 4; pointer-events: none; }
+#nb-items .nb-item.dropb::before { top: -7px; } #nb-items .nb-item.dropa::before { bottom: -7px; }
+#nb-items .nb-item.dragging { opacity: .45; }

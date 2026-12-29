@@ -469,7 +469,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && GI
     const L = $("#nb-items"); if (L) { const r = L.getBoundingClientRect(); clearInterval(s.sc); const v = e.clientY < r.top + 50 ? -12 : e.clientY > r.bottom - 50 ? 12 : 0; if (v) s.sc = setInterval(() => { L.scrollTop += v; }, 16); }
     const el = document.elementFromPoint(e.clientX, e.clientY); if (!el) return;
     const it = nbHier() && el.closest(".nb-item.pg");
-    if (it && it.dataset.id !== s.id) { const c = nbPgCtx(s.id); if (!(c && c.a.slice(c.i, c.e).some(x => x.id === it.dataset.id))) { const r = it.getBoundingClientRect(), lv = +(getComputedStyle(it).getPropertyValue("--lv") || 0), pos = e.clientY < r.top + r.height / 2 ? "b" : e.clientX > r.left + 70 + lv * 18 ? "c" : "a"; it.classList.add("drop" + pos); s.tg = { pg: it.dataset.id, pos }; } return; }
+    if (it && it.dataset.id !== s.id) { const c = nbPgCtx(s.id); if (!(c && c.a.slice(c.i, c.e).some(x => x.id === it.dataset.id))) { const r = it.getBoundingClientRect(), lv = +(getComputedStyle(it).getPropertyValue("--lv") || 0), pos = e.clientX > r.right - Math.min(70, r.width * .22) ? "c" : e.clientY < r.top + r.height / 2 ? "b" : "a"; it.classList.add("drop" + pos); s.tg = { pg: it.dataset.id, pos }; } return; }
     const t = el.closest(".nb-tab[data-act='nbSec'], .nb-row[data-act='nbBook'], .nb-row.sub[data-act='nbSec'], .nb-chip[data-act='nbSec'], .nb-bk[data-act='nbBook']");
     if (t) { const d = t.classList.contains("nb-bk") ? (nbBook(t.dataset.id) ? { nb: t.dataset.id, sec: "" } : t.dataset.id === "trash" ? { trash: 1 } : t.dataset.id === "fav" ? { fav: 1 } : null) : nbDropTarget(t); if (d) { t.classList.add("dropt"); s.tg = { d }; } }
   }, { passive: false });
@@ -479,7 +479,10 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden && GI
   document.addEventListener("contextmenu", e => { if (s) e.preventDefault(); }, true);
   document.addEventListener("click", e => { if (block) { e.preventDefault(); e.stopPropagation(); } }, true);
   /* no computador: arrastar uma página com a ordem diferente de Manual explica o porquê */
-  document.addEventListener("dragstart", e => { const it = e.target.closest && e.target.closest("#nb-items .nb-item"); if (!it) return; if (!nbHier() && nbBook(NB.nb) && NB.sec && !NB.q.trim() && !NB.tag) toast("Para mudar a ordem arrastando, deixe as páginas em ⇅ Manual. Soltar numa seção ou caderno continua movendo a página.", "Usar Manual", () => { state.settings.nbSort = "manual"; save(); render(); }); });
+  document.addEventListener("dragstart", e => { const it = e.target.closest && e.target.closest("#nb-items .nb-item"); if (!it) return;
+    if (nbHier()) { if (!sessionStorage.getItem("orbita_dica_arrastar")) { sessionStorage.setItem("orbita_dica_arrastar", "1"); toast("Solte acima ou abaixo de outra página para mudar a ordem. Segure Shift ao soltar para virar subpágina."); } return; }
+    if (nbBook(NB.nb) && !NB.sec && !NB.q.trim() && !NB.tag) return toast("Para mudar a ordem, abra uma seção (uma aba). Em “Todas” as páginas de várias seções aparecem juntas. Soltar numa seção ou caderno move a página.");
+    if (!nbHier() && nbBook(NB.nb) && NB.sec && !NB.q.trim() && !NB.tag) toast("Para mudar a ordem arrastando, deixe as páginas em ⇅ Manual. Soltar numa seção ou caderno continua movendo a página.", "Usar Manual", () => { state.settings.nbSort = "manual"; save(); render(); }); });
 })();
 
 /* ===== Card aberto no centro, estilo Spotlight (vidro, luz e fundo desfocado) ===== */
