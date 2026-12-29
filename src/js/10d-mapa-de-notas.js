@@ -8,7 +8,7 @@ const nbgCfg = () => { const c = state.settings.nbg = Object.assign({}, NBG_DEF,
 function nbGraphHtml() {
   const c = nbgCfg(), S = (k, l, min, max, st) => `<label class="nbg-sl"><span>${l}</span><input type="range" min="${min}" max="${max}" step="${st}" value="${c[k]}" data-nbg="${k}"></label>`, T = (k, l) => `<label class="nbg-tg"><span>${l}</span><input type="checkbox" data-nbg="${k}"${c[k] ? " checked" : ""}><i></i></label>`;
   const sec = (k, t, body) => `<details class="nbg-sec" data-k="${k}"${c.open[k] ? " open" : ""}><summary>${t}</summary><div class="nbg-sb">${body}</div></details>`;
-  return `<div class="nb-bar nbg-bar"><b>🕸️ Mapa de notas</b><span class="meta" id="nb-ghint"></span><span class="spacer"></span><button class="btn sm" data-act="nbgDo" data-v="fit" title="Mostrar tudo (duplo clique no fundo)">⤢ Tudo</button><button class="btn sm" data-act="nbgDo" data-v="cur" title="Centralizar na página aberta">◎ Atual</button><button class="btn sm" data-act="nbgDo" data-v="out" title="Afastar (roda do mouse)">−</button><button class="btn sm" data-act="nbgDo" data-v="in" title="Aproximar">+</button><button class="btn sm${nbgPanel(c) ? " on" : ""}" data-act="nbgDo" data-v="panel" title="Filtros, grupos, exibição e forças">⚙ Ajustes</button><button class="btn sm" data-act="nbGraph">Fechar</button></div>
+  return `<div class="nb-bar nbg-bar"><b>🕸️ Mapa de notas</b><span class="meta" id="nb-ghint"></span><span class="spacer"></span><button class="btn sm nbg-anim" data-act="nbgDo" data-v="anim" title="As páginas aparecem uma a uma, na ordem em que foram criadas">▶ Animar</button><button class="btn sm" data-act="nbgDo" data-v="fit" title="Mostrar tudo (duplo clique no fundo)">⤢ Tudo</button><button class="btn sm" data-act="nbgDo" data-v="cur" title="Centralizar na página aberta">◎ Atual</button><button class="btn sm" data-act="nbgDo" data-v="out" title="Afastar (roda do mouse)">−</button><button class="btn sm" data-act="nbgDo" data-v="in" title="Aproximar">+</button><button class="btn sm${nbgPanel(c) ? " on" : ""}" data-act="nbgDo" data-v="panel" title="Filtros, grupos, exibição e forças">⚙ Ajustes</button><button class="btn sm" data-act="nbGraph">Fechar</button></div>
   <div class="nb-gwrap${nbgPanel(c) ? " pan-on" : ""}"><svg id="nb-g" role="group" aria-label="Mapa das ligações entre as notas"><defs><marker id="nbg-ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="nbg-arp"/></marker></defs><g id="nbg-vp"><g id="nbg-e"></g><g id="nbg-n"></g></g></svg><div class="nb-gtip" id="nb-gtip" hidden></div>
   <aside class="nbg-panel" aria-label="Ajustes do mapa">
     ${sec("f", "Filtros", `<input class="inp nbg-q" type="search" data-nbg="q" value="${esc(c.q)}" placeholder="Buscar páginas… (tag:rede)"><label class="nbg-row"><span>Caderno</span><select class="inp" data-nbg="nb"><option value="all">Todos</option>${state.notebooks.map(b => `<option value="${b.id}"${c.nb === b.id ? " selected" : ""}>${esc(b.icon || "")} ${esc(b.name)}</option>`).join("")}</select></label>${T("tags", "Tags")}${T("orph", "Órfãs (sem ligações)")}${T("local", "Só a página atual e vizinhas")}<div class="nbg-dep"${c.local ? "" : " hidden"}>${S("depth", "Profundidade", 1, 4, 1)}</div>`)}
@@ -39,7 +39,7 @@ function nbgColor(x, c) {
   const b = nbBook(x.n.nb); return { h: b ? b.hue : 190, l: .63, c: .14 };
 }
 function nbGraphStart() {
-  const svg = $("#nb-g"); if (!svg) return; cancelAnimationFrame(NBG.raf); const c = nbgCfg(), D = nbgData(), wrap = svg.parentElement;
+  const svg = $("#nb-g"); if (!svg) return; cancelAnimationFrame(NBG.raf); NBG.raf = 0; clearTimeout(NBG.animT); clearInterval(NBG.camT); NBG.animOn = false; const c = nbgCfg(), D = nbgData(), wrap = svg.parentElement;
   const W = () => svg.clientWidth || 800, H = () => svg.clientHeight || 500;
   const N = D.nodes, idx = new Map(N.map((x, i) => [x.id, i])), E = D.edges.map(e => ({ ...e, i: idx.get(e.a), j: idx.get(e.b) }));
   const ln = N.filter(x => x.t === "pg").length;
@@ -62,22 +62,46 @@ function nbGraphStart() {
     for (let i = 0; i < N.length; i++) nodes[i].setAttribute("transform", `translate(${P[i].x.toFixed(1)} ${P[i].y.toFixed(1)})`);
   };
   /* física (força de centro, repulsão, molas nas ligações) */
-  let drag = -1;
+  let drag = -1; const vis = new Uint8Array(N.length).fill(1);
   const tick = () => {
     const al = NBG.alpha, rep = c.repel * 70, kL = c.link * .07, L = c.dist, gC = c.center * .045, n = P.length;
-    for (let i = 0; i < n; i++) { const p = P[i]; for (let j = i + 1; j < n; j++) { const q = P[j]; let dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy; if (d2 > 250000) continue; if (d2 < 1) { dx = Math.random() - .5; dy = Math.random() - .5; d2 = 1; } const f = rep / d2 * al; p.vx += dx * f; p.vy += dy * f; q.vx -= dx * f; q.vy -= dy * f; } p.vx -= p.x * gC * al; p.vy -= p.y * gC * al; }
-    for (const e of E) { const a = P[e.i], b = P[e.j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = (d - (e.tag ? L * .7 : L)) * kL * al / d; a.vx += dx * f; a.vy += dy * f; b.vx -= dx * f; b.vy -= dy * f; }
-    for (let i = 0; i < n; i++) { const p = P[i]; if (i === drag) { p.vx = p.vy = 0; continue; } p.vx *= .6; p.vy *= .6; const v = Math.hypot(p.vx, p.vy); if (v > 40) { p.vx *= 40 / v; p.vy *= 40 / v; } p.x += p.vx; p.y += p.vy; }
+    for (let i = 0; i < n; i++) { if (!vis[i]) continue; const p = P[i]; for (let j = i + 1; j < n; j++) { if (!vis[j]) continue; const q = P[j]; let dx = p.x - q.x, dy = p.y - q.y, d2 = dx * dx + dy * dy; if (d2 > 250000) continue; if (d2 < 1) { dx = Math.random() - .5; dy = Math.random() - .5; d2 = 1; } const f = rep / d2 * al; p.vx += dx * f; p.vy += dy * f; q.vx -= dx * f; q.vy -= dy * f; } p.vx -= p.x * gC * al; p.vy -= p.y * gC * al; }
+    for (const e of E) { if (!vis[e.i] || !vis[e.j]) continue; const a = P[e.i], b = P[e.j], dx = b.x - a.x, dy = b.y - a.y, d = Math.hypot(dx, dy) || 1, f = (d - (e.tag ? L * .7 : L)) * kL * al / d; a.vx += dx * f; a.vy += dy * f; b.vx -= dx * f; b.vy -= dy * f; }
+    for (let i = 0; i < n; i++) { const p = P[i]; if (!vis[i]) continue; if (i === drag) { p.vx = p.vy = 0; continue; } p.vx *= .6; p.vy *= .6; const v = Math.hypot(p.vx, p.vy); if (v > 40) { p.vx *= 40 / v; p.vy *= 40 / v; } p.x += p.vx; p.y += p.vy; }
     NBG.alpha = Math.max(drag >= 0 ? .3 : 0, al * .985);
   };
   const keep = () => P.forEach((p, i) => NBG.pos.set(N[i].id, { x: p.x, y: p.y }));
-  const loop = () => { if (!svg.isConnected) return; for (let s = 0; s < 2; s++) tick(); paint(); if (NBG.alpha > .02 || drag >= 0) NBG.raf = requestAnimationFrame(loop); else { keep(); NBG.raf = 0; } };
+  const loop = () => { if (!svg.isConnected) return; for (let s = 0; s < 2; s++) tick(); paint(); if (NBG.alpha > .02 || drag >= 0 || NBG.animOn) NBG.raf = requestAnimationFrame(loop); else { keep(); NBG.raf = 0; } };
   const heat = a => { NBG.alpha = Math.max(NBG.alpha, a); if (!NBG.raf) NBG.raf = requestAnimationFrame(loop); };
-  const fit = (anim, only) => { const ii = only || P.map((_, i) => i); if (!ii.length) { V = { x: W() / 2, y: H() / 2, s: 1 }; return applyV(); } let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9; ii.forEach(i => { x1 = Math.min(x1, P[i].x); y1 = Math.min(y1, P[i].y); x2 = Math.max(x2, P[i].x); y2 = Math.max(y2, P[i].y); }); const pnl = wrap.classList.contains("pan-on") && W() > 760 ? 262 : 0, aw = W() - pnl, pad = 60, s = clamp(Math.min((aw - pad * 2) / Math.max(1, x2 - x1), (H() - pad * 2) / Math.max(1, y2 - y1)), .15, only ? 1.6 : 2.2), to = { s, x: aw / 2 - (x1 + x2) / 2 * s, y: H() / 2 - (y1 + y2) / 2 * s }; zoomTo(to, anim); };
+  const fit = (anim, only) => { const ii = (only || P.map((_, i) => i)).filter(i => vis[i]); if (!ii.length) { V = { x: W() / 2, y: H() / 2, s: 1 }; return applyV(); } let x1 = 1e9, y1 = 1e9, x2 = -1e9, y2 = -1e9; ii.forEach(i => { x1 = Math.min(x1, P[i].x); y1 = Math.min(y1, P[i].y); x2 = Math.max(x2, P[i].x); y2 = Math.max(y2, P[i].y); }); const pnl = wrap.classList.contains("pan-on") && W() > 760 ? 262 : 0, aw = W() - pnl, pad = 60, s = clamp(Math.min((aw - pad * 2) / Math.max(1, x2 - x1), (H() - pad * 2) / Math.max(1, y2 - y1)), .15, only ? 1.6 : 2.2), to = { s, x: aw / 2 - (x1 + x2) / 2 * s, y: H() / 2 - (y1 + y2) / 2 * s }; zoomTo(to, anim); };
   const zoomTo = (to, anim) => { if (!anim || !V || state.settings.calm) { V = to; return applyV(); } const fr = { ...V }, t0 = performance.now(), d = 420; const st = now => { const k = Math.min(1, (now - t0) / d), e = 1 - Math.pow(1 - k, 3); V = { x: fr.x + (to.x - fr.x) * e, y: fr.y + (to.y - fr.y) * e, s: fr.s + (to.s - fr.s) * e }; applyV(); if (k < 1 && svg.isConnected) requestAnimationFrame(st); }; requestAnimationFrame(st); };
   const zoomAt = (f, cx, cy, anim) => { const s = clamp(V.s * f, .1, 6), to = { s, x: cx - (cx - V.x) * s / V.s, y: cy - (cy - V.y) * s / V.s }; zoomTo(to, anim); };
+  /* ▶ Animar: as páginas aparecem uma a uma, na ordem em que foram criadas (como no Obsidian) */
+  const nbgAnimate = () => {
+    const btns = $$('.nbg-anim'), hint = $("#nb-ghint"), stop = (all) => { clearTimeout(NBG.animT); clearInterval(NBG.camT); NBG.animOn = false; if (all) { vis.fill(1); nodes.forEach(x => { x.style.display = ""; }); lines.forEach(x => { x.style.display = ""; }); } btns.forEach(b => { b.textContent = "▶ Animar"; b.classList.remove("on"); }); if (hint) hint.textContent = NBG.hint0 || ""; svg.classList.remove("anim"); keep(); heat(.2); setTimeout(() => fit(true), 60); };
+    if (NBG.animOn) return stop(true);
+    if (state.settings.calm) return toast("Desligue o modo calmo para ver a animação");
+    const pages = N.map((x, i) => i).filter(i => N[i].t === "pg").sort((a, b) => (N[a].n.created || 0) - (N[b].n.created || 0)), seq = [], seen = new Set();
+    pages.forEach(i => { seq.push(i); seen.add(i); E.forEach(e => { const o = e.i === i ? e.j : e.j === i ? e.i : -1; if (o >= 0 && N[o].t === "tag" && !seen.has(o)) { seq.push(o); seen.add(o); } }); });
+    N.forEach((x, i) => { if (!seen.has(i)) seq.push(i); });
+    NBG.hint0 = hint ? hint.textContent : ""; vis.fill(0); nodes.forEach(x => { x.style.display = "none"; x.classList.remove("pop"); }); lines.forEach(x => { x.style.display = "none"; });
+    NBG.animOn = true; svg.classList.add("anim"); btns.forEach(b => { b.textContent = "■ Parar"; b.classList.add("on"); });
+    const dt = clamp(Math.round(11000 / Math.max(1, seq.length)), 45, 260); let k = 0;
+    const step = () => {
+      if (!svg.isConnected || !NBG.animOn) return; if (k >= seq.length) return stop(false);
+      const i = seq[k++], nb = E.filter(e => (e.i === i && vis[e.j]) || (e.j === i && vis[e.i])).map(e => e.i === i ? e.j : e.i);
+      if (nb.length) { const o = P[nb[0]], a = Math.random() * 6.283; P[i].x = o.x + Math.cos(a) * 26; P[i].y = o.y + Math.sin(a) * 26; } else { const a = Math.random() * 6.283, r = 20 + Math.random() * 40; let cx = 0, cy = 0, m = 0; P.forEach((p, j) => { if (vis[j]) { cx += p.x; cy += p.y; m++; } }); if (m) { cx /= m; cy /= m; } P[i].x = cx + Math.cos(a) * r; P[i].y = cy + Math.sin(a) * r; }
+      P[i].vx = P[i].vy = 0; vis[i] = 1; const el = nodes[i]; el.style.display = ""; el.classList.remove("pop"); void el.getBBox(); el.classList.add("pop");
+      E.forEach((e, q) => { if ((e.i === i || e.j === i) && vis[e.i] && vis[e.j]) { lines[q].style.display = ""; lines[q].classList.remove("grow"); void lines[q].getBBox(); lines[q].classList.add("grow"); } });
+      if (hint) { const x = N[i]; hint.textContent = `▶ ${k} de ${seq.length}` + (x.t === "pg" && x.n.created ? " · " + new Date(x.n.created).toLocaleDateString("pt-BR") : ""); }
+      NBG.alpha = Math.max(NBG.alpha, .55); if (!NBG.raf) NBG.raf = requestAnimationFrame(loop);
+      NBG.animT = setTimeout(step, dt);
+    };
+    clearInterval(NBG.camT); NBG.camT = setInterval(() => { if (!svg.isConnected || !NBG.animOn) return clearInterval(NBG.camT); fit(true); }, 650);
+    V = { x: W() / 2, y: H() / 2, s: 1.4 }; applyV(); step();
+  };
   NBG.api = { fit: () => fit(true), cur: () => { const i = idx.get(NB.sel); if (i == null) return toast("A página aberta não está no mapa com esses filtros"); const s = Math.max(V.s, 1.4); zoomTo({ s, x: W() / 2 - P[i].x * s, y: H() / 2 - P[i].y * s }, true); }, zin: () => zoomAt(1.35, W() / 2, H() / 2, true), zout: () => zoomAt(1 / 1.35, W() / 2, H() / 2, true),
-    anim: () => { N.forEach((x, i) => { const a = i * 2.39996, r = 8 + Math.sqrt(i) * 6; P[i].x = Math.cos(a) * r; P[i].y = Math.sin(a) * r; P[i].vx = P[i].vy = 0; }); NBG.alpha = 1; fit(false); setTimeout(() => fit(true), 1100); heat(1); }, heat };
+    anim: () => nbgAnimate(), heat };
   /* primeira vez: calcula o desenho antes de mostrar (sem "explosão" na tela) */
   if (fresh > N.length * .3) { NBG.alpha = 1; const it = Math.min(320, Math.max(120, 90000 / Math.max(1, N.length))); for (let q = 0; q < it; q++) tick(); NBG.alpha = .12; keep(); }
   else NBG.alpha = fresh ? .3 : 0;
