@@ -24,5 +24,6 @@ js/09-anexos-os-arquivos-ficam-no-indexeddb-de.js
 js/10-arrastar-e-soltar-com-profundidade.js
 js/10b-notas-guias-vinculos-busca.js
 js/10c-notebook-formatacao-e-imagens.js
+js/10d-mapa-de-notas.js
 js/11-inicio.js
 3-fim.html

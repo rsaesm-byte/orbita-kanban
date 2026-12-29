@@ -1,32 +1,5 @@
 /* ---------- mapa de notas (grafo) ---------- */
-function nbGraphHtml() {
-  return `<div class="nb-bar"><b>🕸️ Mapa de notas</b><span class="spacer"></span><span class="meta nb-gleg">${state.notebooks.map(b => `<span><i style="--ch:${b.hue}"></i>${esc(b.name)}</span>`).join("")}</span><button class="btn sm" data-act="nbGraph">Fechar</button></div><div class="nb-gwrap"><svg id="nb-g" role="group" aria-label="Mapa das ligações entre as notas"></svg><div class="nb-gtip" id="nb-gtip" hidden></div><p class="meta nb-ghint" id="nb-ghint"></p></div>`;
-}
-function nbGraphStart() {
-  const svg = $("#nb-g"); if (!svg) return; const W = svg.clientWidth || 800, H = svg.clientHeight || 500; svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-  const ns = nbLive().slice(0, 150), idx = new Map(ns.map((n, i) => [n.id, i])), ed = [], seen = new Set(), deg = ns.map(() => 0);
-  ns.forEach((n, i) => nbLinkNames(n).forEach(nm => { const t = nbResolve(nm); if (!t || !idx.has(t.id) || t.id === n.id) return; const j = idx.get(t.id), key = Math.min(i, j) + "_" + Math.max(i, j); if (seen.has(key)) return; seen.add(key); ed.push([i, j]); deg[i]++; deg[j]++; }));
-  $("#nb-ghint").textContent = ns.length ? (ed.length ? `${ns.length} notas · ${ed.length} ligações. Arraste os pontos; clique para abrir.` : "Ainda sem ligações. Escreva [[nome de outra nota]] dentro de uma nota para conectá-las.") : "Crie notas para ver o mapa.";
-  const P = ns.map((n, i) => ({ x: W / 2 + Math.cos(i * 2.4) * (30 + i * 5), y: H / 2 + Math.sin(i * 2.4) * (30 + i * 5), vx: 0, vy: 0 })), R = i => 6 + Math.min(deg[i], 8) * 1.6;
-  svg.innerHTML = `<g>${ed.map(([a, b]) => `<line class="nb-ge"/>`).join("")}</g><g>${ns.map((n, i) => { const b = nbBook(n.nb); return `<g class="nb-gn${n.id === NB.sel ? " cur" : ""}" data-i="${i}" style="--ch:${b ? b.hue : 190}" tabindex="0" role="button" aria-label="${esc(nbTitle(n))}"><circle r="${R(i)}"/><text y="${R(i) + 12}" text-anchor="middle">${esc(nbTitle(n).slice(0, 22))}</text></g>`; }).join("")}</g>`;
-  const lines = $$(".nb-ge", svg), nodes = $$(".nb-gn", svg); let it = 0, drag = -1, moved = 0;
-  const paint = () => { ed.forEach(([a, b], k) => { const l = lines[k]; l.setAttribute("x1", P[a].x); l.setAttribute("y1", P[a].y); l.setAttribute("x2", P[b].x); l.setAttribute("y2", P[b].y); }); nodes.forEach((g, i) => g.setAttribute("transform", `translate(${P[i].x.toFixed(1)} ${P[i].y.toFixed(1)})`)); };
-  const sim = () => {
-    const k = Math.max(.15, 1 - it / 320);
-    for (let i = 0; i < P.length; i++) { for (let j = i + 1; j < P.length; j++) { let dx = P[i].x - P[j].x, dy = P[i].y - P[j].y, d2 = dx * dx + dy * dy + .5; const f = 700 / d2; dx *= f; dy *= f; P[i].vx += dx; P[i].vy += dy; P[j].vx -= dx; P[j].vy -= dy; } P[i].vx += (W / 2 - P[i].x) * .03; P[i].vy += (H / 2 - P[i].y) * .03; }
-    ed.forEach(([a, b]) => { const dx = P[b].x - P[a].x, dy = P[b].y - P[a].y, d = Math.hypot(dx, dy) || 1, f = (d - 80) * .03; P[a].vx += dx / d * f; P[a].vy += dy / d * f; P[b].vx -= dx / d * f; P[b].vy -= dy / d * f; });
-    P.forEach((p, i) => { if (i === drag) { p.vx = p.vy = 0; return; } p.vx *= .8; p.vy *= .8; p.x = clamp(p.x + p.vx * k, 60, W - 60); p.y = clamp(p.y + p.vy * k, 20, H - 28); }); it++;
-  };
-  const step = () => { if (!document.body.contains(svg)) return; sim(); paint(); if (it < 340 || drag >= 0) requestAnimationFrame(step); };
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches || state.settings.calm; if (reduced) { for (let q = 0; q < 300; q++) sim(); it = 340; paint(); } else requestAnimationFrame(step);
-  const pt = e => { const r = svg.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
-  svg.onpointerdown = e => { const g = e.target.closest(".nb-gn"); if (!g) return; drag = +g.dataset.i; moved = 0; svg.setPointerCapture(e.pointerId); it = Math.min(it, 200); requestAnimationFrame(step); };
-  svg.onpointermove = e => { if (drag < 0) return; const [x, y] = pt(e); moved += Math.abs(x - P[drag].x) + Math.abs(y - P[drag].y); P[drag].x = clamp(x, 40, W - 40); P[drag].y = clamp(y, 20, H - 28); };
-  svg.onpointerup = () => { if (drag < 0) return; const i = drag; drag = -1; if (moved < 6) nbShow(ns[i].id); };
-  svg.onkeydown = e => { if (e.key === "Enter") { const g = e.target.closest(".nb-gn"); if (g) nbShow(ns[+g.dataset.i].id); } };
-  svg.onpointerover = e => { const g = e.target.closest(".nb-gn"); svg.classList.toggle("hov", !!g); nodes.forEach(x => x.classList.remove("hi")); lines.forEach(x => x.classList.remove("hi")); if (!g) return; const i = +g.dataset.i; g.classList.add("hi"); ed.forEach(([a, b], k) => { if (a === i || b === i) { lines[k].classList.add("hi"); nodes[a].classList.add("hi"); nodes[b].classList.add("hi"); } }); };
-  svg.onpointerleave = () => { svg.classList.remove("hov"); $$(".hi", svg).forEach(x => x.classList.remove("hi")); };
-}
+/* o mapa de notas agora fica em 10d-mapa-de-notas.js */
 document.addEventListener("click", e => { const p = $("#nbpal"); if (p && !p.hidden && !e.target.closest("#nbpal, [data-act='nbPal']")) nbPalClose(); }, true);
 document.addEventListener("toggle", e => { const d = e.target; if (!d || d.id !== "top-more" || !d.open) return; const m = d.querySelector(".tm-body"); m.style.right = "0px"; m.style.left = "auto"; const r = m.getBoundingClientRect(); if (r.left < 8) m.style.right = (r.left - 8) + "px"; else if (r.right > innerWidth - 8) m.style.right = (r.right - innerWidth + 8) + "px"; }, true);
 document.addEventListener("click", e => { const b = e.target.closest && e.target.closest(".tm-body > .btn"); if (b) setTimeout(() => { const d = $("#top-more"); if (d) d.open = false; }, 0); else if ($("#top-more") && $("#top-more").open && !e.target.closest("#top-more")) $("#top-more").open = false; });
