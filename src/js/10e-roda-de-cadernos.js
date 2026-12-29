@@ -15,62 +15,77 @@ function nbwItems(lv) {
   return out;
 }
 function nbwLevelName(lv) { if (lv.kind === "books") return "Cadernos"; if (!lv.parent) return (nbBook(lv.nb) || {}).name || "Caderno"; return (nbSecById(lv.parent) || {}).name || "Seção"; }
+
+/* ---------- tela: cartão grande com a roda (estilo vitrine do TechMaster) ---------- */
 function nbWheelOpen() {
   if (NBW.open) return; NBW.open = true; NBW.stack = [{ kind: "books" }];
   const ov = document.createElement("div"); ov.id = "nbw"; ov.className = "nbw" + (nbwCalm() ? " calm" : ""); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-modal", "true"); ov.setAttribute("aria-label", "Roda de cadernos");
-  ov.innerHTML = `<div class="nbw-stars" aria-hidden="true"></div><div class="nbw-top"><nav class="nbw-crumb" id="nbw-crumb" aria-label="Onde você está"></nav><span class="spacer"></span><button type="button" class="btn sm nbw-x" data-act="nbwClose" aria-label="Fechar">✕ <span>Esc</span></button></div>
-    <div class="nbw-scene" id="nbw-scene"><div class="nbw-floor" aria-hidden="true"></div><div class="nbw-ring" id="nbw-ring"></div><button type="button" class="nbw-arr l" data-act="nbwStep" data-v="-1" aria-label="Girar para a esquerda">‹</button><button type="button" class="nbw-arr r" data-act="nbwStep" data-v="1" aria-label="Girar para a direita">›</button></div>
-    <div class="nbw-info" id="nbw-info" aria-live="polite"></div>
-    <div class="nbw-hint meta">← → girar · Enter entrar · Backspace voltar · letra pula para o nome · Esc fechar</div>`;
+  ov.innerHTML = `<div class="nbw-card3d" id="nbw-c3"><section class="nbw-hero" id="nbw-hero">
+      <div class="nbw-bgtx" id="nbw-bgtx" aria-hidden="true"></div><div class="nbw-bubs" aria-hidden="true">${Array.from({ length: 14 }, (_, i) => `<i style="--b:${i}"></i>`).join("")}</div>
+      <div class="nbw-left"><nav class="nbw-eye" id="nbw-crumb" aria-label="Onde você está"></nav><div class="nbw-txt" id="nbw-txt"></div>
+        <div class="nbw-foot"><button type="button" class="nbw-rb" data-act="nbwStep" data-v="-1" aria-label="Anterior">‹</button><span class="nbw-cnt" id="nbw-cnt">01 / 01</span><button type="button" class="nbw-rb" data-act="nbwStep" data-v="1" aria-label="Próximo">›</button><button type="button" class="nbw-lnk" data-act="nbwBack" id="nbw-bk">Voltar</button></div></div>
+      <div class="nbw-wz" id="nbw-wz"><svg id="nbw-wheel" class="nbw-wheel" aria-hidden="false" role="listbox" aria-label="Itens da roda"></svg></div>
+      <button type="button" class="nbw-x" data-act="nbwClose" aria-label="Fechar">✕</button>
+    </section><p class="nbw-hint">← → ou roda do mouse para girar · Enter entra · Backspace volta · letra pula · Esc fecha · arraste a roda</p></div>`;
   document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add("in"));
-  // começa no caderno aberto
-  const its = nbwItems(NBW.stack[0]), i0 = its.findIndex(x => x.id === NB.nb);
-  nbwBuild(Math.max(0, i0), "open");
-  const sc = $("#nbw-scene"); sc.addEventListener("pointerdown", nbwDown); sc.addEventListener("pointermove", nbwMove); sc.addEventListener("pointerup", nbwUp); sc.addEventListener("pointercancel", nbwUp);
-  sc.addEventListener("wheel", e => { e.preventDefault(); NBW.wacc = (NBW.wacc || 0) + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY); if (Math.abs(NBW.wacc) > 55) { nbwGo(NBW.idx + Math.sign(NBW.wacc)); NBW.wacc = 0; } }, { passive: false });
+  const its = nbwItems(NBW.stack[0]), i0 = its.findIndex(x => x.id === NB.nb); nbwBuild(Math.max(0, i0), "open");
+  const wz = $("#nbw-wz"); wz.addEventListener("pointerdown", nbwDown); wz.addEventListener("pointermove", nbwMove); wz.addEventListener("pointerup", nbwUp); wz.addEventListener("pointercancel", nbwUp);
+  $("#nbw-hero").addEventListener("wheel", e => { e.preventDefault(); NBW.wacc = (NBW.wacc || 0) + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY); if (Math.abs(NBW.wacc) > 50) { nbwGo(NBW.idx + Math.sign(NBW.wacc)); NBW.wacc = 0; } }, { passive: false });
+  if (!nbwCalm() && matchMedia("(pointer: fine)").matches) { const c3 = $("#nbw-c3"); ov.addEventListener("pointermove", e => { if (NBW.dr) return; const x = e.clientX / innerWidth - .5, y = e.clientY / innerHeight - .5; c3.style.setProperty("--tx", (x * 5).toFixed(2) + "deg"); c3.style.setProperty("--ty", (-y * 5).toFixed(2) + "deg"); }); }
 }
-function nbwGeo() {
-  const n = NBW.items.length, small = innerWidth < 720, cw = small ? 150 : 215, step = Math.min(360 / Math.max(n, 1), small ? 30 : 34), r = Math.min(small ? 640 : 1100, Math.max(small ? 230 : 300, (cw * .72) / Math.tan(step * Math.PI / 360)));
-  return { n, cw, step, r };
-}
-function nbwCard(it, i) {
-  const cnt = it.pages.length, sub = it.kids ? ` · ${it.kids} ${NBW.stack.length === 1 ? (it.kids === 1 ? "seção" : "seções") : (it.kids === 1 ? "divisória" : "divisórias")}` : "";
-  const cls = it.k === "book" ? "book" : it.k === "sec" ? "tab" : "all";
-  return `<button type="button" class="nbw-card ${cls}" data-i="${i}" style="--ch:${it.hue};--i:${i}" tabindex="-1" aria-label="${esc(it.name)}, ${cnt} página${cnt === 1 ? "" : "s"}${sub}">
-    ${it.k === "book" ? `<span class="nbw-spine" aria-hidden="true"></span><span class="nbw-pages" aria-hidden="true"></span>` : `<span class="nbw-tabear" aria-hidden="true"></span>`}
-    <span class="nbw-face"><span class="nbw-ico">${it.icon ? esc(it.icon) : `<i class="nbw-dot"></i>`}</span><b class="nbw-nm">${esc(it.name)}</b><span class="nbw-ct">${cnt} página${cnt === 1 ? "" : "s"}${sub}</span>${it.kids ? `<span class="nbw-in" aria-hidden="true">▾</span>` : ""}<span class="nbw-shine" aria-hidden="true"></span></span></button>`;
-}
+const NBW_ACT = () => innerWidth < 760 ? -90 : 180; /* onde fica o item escolhido: à esquerda (PC) ou no alto (celular) */
+function nbwGeo() { const n = NBW.items.length, step = n ? Math.min(52, 360 / n) : 360, slots = n ? Math.max(n, Math.round(360 / step)) : 0; return { n, step: n ? 360 / slots : 360, slots }; }
+function nbwPath(a0, a1, r0, r1) { const R = Math.PI / 180, p = (a, r) => [(Math.cos(a * R) * r).toFixed(2), (Math.sin(a * R) * r).toFixed(2)], [x0, y0] = p(a0, r1), [x1, y1] = p(a1, r1), [x2, y2] = p(a1, r0), [x3, y3] = p(a0, r0), lg = a1 - a0 > 180 ? 1 : 0; return `M${x0} ${y0}A${r1} ${r1} 0 ${lg} 1 ${x1} ${y1}L${x2} ${y2}A${r0} ${r0} 0 ${lg} 0 ${x3} ${y3}Z`; }
 function nbwBuild(idx, how) {
-  const lv = NBW.stack[NBW.stack.length - 1]; NBW.items = nbwItems(lv); const ring = $("#nbw-ring"); if (!ring) return;
-  const g = nbwGeo(); NBW.geo = g; NBW.idx = clamp(idx, 0, Math.max(0, g.n - 1)); NBW.rot = -NBW.idx * g.step;
-  ring.style.setProperty("--r", g.r + "px"); ring.style.setProperty("--cw", g.cw + "px");
-  ring.innerHTML = g.n ? NBW.items.map((it, i) => nbwCard(it, i)).join("") : `<div class="nbw-empty">Nada aqui ainda.</div>`;
-  $$(".nbw-card", ring).forEach((c, i) => { c.style.transform = `rotateY(${i * g.step}deg) translateZ(${g.r}px)`; });
-  ring.classList.remove("in-back", "in-front", "spin"); void ring.offsetWidth;
-  ring.classList.add(how === "back" ? "in-front" : how === "open" ? "spin" : "in-back"); nbwApply(true);
-  // migalhas
-  const cr = $("#nbw-crumb"); cr.innerHTML = NBW.stack.map((l, k) => `${k ? `<span class="sep">›</span>` : ""}<button type="button" class="${k === NBW.stack.length - 1 ? "on" : ""}" data-act="nbwCrumb" data-v="${k}">${k === 0 ? NB_WHEEL_IC + " " : ""}${esc(nbwLevelName(l))}</button>`).join("");
+  const lv = NBW.stack[NBW.stack.length - 1]; NBW.items = nbwItems(lv); const svg = $("#nbw-wheel"); if (!svg) return;
+  const g = nbwGeo(); NBW.geo = g; NBW.idx = clamp(idx, 0, Math.max(0, g.n - 1));
+  const R1 = 300, R0 = 128, gap = .9, deco = ["lines", "dots", "grid", "wave"];
+  let h = `<defs><pattern id="nbw-p-lines" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 7h9" stroke="#fff" stroke-opacity=".14" stroke-width="3" stroke-linecap="round"/></pattern><pattern id="nbw-p-dots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="6" cy="6" r="2" fill="#fff" fill-opacity=".14"/></pattern><pattern id="nbw-p-grid" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#fff" stroke-opacity=".12"/></pattern><pattern id="nbw-p-wave" width="24" height="10" patternUnits="userSpaceOnUse"><path d="M0 5q6-6 12 0t12 0" fill="none" stroke="#fff" stroke-opacity=".14" stroke-width="2"/></pattern><radialGradient id="nbw-hub" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="oklch(.72 .13 var(--wch))"/><stop offset="1" stop-color="oklch(.4 .12 var(--wch))"/></radialGradient></defs>`;
+  h += `<circle r="${R1 + 34}" class="nbw-halo"/><g class="nbw-rot" id="nbw-rot">`;
+  for (let s = 0; s < g.slots; s++) {
+    const it = NBW.items[s], a0 = s * g.step - g.step / 2 + gap, a1 = s * g.step + g.step / 2 - gap, mid = s * g.step, rad = mid * Math.PI / 180, cr = (R0 + R1) / 2 + 12;
+    if (!it) { h += `<path class="nbw-sec ghost" d="${nbwPath(a0, a1, R0, R1)}"/>`; continue; }
+    const cnt = it.pages.length;
+    h += `<g class="nbw-sec-g" data-i="${s}" role="option" aria-label="${esc(it.name)}" style="--ch:${it.hue};--dx:${(Math.cos(rad) * 16).toFixed(1)}px;--dy:${(Math.sin(rad) * 16).toFixed(1)}px"><path class="nbw-sec" d="${nbwPath(a0, a1, R0, R1)}"/><path class="nbw-pat" d="${nbwPath(a0, a1, R0, R1)}" fill="url(#nbw-p-${deco[s % 4]})"/>
+      <g transform="translate(${(Math.cos(rad) * cr).toFixed(1)} ${(Math.sin(rad) * cr).toFixed(1)})"><g class="nbw-up"><text class="nbw-emo" text-anchor="middle" dominant-baseline="central" y="-16">${esc(it.icon || "📁")}</text><text class="nbw-snm" text-anchor="middle" y="24">${esc(it.name.length > 16 ? it.name.slice(0, 15) + "…" : it.name)}</text><text class="nbw-scn" text-anchor="middle" y="40">${cnt} pág.</text></g></g></g>`;
+  }
+  const lvIc = lv.kind === "books" ? "📚" : lv.parent ? "📂" : ((nbBook(lv.nb) || {}).icon || "📓");
+  h += `</g><circle r="${R0 - 10}" class="nbw-hubbg"/><circle r="${R0 - 22}" fill="url(#nbw-hub)" class="nbw-hubc"/><circle r="${R0 - 34}" class="nbw-hubring"/><text class="nbw-hubi" text-anchor="middle" dominant-baseline="central">${lvIc}</text>`;
+  svg.setAttribute("viewBox", "-345 -345 690 690"); svg.innerHTML = h;
+  const wz = $("#nbw-wz"); wz.classList.remove("w-in", "w-back", "w-open"); void wz.offsetWidth; wz.classList.add(how === "back" ? "w-back" : how === "open" ? "w-open" : how === "none" ? "" : "w-in");
+  NBW.rot = NBW_ACT() - NBW.idx * g.step; if (how !== "none") NBW.rot += how === "back" ? 60 : -90;
+  nbwApply("instant"); if (how !== "none") requestAnimationFrame(() => requestAnimationFrame(() => { NBW.rot = NBW_ACT() - NBW.idx * g.step; nbwApply(); }));
+  const cr = $("#nbw-crumb"); cr.innerHTML = NBW.stack.map((l, k) => `${k ? `<span class="sep">·</span>` : ""}<button type="button" class="${k === NBW.stack.length - 1 ? "on" : ""}" data-act="nbwCrumb" data-v="${k}">${esc(nbwLevelName(l))}</button>`).join("");
+  $("#nbw-bk").textContent = NBW.stack.length > 1 ? "‹ Voltar para " + nbwLevelName(NBW.stack[NBW.stack.length - 2]) : "Fechar a roda";
 }
-function nbwApply(noAnim) {
-  const ring = $("#nbw-ring"), g = NBW.geo; if (!ring || !g) return;
-  ring.style.transition = noAnim === "drag" || nbwCalm() ? "none" : "";
-  ring.style.transform = `translateZ(calc(var(--r) * -1)) rotateY(${NBW.rot}deg)`;
-  const cur = -NBW.rot / g.step;
-  $$(".nbw-card", ring).forEach((c, i) => { let d = Math.abs(((i - cur) * g.step % 360 + 540) % 360 - 180); const f = Math.min(1, d / 90); c.style.opacity = d > 110 ? 0 : (1 - f * .72).toFixed(2); c.style.pointerEvents = d > 100 ? "none" : ""; c.style.filter = d < 4 ? "" : `brightness(${(1 - f * .45).toFixed(2)}) saturate(${(1 - f * .4).toFixed(2)})`; c.classList.toggle("front", i === NBW.idx && noAnim !== "drag"); });
-  if (noAnim !== "drag") nbwInfo();
+function nbwApply(mode) {
+  const svg = $("#nbw-wheel"), g = NBW.geo; if (!svg || !g) return;
+  svg.classList.toggle("noanim", mode === "instant" || mode === "drag" || nbwCalm()); svg.style.setProperty("--rot", NBW.rot.toFixed(2) + "deg");
+  $$(".nbw-sec-g", svg).forEach(el => el.classList.toggle("on", +el.dataset.i === NBW.idx && mode !== "drag"));
+  if (mode === "instant") void svg.getBoundingClientRect();
+  if (mode !== "drag") nbwInfo();
 }
 function nbwInfo() {
-  const it = NBW.items[NBW.idx], box = $("#nbw-info"); if (!box) return; if (!it) { box.innerHTML = ""; return; }
-  const pg = it.pages.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 6), deep = it.kids > 0 || it.k === "book" && nbSecs(it.id).length > 0;
-  box.innerHTML = `<div class="nbw-ib"><div class="nbw-it" style="--ch:${it.hue}"><span>${it.icon ? esc(it.icon) : "📁"}</span><div><b>${esc(it.name)}</b><small>${it.pages.length} página${it.pages.length === 1 ? "" : "s"}${it.kids ? " · " + it.kids + (NBW.stack.length === 1 ? " seções" : " divisórias") : ""}</small></div></div>
-    <div class="nbw-act">${deep ? `<button type="button" class="btn sm main" data-act="nbwEnter">Entrar ▾ <kbd>Enter</kbd></button><button type="button" class="btn sm" data-act="nbwOpen">Abrir ${it.k === "book" ? "caderno" : "aqui"} <kbd>Shift+Enter</kbd></button>` : `<button type="button" class="btn sm main" data-act="nbwOpen">Abrir <kbd>Enter</kbd></button>`}${NBW.stack.length > 1 ? `<button type="button" class="btn sm" data-act="nbwBack">▴ Voltar <kbd>⌫</kbd></button>` : ""}</div></div>
-    ${pg.length ? `<div class="nbw-pl">${pg.map((n, k) => `<button type="button" data-act="nbwPage" data-id="${n.id}" style="--k:${k}"><span>${esc(n.icon || "📄")}</span>${esc(nbTitle(n))}</button>`).join("")}</div>` : `<div class="meta nbw-pl0">Ainda sem páginas aqui.</div>`}`;
+  const it = NBW.items[NBW.idx], box = $("#nbw-txt"), hero = $("#nbw-hero"); if (!box) return;
+  $("#nbw-cnt").textContent = `${String(NBW.idx + 1).padStart(2, "0")} / ${String(NBW.items.length).padStart(2, "0")}`;
+  if (!it) { box.innerHTML = `<h2 class="nbw-h">Nada aqui</h2>`; return; }
+  hero.style.setProperty("--wch", it.hue);
+  const lvl = NBW.stack.length, kind = it.k === "book" ? "CADERNO" : it.k === "all" ? "VISÃO GERAL" : it.k === "here" ? "SEÇÃO" : lvl > 2 ? "DIVISÓRIA" : "SEÇÃO";
+  const deep = (it.k === "book" && nbSecs(it.id).length > 0) || (it.k === "sec" && it.kids > 0), pg = it.pages.slice().sort((a, b) => (b.updated || 0) - (a.updated || 0)).slice(0, 5);
+  const kids = it.k === "book" ? nbSecs(it.id).filter(s => !s.parent).length : it.kids, kn = it.k === "book" ? (kids === 1 ? "seção" : "seções") : (kids === 1 ? "divisória" : "divisórias");
+  const desc = it.pages.length ? `${it.pages.length} página${it.pages.length === 1 ? "" : "s"}${kids ? ` em ${kids} ${kn}` : ""}. Mais recentes:` : "Ainda sem páginas. Abra para criar a primeira.";
+  box.innerHTML = `<div class="nbw-anim"><div class="nbw-kind">${kind}${kids ? ` · ${kids} ${kn.toUpperCase()}` : ""} · ${it.pages.length} PÁGINA${it.pages.length === 1 ? "" : "S"}</div><h2 class="nbw-h">${esc(it.name)}</h2><hr class="nbw-hr"><p class="nbw-d">${desc}</p>${pg.length ? `<div class="nbw-pl">${pg.map((n, k) => `<button type="button" data-act="nbwPage" data-id="${n.id}" style="--k:${k}">${esc(n.icon || "📄")} ${esc(nbTitle(n))}</button>`).join("")}</div>` : ""}
+    <div class="nbw-cta">${deep ? `<button type="button" class="nbw-btn main" data-act="nbwEnter">ENTRAR ${it.k === "book" ? "NAS SEÇÕES" : "NAS DIVISÓRIAS"} <kbd>Enter</kbd></button><button type="button" class="nbw-btn" data-act="nbwOpen">ABRIR ${it.k === "book" ? "CADERNO" : "AQUI"} <kbd>Shift+Enter</kbd></button>` : `<button type="button" class="nbw-btn main" data-act="nbwOpen">ABRIR ${it.k === "book" ? "CADERNO" : it.k === "all" ? "TODAS AS PÁGINAS" : "SEÇÃO"} <kbd>Enter</kbd></button>`}</div></div>`;
+  $("#nbw-bgtx").textContent = ">>> " + norm(it.name).replace(/\s+/g, "_");
 }
-function nbwGo(i) { const n = NBW.items.length; if (!n) return; const g = NBW.geo, cur = NBW.idx; let t = ((i % n) + n) % n; let d = t - cur; if (Math.abs(d) > n / 2 && n * g.step >= 359) d -= Math.sign(d) * n; NBW.idx = t; NBW.rot -= d * g.step; nbwApply(); }
+function nbwGo(i) { const n = NBW.items.length; if (!n) return; const g = NBW.geo, t = ((i % n) + n) % n, req = i - NBW.idx; let d;
+  if (Math.abs(req) === 1 && (i < 0 || i >= n)) d = req > 0 ? g.slots - NBW.idx + t : -(NBW.idx + g.slots - t);
+  else { d = t - NBW.idx; if (g.slots === n && Math.abs(d) > n / 2) d -= Math.sign(d) * n; }
+  NBW.idx = t; NBW.rot -= d * g.step; nbwApply(); }
 function nbwLeave(how, then) {
-  const ring = $("#nbw-ring"); if (!ring || NBW.busy) return; NBW.busy = true; const t = nbwCalm() ? 0 : 300;
-  ring.classList.remove("in-back", "in-front", "spin"); ring.classList.add(how === "back" ? "out-back" : "out-front");
-  setTimeout(() => { ring.classList.remove("out-back", "out-front"); NBW.busy = false; then(); }, t);
+  const wz = $("#nbw-wz"); if (!wz || NBW.busy) return; NBW.busy = true; const t = nbwCalm() ? 0 : 280;
+  wz.classList.remove("w-in", "w-back", "w-open"); wz.classList.add(how === "back" ? "w-outb" : "w-outf"); const tx = $("#nbw-txt"); if (tx) tx.classList.add("out");
+  setTimeout(() => { wz.classList.remove("w-outb", "w-outf"); if (tx) tx.classList.remove("out"); NBW.busy = false; then(); }, t);
 }
 function nbwEnter() {
   const it = NBW.items[NBW.idx]; if (!it) return;
@@ -96,13 +111,17 @@ acts.nbwOpen = () => nbwOpen();
 acts.nbwBack = () => nbwBack();
 acts.nbwCrumb = el => { const k = +el.dataset.v; if (k >= NBW.stack.length - 1) return; const from = NBW.stack[k + 1].from || 0; nbwLeave("back", () => { NBW.stack = NBW.stack.slice(0, k + 1); nbwBuild(from, "back"); }); };
 acts.nbwPage = el => { const id = el.dataset.id; nbwClose(() => { nbShow(id); nbwToNotes(); }); };
-/* arrastar / tocar */
-function nbwDown(e) { if (e.target.closest("button:not(.nbw-card)")) return; NBW.dr = { x: e.clientX, r0: NBW.rot, moved: 0, card: e.target.closest(".nbw-card") }; e.currentTarget.setPointerCapture(e.pointerId); }
-function nbwMove(e) { const d = NBW.dr; if (!d) return; const dx = e.clientX - d.x; d.moved = Math.max(d.moved, Math.abs(dx)); if (d.moved < 6) return; NBW.rot = d.r0 + dx * .28; nbwApply("drag"); }
+/* arrastar / tocar: gira pelo ângulo do dedo em volta do centro da roda */
+function nbwAng(e) { const r = $("#nbw-wheel").getBoundingClientRect(); return Math.atan2(e.clientY - (r.top + r.height / 2), e.clientX - (r.left + r.width / 2)) * 180 / Math.PI; }
+function nbwDown(e) { if (e.button > 0) return; NBW.dr = { a: nbwAng(e), r0: NBW.rot, moved: 0, x: e.clientX, y: e.clientY, sec: e.target.closest(".nbw-sec-g") }; e.currentTarget.setPointerCapture(e.pointerId); }
+function nbwMove(e) { const d = NBW.dr; if (!d) return; d.moved = Math.max(d.moved, Math.hypot(e.clientX - d.x, e.clientY - d.y)); if (d.moved < 6) return; let da = nbwAng(e) - d.a; if (da > 180) da -= 360; if (da < -180) da += 360; d.a += da; NBW.rot += da; nbwApply("drag"); }
 function nbwUp() {
-  const d = NBW.dr; NBW.dr = null; if (!d) return; const g = NBW.geo;
-  if (d.moved < 6) { if (d.card) { const i = +d.card.dataset.i; if (i === NBW.idx) nbwEnter(); else nbwGo(i); } return; }
-  const n = NBW.items.length; let k = Math.round(-NBW.rot / g.step); NBW.rot = -k * g.step; NBW.idx = ((k % n) + n) % n; if (n * g.step < 359) { NBW.idx = clamp(k, 0, n - 1); NBW.rot = -NBW.idx * g.step; } nbwApply();
+  const d = NBW.dr; NBW.dr = null; if (!d) return; const g = NBW.geo, n = NBW.items.length; if (!n) return;
+  if (d.moved < 6) { if (d.sec) { const i = +d.sec.dataset.i; if (i === NBW.idx) nbwEnter(); else nbwGo(i); } return; }
+  let K = Math.round((NBW_ACT() - NBW.rot) / g.step), sl = ((K % g.slots) + g.slots) % g.slots;
+  if (sl >= n) { const kb = K - (sl - (n - 1)), kf = K + (g.slots - sl); K = Math.abs(kb - K) <= Math.abs(kf - K) ? kb : kf; sl = ((K % g.slots) + g.slots) % g.slots; }
+  NBW.idx = sl; NBW.rot = NBW_ACT() - K * g.step;
+  nbwApply();
 }
 /* teclado */
 document.addEventListener("keydown", e => {
@@ -117,4 +136,4 @@ document.addEventListener("keydown", e => {
   if (k.length === 1 && !e.ctrlKey && !e.metaKey && /\p{L}|\p{N}/u.test(k)) { stop(); const q = norm(k), n = NBW.items.length; for (let s = 1; s <= n; s++) { const i = (NBW.idx + s) % n; if (norm(NBW.items[i].name).startsWith(q)) return nbwGo(i); } }
   if (k === "Tab") { const f = $$("#nbw button:not([tabindex='-1'])"); if (!f.length) return; const i = f.indexOf(document.activeElement); stop(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
 }, true);
-addEventListener("resize", () => { if (NBW.open && $("#nbw-ring")) nbwBuild(NBW.idx, "none"); });
+addEventListener("resize", () => { if (NBW.open && $("#nbw-wheel")) nbwBuild(NBW.idx, "none"); });
