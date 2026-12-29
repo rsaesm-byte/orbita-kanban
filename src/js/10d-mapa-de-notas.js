@@ -15,7 +15,7 @@ function nbGraphHtml() {
     ${sec("g", "Grupos", `<label class="nbg-row"><span>Cor por</span><select class="inp" data-nbg="group"><option value="nb"${c.group === "nb" ? " selected" : ""}>Caderno</option><option value="sec"${c.group === "sec" ? " selected" : ""}>Seção</option><option value="none"${c.group === "none" ? " selected" : ""}>Tudo igual</option></select></label><div class="nbg-leg" id="nbg-leg"></div>`)}
     ${sec("d", "Exibição", `${T("arrows", "Setas")}${S("fade", "Mostrar nomes a partir do zoom", .3, 3, .1)}${S("nsize", "Tamanho dos pontos", .5, 3, .1)}${S("lsize", "Espessura das linhas", .3, 4, .1)}<button class="btn sm nbg-anim" data-act="nbgDo" data-v="anim">▶ Animar</button>`)}
     ${sec("o", "Forças", `${S("center", "Força do centro", 0, 1, .05)}${S("repel", "Repulsão", 0, 20, .5)}${S("link", "Força das ligações", 0, 1.5, .05)}${S("dist", "Distância das ligações", 30, 250, 5)}<button class="btn sm" data-act="nbgDo" data-v="reset">Restaurar padrão</button>`)}
-  </aside><p class="meta nb-ghint2">Arraste o fundo para mover · roda do mouse ou pinça para zoom · arraste um ponto para soltá-lo · clique abre a página</p></div>`;
+  </aside><p class="meta nb-ghint2">Arraste o fundo ou use dois dedos para mover · roda, Ctrl+roda ou pinça para zoom · + − 0 · arraste um ponto para soltá-lo · clique abre a página</p></div>`;
 }
 function nbgData() {
   const c = nbgCfg(), all = nbLive(), byT = new Map(); all.forEach(n => { const k = norm(nbTitle(n)); if (k && !byT.has(k)) byT.set(k, n); });
@@ -129,7 +129,17 @@ function nbGraphStart() {
   const up = e => { ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; svg.classList.remove("grab"); const d = dn; dn = null; const i = drag; drag = -1; pan = null; if (i >= 0) { keep(); heat(.15); } if (d && d.g && d.moved < 5 && e.type === "pointerup") { const x = N[+d.g.dataset.i]; if (x.t === "tag") { const inp = $('[data-nbg="q"]'); c.q = x.name; if (inp) inp.value = x.name; save(); nbGraphStart(); } else nbShow(x.id); } };
   svg.onpointerup = up; svg.onpointercancel = up;
   svg.onpointerleave = () => { NBG.hov = -1; hi(-1); tip.hidden = true; };
-  svg.onwheel = e => { e.preventDefault(); const p = sp(e), f = Math.exp(-(e.deltaMode ? e.deltaY * 16 : e.deltaY) * .0015); zoomAt(f, p[0], p[1], false); };
+  /* zoom: Ctrl + roda do mouse, pinça no trackpad (chega como Ctrl + roda), roda do mouse sozinha; dois dedos no trackpad arrastam o mapa */
+  svg.onwheel = e => { e.preventDefault(); const p = sp(e), dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * 400 : e.deltaY, dx = e.deltaMode === 1 ? e.deltaX * 16 : e.deltaX;
+    if (e.ctrlKey || e.metaKey) { zoomAt(Math.exp(-clamp(dy, -60, 60) * .012), p[0], p[1], false); return; }
+    const pad = dx !== 0 || (dy % 1 !== 0) || Math.abs(dy) < 40; /* trackpad manda passos pequenos ou laterais */
+    if (pad && !e.shiftKey) { V = { s: V.s, x: V.x - dx, y: V.y - dy }; applyV(); return; }
+    zoomAt(Math.exp(-clamp(dy, -240, 240) * .0018), p[0], p[1], false); };
+  /* Safari no Mac: pinça do trackpad */
+  let gst = null; svg.addEventListener("gesturestart", e => { e.preventDefault(); gst = { s: V.s }; }); svg.addEventListener("gesturechange", e => { e.preventDefault(); if (!gst) return; const r = svg.getBoundingClientRect(), cx = (e.clientX || r.left + r.width / 2) - r.left, cy = (e.clientY || r.top + r.height / 2) - r.top; zoomAt(clamp(gst.s * e.scale, .1, 6) / V.s, cx, cy, false); }); svg.addEventListener("gestureend", e => { e.preventDefault(); gst = null; });
+  NBG.key = e => { if (!svg.isConnected) return; const t = e.target; if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return; if (e.ctrlKey || e.metaKey || e.altKey) { if ((e.ctrlKey || e.metaKey) && /^(Equal|Minus|Digit0|NumpadAdd|NumpadSubtract|Numpad0)$/.test(e.code)) { e.preventDefault(); if (/Equal|Add/.test(e.code)) zoomAt(1.25, W() / 2, H() / 2, true); else if (/Minus|Subtract/.test(e.code)) zoomAt(1 / 1.25, W() / 2, H() / 2, true); else fit(true); } return; }
+    if (e.key === "+" || e.key === "=") { e.preventDefault(); zoomAt(1.25, W() / 2, H() / 2, true); } else if (e.key === "-") { e.preventDefault(); zoomAt(1 / 1.25, W() / 2, H() / 2, true); } else if (e.key === "0") { e.preventDefault(); fit(true); }
+    else if (/^Arrow/.test(e.key)) { e.preventDefault(); const d = 60; V = { s: V.s, x: V.x + (e.key === "ArrowLeft" ? d : e.key === "ArrowRight" ? -d : 0), y: V.y + (e.key === "ArrowUp" ? d : e.key === "ArrowDown" ? -d : 0) }; applyV(); } };
   svg.ondblclick = e => { if (!e.target.closest(".nb-gn")) fit(true); };
   svg.onkeydown = e => { const g = e.target.closest && e.target.closest(".nb-gn"); if (g && e.key === "Enter") { const x = N[+g.dataset.i]; if (x.t !== "tag") nbShow(x.id); } };
   if (!NBG.ro) { NBG.ro = new ResizeObserver(() => { const s = $("#nb-g"); if (s && NBG.view && NBG.lastW && Math.abs(s.clientWidth - NBG.lastW) > 2) { NBG.view.x += (s.clientWidth - NBG.lastW) / 2; NBG.lastW = s.clientWidth; const vp2 = $("#nbg-vp"); if (vp2) vp2.setAttribute("transform", `translate(${NBG.view.x} ${NBG.view.y}) scale(${NBG.view.s})`); } }); }
@@ -148,3 +158,5 @@ acts.nbgDo = el => { const v = el.dataset.v, a = NBG.api, c = nbgCfg();
   if (v === "reset") { ["center", "repel", "link", "dist", "fade", "nsize", "lsize"].forEach(k => { c[k] = NBG_DEF[k]; }); save(); render(); return; }
   if (!a) return; ({ fit: a.fit, cur: a.cur, in: a.zin, out: a.zout, anim: a.anim })[v]();
 };
+
+document.addEventListener("keydown", e => { if (NBG.key && $("#nb-g")) NBG.key(e); });

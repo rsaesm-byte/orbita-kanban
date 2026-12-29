@@ -99,7 +99,7 @@ details.nb-call.nb-fold[open] > :not(summary) { animation: nbRrow .2s ease; }
 
 /* ===== Mapa de notas (estilo Obsidian) ===== */
 .nb-gwrap { position: relative; overflow: hidden; background: radial-gradient(circle at 50% 42%, color-mix(in oklab, var(--surface) 92%, var(--accent) 8%), var(--surface2) 75%); }
-#nb-g { cursor: grab; user-select: none; -webkit-user-select: none; }
+#nb-g { cursor: grab; user-select: none; -webkit-user-select: none; touch-action: none; }
 #nb-g.grab { cursor: grabbing; }
 #nb-g .nb-ge { stroke: var(--ink3); stroke-width: calc(1px * var(--lw, 1) * var(--zs, 1)); opacity: .35; transition: opacity .18s, stroke .18s; }
 #nb-g .nb-ge.tg { stroke-dasharray: calc(3px * var(--zs, 1)) calc(3px * var(--zs, 1)); opacity: .25; }
