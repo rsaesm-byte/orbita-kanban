@@ -229,7 +229,7 @@ async function nbImgAct(k, f, anchor) {
 acts.nbLbMark = () => { const lb = $("#lb"), id = lb && lb.dataset.nbimg; if (!id) return; lb.hidden = true; nbAnnOpen(id); };
 
 /* ===================== Marcação de fotos (anotar prints) ===================== */
-const NBA_TOOLS = [["sel", "🖱️", "Selecionar e mover (Delete apaga)"], ["arrow", "↗", "Seta"], ["rect", "▭", "Caixa"], ["ellipse", "◯", "Círculo"], ["line", "╱", "Linha"], ["pen", "✎", "Caneta livre"], ["hl", "🖍", "Marca-texto"], ["text", "T", "Texto"], ["num", "①", "Números em sequência (passo 1, 2, 3)"], ["blur", "▦", "Borrar (esconder senha, e-mail, nome)"], ["spot", "◐", "Foco: escurece todo o resto"], ["crop", "⛶", "Recortar"]];
+const NBA_TOOLS = [["sel", "🖱️", "Selecionar e mover (Delete apaga)"], ["arrow", "↗", "Seta"], ["rect", "▭", "Caixa"], ["ellipse", "◯", "Círculo"], ["line", "╱", "Linha"], ["pen", "✎", "Caneta livre"], ["hl", "🖍", "Marca-texto"], ["text", "T", "Texto"], ["num", "①", "Números em sequência (passo 1, 2, 3)"], ["emo", "😀", "Adesivo ou emoji"], ["blur", "▦", "Borrar (esconder senha, e-mail, nome)"], ["spot", "◐", "Foco: escurece todo o resto"], ["crop", "⛶", "Recortar"]];
 const NBA_COL = ["#e5383b", "#ff8c1a", "#ffd60a", "#2bb24c", "#1e88e5", "#8e44ad", "#ff4fa3", "#111111", "#ffffff"];
 let NBA = null;
 async function nbaLoad(id) {
@@ -242,9 +242,11 @@ function nbaBase(m) {
   c.width = r % 180 ? h : w; c.height = r % 180 ? w : h; const g = c.getContext("2d"); g.translate(c.width / 2, c.height / 2); g.rotate(r * Math.PI / 180); g.drawImage(m.bm, -w / 2, -h / 2); m.base = c; m.baseRot = m.rot; return c;
 }
 const nbaK = m => { const b = nbaBase(m); return Math.max(1, Math.max(b.width, b.height) / 1100); };
+const nbaEmoFs = (m, s) => Math.round((26 + s.w * 20) * nbaK(m));
 const nbaFs = (m, s) => Math.round((13 + s.w * 6) * nbaK(m));
 function nbaBox(m, s, g) {
   const p = s.p; if (s.t === "num") { const r = (11 + s.w * 4) * nbaK(m); return [p[0][0] - r, p[0][1] - r, p[0][0] + r, p[0][1] + r]; }
+  if (s.t === "emo") { const r = nbaEmoFs(m, s) * .55; return [p[0][0] - r, p[0][1] - r, p[0][0] + r, p[0][1] + r]; }
   if (s.t === "text") { const fs = nbaFs(m, s), L = String(s.tx || "").split("\n"); let w = 0; if (g) { g.font = `700 ${fs}px system-ui, sans-serif`; L.forEach(l => { w = Math.max(w, g.measureText(l).width); }); } else w = Math.max(...L.map(l => l.length)) * fs * .6; const pad = s.bg ? fs * .4 : 0; return [p[0][0] - pad, p[0][1] - pad, p[0][0] + w + pad, p[0][1] + L.length * fs * 1.25 + pad]; }
   const xs = p.map(q => q[0]), ys = p.map(q => q[1]); return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 }
@@ -266,6 +268,7 @@ function nbaShape(g, m, s) {
   else if (s.t === "text") { const fs = nbaFs(m, s), L = String(s.tx || "").split("\n"); g.font = `700 ${fs}px system-ui, sans-serif`; g.textBaseline = "top";
     if (s.bg) { const [x1, y1, x2, y2] = nbaBox(m, s, g); g.beginPath(); if (g.roundRect) g.roundRect(x1, y1, x2 - x1, y2 - y1, fs * .3); else g.rect(x1, y1, x2 - x1, y2 - y1); g.fill(); g.fillStyle = nbaLight(s.c) ? "#111" : "#fff"; L.forEach((l, i) => g.fillText(l, a[0], a[1] + i * fs * 1.25)); }
     else { g.lineWidth = Math.max(2, fs / 5); g.strokeStyle = nbaLight(s.c) ? "rgba(0,0,0,.85)" : "#fff"; L.forEach((l, i) => { g.strokeText(l, a[0], a[1] + i * fs * 1.25); g.fillText(l, a[0], a[1] + i * fs * 1.25); }); } }
+  else if (s.t === "emo") { const fs = nbaEmoFs(m, s); g.font = `${fs}px "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = fs * .12; g.shadowOffsetY = fs * .05; if (s.rot) { g.translate(a[0], a[1]); g.rotate(s.rot); g.fillText(s.e, 0, fs * .04); } else g.fillText(s.e, a[0], a[1] + fs * .04); }
   else if (s.t === "num") { const r = (11 + s.w * 4) * k; g.beginPath(); g.arc(a[0], a[1], r, 0, 7); g.fill(); g.lineWidth = 2.2 * k; g.strokeStyle = "#fff"; g.stroke(); g.fillStyle = nbaLight(s.c) ? "#111" : "#fff"; g.font = `800 ${Math.round(r * 1.15)}px system-ui, sans-serif`; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(String(s.n), a[0], a[1] + r * .06); }
   g.restore();
 }
@@ -294,7 +297,7 @@ async function nbaSave(m) {
 }
 async function nbAnnOpen(id) {
   const m = await nbaLoad(id); if (!m) return toast("Esta imagem não está guardada neste aparelho (as imagens ficam só no aparelho onde foram coladas)");
-  NBA = m; m.tool = state.settings.nbaTool || "arrow"; m.col = state.settings.nbaCol || NBA_COL[0]; m.w = state.settings.nbaW || 2; m.fill = false; m.tbg = false;
+  NBA = m; m.tool = state.settings.nbaTool || "arrow"; m.emo = state.settings.nbaEmo || "👉"; m.col = state.settings.nbaCol || NBA_COL[0]; m.w = state.settings.nbaW || 2; m.fill = false; m.tbg = false;
   const has = !!(await kvGet("nborig_" + id));
   const ov = document.createElement("div"); ov.id = "nbann"; ov.className = "nbann"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Marcar imagem");
   ov.innerHTML = `<div class="nba-top"><b class="nba-ttl">✏️ Marcar imagem</b><span class="spacer"></span><button type="button" class="btn sm" data-act="nbaDo" data-v="undo" title="Desfazer (Ctrl+Z)">↶</button><button type="button" class="btn sm" data-act="nbaDo" data-v="redo" title="Refazer (Ctrl+Y)">↷</button><button type="button" class="btn sm" data-act="nbaDo" data-v="rot" title="Girar 90°">⟳</button>${has ? `<button type="button" class="btn sm" data-act="nbaDo" data-v="orig" title="Voltar a imagem como era antes de qualquer marcação">↺ Original</button>` : ""}<button type="button" class="btn sm" data-act="nbaDo" data-v="cancel">Cancelar</button><button type="button" class="btn sm main" data-act="nbaDo" data-v="save">Salvar</button></div>
@@ -302,7 +305,7 @@ async function nbAnnOpen(id) {
       <div class="nba-cols" aria-label="Cores">${NBA_COL.map(c => `<button type="button" data-act="nbaCol" data-v="${c}" style="--c:${c}" title="Cor" aria-label="Cor ${c}"></button>`).join("")}<label class="nba-cc" title="Outra cor"><input type="color" id="nba-cc" value="${m.col}"></label></div>
       <div class="nba-ws" aria-label="Espessura">${[1, 2, 3, 4].map(w => `<button type="button" data-act="nbaW" data-v="${w}" title="Espessura ${w}"><i style="--w:${w * 2 + 1}px"></i></button>`).join("")}</div>
       <div class="nba-opt"><button type="button" data-act="nbaOpt" data-v="fill" title="Preencher a caixa/círculo com a cor (transparente)">◧ Preencher</button><button type="button" data-act="nbaOpt" data-v="tbg" title="Texto dentro de uma etiqueta colorida">🏷 Etiqueta</button><button type="button" data-act="nbaDo" data-v="del" title="Apagar o item escolhido (Delete)">🗑</button></div></div>
-    <div class="nba-stage"><canvas id="nba-cv"></canvas><textarea class="nba-txt" id="nba-txt" hidden rows="1" placeholder="Escreva…"></textarea></div>
+    <div class="nba-stage"><div class="nba-emo" id="nba-emo" hidden></div><canvas id="nba-cv"></canvas><textarea class="nba-txt" id="nba-txt" hidden rows="1" placeholder="Escreva…"></textarea></div>
     <div class="nba-hint meta" id="nba-hint"></div>`;
   document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add("in"));
   const cv = $("#nba-cv"); m.cv = cv; m.g = cv.getContext("2d"); nbaSize(); nbaUi(); nbaDraw();
@@ -310,15 +313,21 @@ async function nbAnnOpen(id) {
   cv.addEventListener("pointerdown", nbaDown); cv.addEventListener("pointermove", nbaMove); cv.addEventListener("pointerup", nbaUp); cv.addEventListener("pointercancel", nbaUp); cv.addEventListener("dblclick", nbaDbl);
   const ta = $("#nba-txt"); ta.addEventListener("keydown", e => { e.stopPropagation(); if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); nbaTxtEnd(true); } if (e.key === "Escape") { e.preventDefault(); nbaTxtEnd(false); } }); ta.addEventListener("input", () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + "px"; }); ta.addEventListener("blur", () => { const m = NBA; if (m && m.txt && Date.now() - m.txt.t0 < 400) return setTimeout(() => ta.focus(), 0); nbaTxtEnd(true); });
 }
+function nbaEmoFill() { const t = NBA.emoTab ?? -1, cats = [["Adesivos", NBA_STK]].concat(NB_EMO_CATS.map(c => [c[0], c[1]])), c = cats[t + 1] || cats[0];
+  $("#nba-emo").innerHTML = `<div class="nba-et">${cats.map(([n], i) => `<button type="button" class="${i === t + 1 ? "on" : ""}" data-act="nbaEmoTab" data-v="${i - 1}">${n}</button>`).join("")}</div><div class="nba-eg">${c[1].map(e => `<button type="button" data-act="nbaEmo" data-v="${e}" class="${e === (NBA.emo || "👉") ? "on" : ""}">${e}</button>`).join("")}</div>`; }
+acts.nbaEmoTab = el => { NBA.emoTab = +el.dataset.v; nbaEmoFill(); };
+acts.nbaEmo = el => { const m = NBA; m.emo = el.dataset.v; state.settings.nbaEmo = m.emo; const s = m.sel >= 0 && m.shapes[m.sel]; if (s && s.t === "emo") { nbaSnap(); s.e = m.emo; nbaDraw(); } $$("#nba-emo .nba-eg button").forEach(b => b.classList.toggle("on", b.dataset.v === m.emo)); };
 function nbaSize() { const m = NBA, b = nbaBase(m); m.cv.width = b.width; m.cv.height = b.height; }
 function nbaDraw() { if (NBA && NBA.cv) nbaPaint(NBA.g, NBA, true); }
-const NBA_HINT = { sel: "Clique num item para escolher; arraste para mover; Delete apaga. Duplo clique num texto edita.", arrow: "Arraste do começo até a ponta da seta. Segure Shift para ficar reta.", rect: "Arraste para desenhar a caixa. Shift faz um quadrado.", ellipse: "Arraste para desenhar o círculo. Shift faz um círculo perfeito.", line: "Arraste para traçar. Shift deixa reta.", pen: "Desenhe à mão livre.", hl: "Passe por cima do texto para grifar.", text: "Clique onde quer escrever. Enter termina, Shift+Enter pula linha.", num: "Cada clique coloca o próximo número (1, 2, 3…). Ótimo para passo a passo.", blur: "Arraste sobre o que precisa esconder: senha, e-mail, nome, CPF.", spot: "Arraste sobre a parte importante: o resto da imagem escurece.", crop: "Arraste a área que vai ficar. Para tirar o recorte, clique fora dele." };
+const NBA_HINT = { sel: "Clique num item para escolher; arraste para mover; Delete apaga. Duplo clique num texto edita.", arrow: "Arraste do começo até a ponta da seta. Segure Shift para ficar reta.", rect: "Arraste para desenhar a caixa. Shift faz um quadrado.", ellipse: "Arraste para desenhar o círculo. Shift faz um círculo perfeito.", line: "Arraste para traçar. Shift deixa reta.", pen: "Desenhe à mão livre.", hl: "Passe por cima do texto para grifar.", text: "Clique onde quer escrever. Enter termina, Shift+Enter pula linha.", num: "Cada clique coloca o próximo número (1, 2, 3…). Ótimo para passo a passo.", blur: "Arraste sobre o que precisa esconder: senha, e-mail, nome, CPF.", spot: "Arraste sobre a parte importante: o resto da imagem escurece.", crop: "Arraste a área que vai ficar. Para tirar o recorte, clique fora dele.", emo: "Escolha um adesivo na barra de cima e clique (ou arraste) na imagem. O tamanho muda nas espessuras; com 🖱️ Selecionar dá para mover, trocar o tamanho, trocar o adesivo e girar com [ e ]." };
+const NBA_STK = ["👉", "👈", "👆", "👇", "✅", "❌", "⚠️", "❗", "❓", "⭐", "🔥", "💡", "🎯", "📌", "🔒", "🔑", "👍", "👎", "👀", "😀", "😂", "😍", "😎", "🤔", "😱", "😡", "🥳", "❤️", "💯", "🚫", "🆗", "🆕", "📍", "🖱️", "⌨️", "💻", "🖨️", "📶", "🛑", "✏️"];
 function nbaUi() {
   const m = NBA, ov = $("#nbann"); if (!ov) return;
   $$(".nba-tools button", ov).forEach(b => { const on = b.dataset.v === m.tool; b.classList.toggle("on", on); b.setAttribute("aria-checked", on); });
   $$(".nba-cols button", ov).forEach(b => b.classList.toggle("on", b.dataset.v.toLowerCase() === m.col.toLowerCase())); $$(".nba-ws button", ov).forEach(b => b.classList.toggle("on", +b.dataset.v === m.w));
   $('[data-v="fill"]', ov).classList.toggle("on", m.fill); $('[data-v="tbg"]', ov).classList.toggle("on", m.tbg); $('[data-act="nbaDo"][data-v="del"]', ov).disabled = !(m.sel >= 0);
   $("#nba-hint").textContent = NBA_HINT[m.tool] || ""; ov.dataset.tool = m.tool;
+  const ep = $("#nba-emo"); if (ep) { ep.hidden = m.tool !== "emo"; if (!ep.hidden && !ep.dataset.ok) { ep.dataset.ok = "1"; nbaEmoFill(); } $$("#nba-emo .nba-eg button", ov).forEach(b => b.classList.toggle("on", b.dataset.v === (m.emo || "👉"))); }
 }
 function nbaPt(e) { const r = NBA.cv.getBoundingClientRect(); return [(e.clientX - r.left) * NBA.cv.width / r.width, (e.clientY - r.top) * NBA.cv.height / r.height]; }
 function nbaSnap() { const m = NBA; m.undo.push(JSON.stringify({ s: m.shapes, c: m.crop, r: m.rot })); if (m.undo.length > 80) m.undo.shift(); m.redo = []; m.dirty = true; }
@@ -329,6 +338,7 @@ function nbaDown(e) {
   if (m.tool === "sel") { const i = nbaHit(p); m.sel = i; if (i >= 0) m.drag = { i, last: p, snap: false }; nbaUi(); return nbaDraw(); }
   if (m.tool === "text") { e.preventDefault(); const i = nbaHit(p); if (i >= 0 && m.shapes[i].t === "text") return nbaTxtEdit(i); return nbaTxtNew(p); }
   if (m.tool === "num") { nbaSnap(); const n = m.shapes.filter(s => s.t === "num").reduce((a, s) => Math.max(a, s.n || 0), 0) + 1; m.shapes.push({ t: "num", p: [p], c: m.col, w: m.w, n }); m.sel = -1; nbaUi(); return nbaDraw(); }
+  if (m.tool === "emo") { nbaSnap(); m.cur = { t: "emo", p: [p], c: m.col, w: m.w, e: m.emo || "👉", one: true }; m.shapes.push(m.cur); m.sel = -1; return nbaDraw(); }
   if (m.tool === "crop") { m.cropDraft = [p[0], p[1], p[0], p[1]]; return nbaDraw(); }
   nbaSnap(); m.cur = { t: m.tool, p: m.tool === "pen" || m.tool === "hl" ? [p] : [p, p], c: m.col, w: m.w, f: m.fill }; m.shapes.push(m.cur); m.sel = -1; nbaDraw();
 }
@@ -337,6 +347,7 @@ function nbaMove(e) {
   if (m.drag) { const d = m.drag, dx = p[0] - d.last[0], dy = p[1] - d.last[1]; if (!d.snap && Math.hypot(dx, dy) < 1) return; if (!d.snap) { nbaSnap(); d.snap = true; } const s = m.shapes[d.i]; s.p = s.p.map(q => [q[0] + dx, q[1] + dy]); d.last = p; return nbaDraw(); }
   if (m.cropDraft && e.buttons) { m.cropDraft[2] = p[0]; m.cropDraft[3] = p[1]; return nbaDraw(); }
   if (!m.cur) { if (m.tool === "sel") m.cv.style.cursor = nbaHit(p) >= 0 ? "move" : "default"; return; }
+  if (m.cur.one) { m.cur.p[0] = p; return nbaDraw(); }
   if (m.cur.t === "pen" || m.cur.t === "hl") { const l = m.cur.p[m.cur.p.length - 1]; if (Math.hypot(p[0] - l[0], p[1] - l[1]) > 2 * nbaK(m)) m.cur.p.push(p); }
   else m.cur.p[1] = e.shiftKey ? nbaSnapAng(m.cur.p[0], p, true, m.cur.t) : p;
   nbaDraw();
@@ -344,7 +355,7 @@ function nbaMove(e) {
 function nbaUp() {
   const m = NBA; if (!m) return; m.drag = null;
   if (m.cropDraft) { const c = m.cropDraft, w = Math.abs(c[2] - c[0]), h = Math.abs(c[3] - c[1]); nbaSnap(); m.crop = w > 12 && h > 12 ? [Math.min(c[0], c[2]), Math.min(c[1], c[3]), Math.max(c[0], c[2]), Math.max(c[1], c[3])] : null; m.cropDraft = null; if (m.crop) toast("Recorte marcado: só a parte clara fica ao salvar"); return nbaDraw(); }
-  if (m.cur) { const s = m.cur, [x1, y1, x2, y2] = nbaBox(m, s); if (s.t !== "pen" && s.t !== "hl" && Math.hypot(x2 - x1, y2 - y1) < 4 * nbaK(m)) { m.shapes.pop(); m.undo.pop(); } m.cur = null; nbaDraw(); }
+  if (m.cur) { const s = m.cur, [x1, y1, x2, y2] = nbaBox(m, s); if (s.t !== "pen" && s.t !== "hl" && s.t !== "emo" && Math.hypot(x2 - x1, y2 - y1) < 4 * nbaK(m)) { m.shapes.pop(); m.undo.pop(); } m.cur = null; nbaDraw(); }
 }
 function nbaDbl(e) { const m = NBA, i = nbaHit(nbaPt(e)); if (i >= 0 && m.shapes[i].t === "text") nbaTxtEdit(i); }
 function nbaTxtPlace(p, s) {
@@ -380,6 +391,7 @@ document.addEventListener("keydown", e => {
   if (mod && e.code === "KeyZ") { e.preventDefault(); e.stopPropagation(); return acts.nbaDo({ dataset: { v: e.shiftKey ? "redo" : "undo" } }); }
   if (mod && e.code === "KeyY") { e.preventDefault(); e.stopPropagation(); return acts.nbaDo({ dataset: { v: "redo" } }); }
   if (mod && e.code === "KeyS") { e.preventDefault(); e.stopPropagation(); return acts.nbaDo({ dataset: { v: "save" }, disabled: false }); }
+  if ((e.key === "[" || e.key === "]") && m.sel >= 0 && m.shapes[m.sel].t === "emo") { e.preventDefault(); e.stopPropagation(); nbaSnap(); const s = m.shapes[m.sel]; s.rot = (s.rot || 0) + (e.key === "]" ? 1 : -1) * Math.PI / 12; return nbaDraw(); }
   if ((e.key === "Delete" || e.key === "Backspace") && m.sel >= 0) { e.preventDefault(); e.stopPropagation(); return acts.nbaDo({ dataset: { v: "del" } }); }
-  if (!mod && !e.altKey && e.key.length === 1) { const t = { v: "sel", a: "arrow", r: "rect", c: "ellipse", l: "line", p: "pen", m: "hl", t: "text", n: "num", b: "blur", f: "spot", x: "crop" }[e.key.toLowerCase()]; if (t) { e.preventDefault(); acts.nbaTool({ dataset: { v: t } }); } }
+  if (!mod && !e.altKey && e.key.length === 1) { const t = { v: "sel", a: "arrow", r: "rect", c: "ellipse", l: "line", p: "pen", m: "hl", t: "text", n: "num", b: "blur", f: "spot", x: "crop", e: "emo" }[e.key.toLowerCase()]; if (t) { e.preventDefault(); acts.nbaTool({ dataset: { v: t } }); } }
 }, true);
