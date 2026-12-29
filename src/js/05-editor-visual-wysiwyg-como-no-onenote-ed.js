@@ -249,7 +249,7 @@ function nbVeMenuCheck() {
 function nbVePick(i) {
   const m = NB.menu; if (!m || !m.items[i]) return; const it = m.items[i], s = getSelection(); nbMenuClose(); nbVeRestore();
   try { const r = document.createRange(); r.setStart(m.node, Math.max(0, Math.min(m.from, m.node.length))); r.setEnd(s.anchorNode, s.anchorOffset); s.removeAllRanges(); s.addRange(r); document.execCommand("delete"); } catch {}
-  if (m.kind === "link") { document.execCommand("insertHTML", false, (it.tk ? nbTkChip(it.tk) : `<a class="nb-wl${it.miss ? " miss" : ""}" data-wl="${esc(it.wl)}">${esc(it.wl)}</a>`) + "&nbsp;"); nbVeInput(); }
+  if (m.kind === "link") { document.execCommand("insertHTML", false, (it.tk ? nbTkChip(it.tk) : `<a class="nb-wl${it.miss ? " miss" : ""}" contenteditable="false" data-wl="${esc(it.wl)}">${esc(it.wl)}</a>`) + "&nbsp;"); nbVeInput(); }
   else { const f = { codeblock: "pre", quote: "quote" }[it.f] || it.f; nbVeCmd(f); }
 }
 function nbVeKey(e) {

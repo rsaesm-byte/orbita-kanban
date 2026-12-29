@@ -3317,7 +3317,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261229.2012";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261229.2014";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -5217,7 +5217,7 @@ function nbInline(raw, ve) {
   const codes = []; let h = esc(raw);
   h = h.replace(/`([^`\n]+)`/g, (_, c) => "\u0001" + (codes.push(c) - 1) + "\u0002");
   h = h.replace(/\[\[#([^\]\n|]+?)(?:\|([^\]\n]+?))?\]\]/g, (_, a, b) => { const t = nbTaskFind(unesc(a)); if (ve) return `<span class="nb-tk${t && isDone(t) ? " dn" : ""}${t ? "" : " miss"}" contenteditable="false" data-ref="${a}"${b ? ` data-al="${b}"` : ""}${t ? ` data-act="open" data-id="${t.id}"` : ""}>${t ? (isDone(t) ? "✓" : "▢") + " " + (b || (t.ticket ? "#" + esc(t.ticket) + " " : "") + esc(t.title)) : b || a}</span>`; return t ? `<button type="button" class="nb-tk${isDone(t) ? " dn" : ""}" data-act="open" data-id="${t.id}">${isDone(t) ? "✓" : "▢"} ${b || (t.ticket ? "#" + esc(t.ticket) + " " : "") + esc(t.title)}</button>` : `<span class="nb-tk miss" title="Tarefa não encontrada">${b || a}</span>`; });
-  h = h.replace(/\[\[([^\]\n]+?)\]\]/g, (_, a) => { const p = a.split("|"), nm = p[0].trim(), n = nbResolve(unesc(nm)); if (ve) return `<a class="nb-wl${n ? "" : " miss"}" data-wl="${nm}">${p[1] || nm}</a>`; return n ? `<a href="#notas" class="nb-wl" data-act="nbGo" data-id="${n.id}">${p[1] || nm}</a>` : `<a href="#notas" class="nb-wl miss" data-act="nbMake" data-v="${nm}" title="Nota ainda não existe: clique para criar">${p[1] || nm}</a>`; });
+  h = h.replace(/\[\[([^\]\n]+?)\]\]/g, (_, a) => { const p = a.split("|"), nm = p[0].trim(), n = nbResolve(unesc(nm)); if (ve) return `<a class="nb-wl${n ? "" : " miss"}" contenteditable="false" data-wl="${nm}">${p[1] || nm}</a>`; return n ? `<a href="#notas" class="nb-wl" data-act="nbGo" data-id="${n.id}">${p[1] || nm}</a>` : `<a href="#notas" class="nb-wl miss" data-act="nbMake" data-v="${nm}" title="Nota ainda não existe: clique para criar">${p[1] || nm}</a>`; });
   h = h.replace(/!\[([^\]\n]*)\]\(nbimg:([\w-]+)\)/g, ve ? '<img class="nb-img nb-loc" data-nbimg="$2" alt="$1">' : '<img class="nb-img nb-loc" data-nbimg="$2" data-act="nbImgOpen" alt="$1" loading="lazy">');
   h = h.replace(/!\[([^\]\n]*)\]\((https?:\/\/[^)\s]+)\)/g, '<img class="nb-img" loading="lazy" alt="$1" src="$2">');
   h = h.replace(/\[([^\]\n]+)\]\(((?:https?:\/\/|mailto:)[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
@@ -5544,7 +5544,7 @@ function nbVeMenuCheck() {
 function nbVePick(i) {
   const m = NB.menu; if (!m || !m.items[i]) return; const it = m.items[i], s = getSelection(); nbMenuClose(); nbVeRestore();
   try { const r = document.createRange(); r.setStart(m.node, Math.max(0, Math.min(m.from, m.node.length))); r.setEnd(s.anchorNode, s.anchorOffset); s.removeAllRanges(); s.addRange(r); document.execCommand("delete"); } catch {}
-  if (m.kind === "link") { document.execCommand("insertHTML", false, (it.tk ? nbTkChip(it.tk) : `<a class="nb-wl${it.miss ? " miss" : ""}" data-wl="${esc(it.wl)}">${esc(it.wl)}</a>`) + "&nbsp;"); nbVeInput(); }
+  if (m.kind === "link") { document.execCommand("insertHTML", false, (it.tk ? nbTkChip(it.tk) : `<a class="nb-wl${it.miss ? " miss" : ""}" contenteditable="false" data-wl="${esc(it.wl)}">${esc(it.wl)}</a>`) + "&nbsp;"); nbVeInput(); }
   else { const f = { codeblock: "pre", quote: "quote" }[it.f] || it.f; nbVeCmd(f); }
 }
 function nbVeKey(e) {
