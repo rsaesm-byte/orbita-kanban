@@ -496,8 +496,8 @@ let SP = null;
   if (fresh && dCenter() && !matchMedia("(prefers-reduced-motion: reduce)").matches && document.documentElement.dataset.calm !== "on") {
     const d = $("#layer .drawer"), sc = $("#layer .scrim");
     if (d) { const dr = d.getBoundingClientRect(); if (sr && sr.width) { d.style.setProperty("--fx", (sr.left + sr.width / 2 - (dr.left + dr.width / 2)) + "px"); d.style.setProperty("--fy", (sr.top + sr.height / 2 - (dr.top + dr.height / 2)) + "px"); d.style.setProperty("--fs", Math.max(.18, Math.min(.9, sr.width / dr.width)).toFixed(3)); }
-      d.classList.remove("enter"); void d.offsetWidth; d.classList.add("sp-in"); if (sc) sc.classList.add("sp-in"); SP = { t0: Date.now(), until: Date.now() + 460, el: d, vars: { "--fx": d.style.getPropertyValue("--fx"), "--fy": d.style.getPropertyValue("--fy"), "--fs": d.style.getPropertyValue("--fs") } };
-      setTimeout(() => { $$("#layer .sp-in").forEach(x => { x.classList.remove("sp-in"); x.style.animationDelay = ""; }); SP = null; }, 650); }
+      d.classList.remove("enter"); void d.offsetWidth; d.classList.add("sp-in"); if (sc) sc.classList.add("sp-in"); SP = { t0: Date.now(), until: Date.now() + 620, el: d, vars: { "--fx": d.style.getPropertyValue("--fx"), "--fy": d.style.getPropertyValue("--fy"), "--fs": d.style.getPropertyValue("--fs") } };
+      setTimeout(() => { $$("#layer .sp-in").forEach(x => { x.classList.remove("sp-in"); x.style.animationDelay = ""; }); SP = null; }, 760); }
   }
   return r; }; }
 { const _cl = closeLayer; closeLayer = function () {
