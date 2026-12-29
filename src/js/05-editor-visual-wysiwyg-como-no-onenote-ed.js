@@ -13,7 +13,7 @@ function nbMdVE(src) {
     const ln = L[i];
     if (!ln.trim()) { blank++; i++; continue; }
     if (/^\s*```/.test(ln)) { const buf = []; i++; while (i < L.length && !/^\s*```/.test(L[i])) buf.push(L[i++]); i++; put(`<pre>${esc(buf.join("\n")) || "<br>"}</pre>`); continue; }
-    if ((m = ln.match(/^(#{1,6})\s+(.*)$/))) { const h = m[1].length; put(`<h${h}>${I(m[2]) || "<br>"}</h${h}>`); i++; continue; }
+    if ((m = ln.match(/^(#{1,6})\s+(.*)$/))) { const h = m[1].length, [st, tx] = nbAlx(m[2]); put(`<h${h}${st}>${I(tx) || "<br>"}</h${h}>`); i++; continue; }
     if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(ln)) { put("<hr>"); i++; continue; }
     if ((m = ln.trim().match(/^\{\{(tarefas-hoje|concluidas-hoje)\}\}$/))) { put(`<div class="nb-livebox" contenteditable="false" data-live="${m[1]}">${nbMd(ln.trim())}</div>`); i++; continue; }
     if (ln.includes("|") && nbSep(L[i + 1])) {
@@ -22,8 +22,8 @@ function nbMdVE(src) {
     }
     if (/^\s*>/.test(ln)) {
       const buf = []; while (i < L.length && /^\s*>/.test(L[i])) buf.push(L[i++].replace(/^\s*>\s?/, ""));
-      const c = buf[0].match(/^\[!(\w+)\]\s*(.*)$/), lines = (c ? buf.slice(1) : buf).map(x => `<div>${I(x) || "<br>"}</div>`).join("") || "<div><br></div>";
-      if (c) { const ty = c[1].toLowerCase(), mt = NB_CALL[ty] || ["📝", c[1], 190]; put(`<div class="nb-call" data-k="${esc(ty)}" data-i="${mt[0]}" style="--ch:${mt[2]}"><div class="nb-ct">${I(c[2] || mt[1])}</div>${lines}</div>`); }
+      const c = buf[0].match(/^\[!(\w+)\]([-+]?)\s*(.*)$/), lines = (c ? buf.slice(1) : buf).map(x => `<div>${I(x) || "<br>"}</div>`).join("") || "<div><br></div>";
+      if (c) { const ty = c[1].toLowerCase(), mt = NB_CALL[ty] || ["📝", c[1], 190]; put(`<div class="nb-call" data-k="${esc(ty)}" data-i="${mt[0]}"${c[2] ? ` data-fold="${c[2]}"` : ""} style="--ch:${mt[2]}"><div class="nb-ct">${I(c[3] || mt[1])}</div>${lines}</div>`); }
       else put(`<blockquote>${lines}</blockquote>`);
       continue;
     }
@@ -36,15 +36,15 @@ function nbMdVE(src) {
       while (st.length) cl(); put(h); continue;
     }
     const buf = [ln]; i++;
-    while (i < L.length && L[i].trim() && !/^\s*(```|#{1,6}\s|>|[-*+]\s|\d+[.)]\s|\{\{)/.test(L[i]) && !(L[i].includes("|") && nbSep(L[i + 1]))) buf.push(L[i++]);
-    put(`<p>${buf.map(I).join("<br>")}</p>`);
+    while (i < L.length && L[i].trim() && !/^\s*(```|#{1,6}\s|>|[-*+]\s|\d+[.)]\s|\{\{|\[(centro|direita|justificar)\])/.test(L[i]) && !(L[i].includes("|") && nbSep(L[i + 1]))) buf.push(L[i++]);
+    { const [st, t0] = nbAlx(buf[0]); buf[0] = t0; put(`<p${st}>${buf.map(I).join("<br>")}</p>`); }
   }
   return o.join("") || "<p><br></p>";
 }
 /* HTML (do editor ou colado de fora) → Markdown */
 const NB_SKIP = /^(SCRIPT|STYLE|META|LINK|TITLE|NOSCRIPT|TEMPLATE|SVG|HEAD|IFRAME|OBJECT|EMBED|BUTTON|INPUT|SELECT|TEXTAREA|CANVAS|VIDEO|AUDIO)$/;
 function nbVeMerge(root) {
-  $$("span.nbh, span.nbc, b, strong, i, em, u, s, mark", root).forEach(el => { if (!el.parentNode) return;
+  $$("span.nbh, span.nbc, span.nbs, span.nbf, b, strong, i, em, u, s, mark, sup, sub", root).forEach(el => { if (!el.parentNode) return;
     for (;;) { let nx = el.nextSibling; while (nx && nx.nodeType === 3 && nx.nodeValue === "") { const z = nx.nextSibling; nx.remove(); nx = z; }
       if (!nx || nx.nodeType !== 1 || nx.tagName !== el.tagName || nx.className !== el.className || (nx.getAttribute("style") || "") !== (el.getAttribute("style") || "")) break;
       while (nx.firstChild) el.appendChild(nx.firstChild); nx.remove(); } });
@@ -63,7 +63,9 @@ function nbHtmlMd(root) {
     if (cl.contains("nb-tk")) return n.dataset.ref ? "[[#" + n.dataset.ref + (n.dataset.al ? "|" + n.dataset.al : "") + "]]" : n.textContent;
     if (cl.contains("nb-wl")) { const tx = n.textContent.replace(/\s+/g, " ").trim(), tg = (n.dataset.wl || tx).trim(); return tx ? "[[" + (norm(tg) === norm(tx) ? tx : tg + "|" + tx) + "]]" : ""; }
     if (t === "IMG") { const al = (n.getAttribute("alt") || "").replace(/[[\]\n]/g, ""), id = n.dataset.nbimg, s = n.getAttribute("src") || ""; return id ? `![${al || "imagem"}](nbimg:${id})` : /^https?:\/\//.test(s) ? `![${al}](${s.replace(/[()\s]/g, encodeURIComponent)})` : ""; }
-    if (t === "CODE" || t === "KBD" || t === "SAMP") { const s = n.textContent.replace(/`/g, "'").replace(/\s*\n\s*/g, " "); return s.trim() ? "`" + s + "`" : s; }
+    if (t === "KBD") { const s = n.textContent.replace(/\[\/?tecla\]/g, "").replace(/\s*\n\s*/g, " "); return s.trim() ? "[tecla]" + s + "[/tecla]" : s; }
+    if (cl.contains("nb-fig") || (t === "IMG" && n.dataset.nbimg)) return nbImgMd(n);
+    if (t === "CODE" || t === "SAMP") { const s = n.textContent.replace(/`/g, "'").replace(/\s*\n\s*/g, " "); return s.trim() ? "`" + s + "`" : s; }
     if (t === "A") { const h = n.getAttribute("href") || "", s = K(); return /^(https?:|mailto:)/i.test(h) && s.trim() ? "[" + s.replace(/[[\]]/g, "").trim() + "](" + h.replace(/[()\s]/g, encodeURIComponent) + ")" : s; }
     let s = K();
     if (t === "B" || t === "STRONG" || (t === "SPAN" && /^(bold|[6-9]00)$/.test(n.style.fontWeight))) s = wrap(s, "**", "**");
@@ -71,6 +73,9 @@ function nbHtmlMd(root) {
     if (t === "U" || t === "INS") s = wrap(s, "++", "++");
     if (t === "S" || t === "STRIKE" || t === "DEL") s = wrap(s, "~~", "~~");
     if (t === "MARK") s = wrap(s, "==", "==");
+    if (t === "SUP") s = wrap(s, "[sup]", "[/sup]");
+    if (t === "SUB") s = wrap(s, "[sub]", "[/sub]");
+    if (t === "SPAN") { const z = [...cl].find(x => /^nbs-(p|g|gg)$/.test(x)), f = [...cl].find(x => /^nbf-(serif|mono|mao)$/.test(x)); if (z) s = wrap(s, `[tam=${z.slice(4)}]`, "[/tam]"); if (f) s = wrap(s, `[fonte=${f.slice(4)}]`, "[/fonte]"); }
     if (cl.contains("nbc") || cl.contains("nbh")) { const k = [...cl].find(x => x.startsWith("nbk-")), nm = k && k.slice(4); if (nm && NB_CORES.some(x => x[0] === nm)) s = cl.contains("nbh") ? wrap(s, `[fundo=${nm}]`, "[/fundo]") : wrap(s, `[cor=${nm}]`, "[/cor]"); }
     if (/^(P|DIV|LI|H[1-6]|TR|BLOCKQUOTE|PRE|DT|DD)$/.test(t)) s += "\n";
     return s;
@@ -92,16 +97,16 @@ function nbHtmlMd(root) {
     const t = n.tagName, cl = n.classList;
     if (cl.contains("nb-livebox")) return add("{{" + (n.dataset.live || "tarefas-hoje") + "}}", false);
     if (cl.contains("nb-call")) { const ct = [...n.children].find(x => x.classList.contains("nb-ct")), ls = lines([...n.childNodes].filter(x => x !== ct)); while (ls.length && !ls[ls.length - 1].trim()) ls.pop();
-      return add((`> [!${(n.dataset.k || "tip").replace(/\W/g, "") || "tip"}] ` + (ct ? paraN([...ct.childNodes]).replace(/\n/g, " ") : "")).trimEnd() + ls.map(x => "\n> " + x).join(""), false); }
+      return add((`> [!${(n.dataset.k || "tip").replace(/\W/g, "") || "tip"}]${/^[-+]$/.test(n.dataset.fold || "") ? n.dataset.fold : ""} ` + (ct ? paraN([...ct.childNodes]).replace(/\n/g, " ") : "")).trimEnd() + ls.map(x => "\n> " + x).join(""), false); }
     if (t === "BLOCKQUOTE") { const ls = lines([...n.childNodes]); while (ls.length && !ls[ls.length - 1].trim()) ls.pop(); return add(ls.length ? ls.map(x => "> " + x).join("\n") : "> ", false); }
-    if (/^H[1-6]$/.test(t)) { const s = paraN([...n.childNodes]).replace(/\n/g, " ").trim(); return add(s ? "#".repeat(+t[1]) + " " + s : "", !s); }
+    if (/^H[1-6]$/.test(t)) { const s = paraN([...n.childNodes]).replace(/\n/g, " ").trim(); return add(s ? "#".repeat(+t[1]) + " " + nbAlTok(n) + s : "", !s); }
     if (t === "UL" || t === "OL") { const out = []; list(n, 0, false, out); return out.length ? add(out.join("\n"), false) : 0; }
     if (t === "PRE") return add("```\n" + txt(n).replace(/\n$/, "").replace(/```/g, "ˋˋˋ") + "\n```", false);
     if (t === "TABLE") { const rows = [...n.querySelectorAll("tr")].map(r => [...r.children].filter(x => /^T[DH]$/.test(x.tagName)).map(x => paraN([...x.childNodes]).replace(/\n/g, " ").replace(/\|/g, "/").trim())).filter(r => r.length); if (!rows.length) return;
       const w = Math.max(...rows.map(r => r.length)), f = r => "| " + Array.from({ length: w }, (_, j) => r[j] || " ").join(" | ") + " |", fr = n.querySelector("tr"), al = Array.from({ length: w }, (_, j) => { const c = fr && fr.children[j], a = c ? (c.style.textAlign || c.getAttribute("align") || "") : ""; return a === "center" ? " :---: |" : a === "right" ? " ---: |" : a === "left" ? " :--- |" : " --- |"; }); return add([f(rows[0]), "|" + al.join(""), ...rows.slice(1).map(f)].join("\n"), false); }
     if (t === "HR") return add("---", false);
     if ([...n.children].some(isB)) return walk(n);
-    return add(paraN([...n.childNodes]), true);
+    { const s = paraN([...n.childNodes]), a = s.trim() ? nbAlTok(n) : ""; return add(a + s, true); }
   };
   const walk = par => { let buf = []; const fl = () => { if (buf.length) { add(paraN(buf), true); buf = []; } };
     [...par.childNodes].forEach(x => { if (isB(x)) { fl(); block(x); } else if (!(x.nodeType === 3 && !x.nodeValue.trim() && !buf.length) && !(x.nodeType === 1 && NB_SKIP.test(x.tagName))) buf.push(x); }); fl(); };
@@ -117,7 +122,7 @@ function nbAutoLink(md, self) {
   const cands = nbLive().filter(x => x.id !== self.id && (x.title || "").trim().length >= 4 && !linked.has(norm(x.title.trim()))).sort((a, b) => b.title.trim().length - a.title.trim().length);
   if (!cands.length) return md;
   const prot = [], P = s => "\u0003" + (prot.push(s) - 1) + "\u0004";
-  let s = md.replace(/```[\s\S]*?```|`[^`\n]*`|\[\[[^\]\n]*\]\]|!?\[[^\]\n]*\]\([^)\n]*\)|https?:\/\/\S+|\[\/?(?:cor|fundo)(?:=[a-zà-ú]+)?\]|\{\{[^}\n]*\}\}/gi, P);
+  let s = md.replace(/```[\s\S]*?```|`[^`\n]*`|\[\[[^\]\n]*\]\]|!?\[[^\]\n]*\]\([^)\n]*\)|https?:\/\/\S+|\[\/?(?:cor|fundo|tam|fonte|sup|sub|tecla|centro|direita|justificar)(?:=[a-zà-ú]+)?\]|\{\{[^}\n]*\}\}/gi, P);
   cands.forEach(c => { const t = c.title.trim(), re = new RegExp("(^|[^\\p{L}\\p{N}_])(" + nbReEsc(t) + ")(?![\\p{L}\\p{N}_])", "iu"); s = s.replace(re, (m0, a, b) => a + P("[[" + (b === t ? t : t + "|" + b) + "]]")); });
   for (let k = 0; k < 3 && /\u0003\d+\u0004/.test(s); k++) s = s.replace(/\u0003(\d+)\u0004/g, (_, i) => prot[+i]);
   return s;
@@ -222,7 +227,7 @@ function nbVeCmd(k) {
     case "live": html(`<div class="nb-livebox" contenteditable="false" data-live="tarefas-hoje">${nbMd("{{tarefas-hoje}}")}</div><p><br></p>`); break;
     case "hl": return nbVeColor("h", nbHlc());
     case "fc": return nbVeColor("c", nbFcc());
-    case "clear": { X("removeFormat"); const s = getSelection(), r = s.rangeCount && s.getRangeAt(0); if (r) $$("span.nbh, span.nbc, mark, u, code", ve).forEach(sp => { if (r.intersectsNode(sp)) sp.replaceWith(...sp.childNodes); }); if (/^(H[1-6]|PRE)$/.test(tag)) X("formatBlock", "<p>"); break; }
+    case "clear": { X("removeFormat"); const s = getSelection(), r = s.rangeCount && s.getRangeAt(0); if (r) $$("span.nbh, span.nbc, span.nbs, span.nbf, mark, u, code, kbd, sup, sub", ve).forEach(sp => { if (r.intersectsNode(sp)) sp.replaceWith(...sp.childNodes); }); if (/^(H[1-6]|PRE)$/.test(tag)) X("formatBlock", "<p>"); break; }
   }
   nbVeNew(ve); nbVeInput(); nbRibState();
 }

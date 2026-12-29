@@ -9,6 +9,7 @@ css/06-matrix-escuro.css
 css/07-terra-e-via-lactea-webgl.css
 css/08-temas-estaticos.css
 css/09-notebook-guias-vinculos.css
+css/10-notebook-formatacao-imagens.css
 2-meio.html
 js/00-inicio.js
 js/01-relatorio-do-dia-texto-pronto-para-manda.js
@@ -22,5 +23,6 @@ js/08-backups-automaticos-indexeddb-ultimas-10.js
 js/09-anexos-os-arquivos-ficam-no-indexeddb-de.js
 js/10-arrastar-e-soltar-com-profundidade.js
 js/10b-notas-guias-vinculos-busca.js
+js/10c-notebook-formatacao-e-imagens.js
 js/11-inicio.js
 3-fim.html

@@ -274,6 +274,9 @@ async function nbPasteImgs(ta, files) {
   try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch {}
   if (NB.mode === "edit") toast(`${refs.length > 1 ? "Imagens coladas" : "Imagem colada"}. Em “Escrever” aparece só o código`, "Ver", () => acts.nbMode({ dataset: { v: "read" } })); else toast(refs.length > 1 ? "Imagens coladas" : "Imagem colada");
 }
+const NB_AL = { centro: "center", direita: "right", justificar: "justify" }, NB_ALR = { center: "centro", right: "direita", justify: "justificar" };
+function nbAlx(s) { const m = String(s).match(/^\[(centro|direita|justificar)\]\s?/); return m ? [` style="text-align:${NB_AL[m[1]]}"`, s.slice(m[0].length)] : ["", s]; }
+function nbAlTok(el) { const a = (el.style && el.style.textAlign) || el.getAttribute("align") || ""; return NB_ALR[a] ? "[" + NB_ALR[a] + "] " : ""; }
 const nbSep = s => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(s || "") && String(s).includes("-");
 function nbMd(src) {
   NB.codes = []; const L = String(src).replace(/\r/g, "").split("\n"), o = []; let i = 0, num = {}, m;
@@ -283,7 +286,7 @@ function nbMd(src) {
     const ln = L[i];
     if (/^\s*```/.test(ln)) { const buf = []; i++; while (i < L.length && !/^\s*```/.test(L[i])) buf.push(L[i++]); i++; NB.codes.push(buf.join("\n")); o.push(`<pre class="nb-code"><button type="button" class="nb-cp" data-act="nbCopy" data-i="${NB.codes.length - 1}">Copiar</button><code>${esc(buf.join("\n"))}</code></pre>`); continue; }
     if (!ln.trim()) { gap(); i++; num = {}; continue; }
-    if ((m = ln.match(/^(#{1,6})\s+(.*)$/))) { o.push(`<h${m[1].length} class="nb-h">${nbInline(m[2])}</h${m[1].length}>`); i++; continue; }
+    if ((m = ln.match(/^(#{1,6})\s+(.*)$/))) { const [st, tx] = nbAlx(m[2]); o.push(`<h${m[1].length} class="nb-h"${st}>${nbInline(tx)}</h${m[1].length}>`); i++; continue; }
     if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(ln)) { o.push("<hr>"); i++; continue; }
     if ((m = ln.trim().match(/^\{\{(tarefas-hoje|concluidas-hoje)\}\}$/))) {
       const ts = state.tasks.filter(t => !t.archived), start = sod(Date.now());
@@ -296,8 +299,9 @@ function nbMd(src) {
     }
     if (/^\s*>/.test(ln)) {
       const buf = []; while (i < L.length && /^\s*>/.test(L[i])) buf.push(L[i++].replace(/^\s*>\s?/, ""));
-      const c = buf[0].match(/^\[!(\w+)\]\s*(.*)$/);
-      if (c) { const ty = c[1].toLowerCase(), meta = callMeta[ty] || ["📝", c[1], 190]; o.push(`<div class="nb-call" style="--ch:${meta[2]}"><div class="nb-ct">${meta[0]} ${nbInline(c[2] || meta[1])}</div>${buf.slice(1).map(x => `<div>${nbInline(x) || "&nbsp;"}</div>`).join("")}</div>`); }
+      const c = buf[0].match(/^\[!(\w+)\]([-+]?)\s*(.*)$/);
+      if (c) { const ty = c[1].toLowerCase(), meta = NB_CALL[ty] || callMeta[ty] || ["📝", c[1], 190], body = buf.slice(1).map(x => `<div>${nbInline(x) || "&nbsp;"}</div>`).join(""), ttl = `${meta[0]} ${nbInline(c[3] || meta[1])}`;
+        o.push(c[2] ? `<details class="nb-call nb-fold" style="--ch:${meta[2]}"${c[2] === "+" ? " open" : ""}><summary class="nb-ct">${ttl}</summary>${body}</details>` : `<div class="nb-call" style="--ch:${meta[2]}"><div class="nb-ct">${ttl}</div>${body}</div>`); }
       else o.push(`<blockquote>${buf.map(x => `<div>${nbInline(x) || "&nbsp;"}</div>`).join("")}</blockquote>`);
       continue;
     }
@@ -310,8 +314,8 @@ function nbMd(src) {
       i++; continue;
     }
     const buf = [ln]; i++;
-    while (i < L.length && L[i].trim() && !/^\s*(```|#{1,6}\s|>|[-*+]\s|\d+[.)]\s|\{\{)/.test(L[i]) && !(L[i].includes("|") && nbSep(L[i + 1]))) buf.push(L[i++]);
-    o.push(`<p>${buf.map(nbInline).join("<br>")}</p>`);
+    while (i < L.length && L[i].trim() && !/^\s*(```|#{1,6}\s|>|[-*+]\s|\d+[.)]\s|\{\{|\[(centro|direita|justificar)\])/.test(L[i]) && !(L[i].includes("|") && nbSep(L[i + 1]))) buf.push(L[i++]);
+    { const [st, t0] = nbAlx(buf[0]); buf[0] = t0; o.push(`<p${st}>${buf.map(x => nbInline(x)).join("<br>")}</p>`); }
   }
   return o.join("") || `<p class="meta">Nada para mostrar ainda. Escreva à esquerda…</p>`;
 }
