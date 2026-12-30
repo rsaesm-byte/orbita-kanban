@@ -312,3 +312,35 @@ button.nb-wbtn.sm { border: 1px solid var(--line); background: var(--surface2); 
   .nbcr-opts { grid-template-columns: 1fr; } .nbcr-opt { padding: 10px; } .nbcr-opt kbd { display: none; }
   .nbcr-s2 { grid-template-columns: 1fr; } .nbcr-tree { max-height: 180px; }
 }
+
+/* ===== Roda rápida de criar (estilo roda de armas) ===== */
+.nb-radbtn { display: inline-grid; place-items: center; width: 30px; padding: 0; margin-left: 4px; }
+.nb-radbtn:hover svg { animation: nbwSpin 1.4s linear infinite; }
+.nbrad { position: fixed; inset: 0; z-index: 3950; display: grid; place-items: center; align-content: center; gap: 10px; background: radial-gradient(circle at 50% 50%, rgb(0 0 0 / .35), rgb(0 0 0 / .6)); opacity: 0; transition: opacity .16s; perspective: 1000px; }
+.nbrad.in { opacity: 1; } .nbrad.out { opacity: 0; }
+.nbr-win { position: relative; width: min(440px, 92vw); aspect-ratio: 1; transform: rotateX(10deg) scale(.7); transition: transform .32s cubic-bezier(.2, 1.3, .3, 1); filter: drop-shadow(0 30px 50px rgb(0 0 0 / .55)); }
+.nbrad.in .nbr-win { transform: rotateX(0) scale(1); } .nbrad.out .nbr-win { transform: scale(.85); }
+.nbr-svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.nbr-bg { fill: rgb(10 14 24 / .82); stroke: rgb(255 255 255 / .1); stroke-width: 1; }
+.nbr-ring { fill: none; stroke: color-mix(in oklab, var(--accent) 70%, #fff); stroke-width: 1.5; stroke-dasharray: 3 10; opacity: .55; transform-origin: center; transform-box: fill-box; animation: nbwSpin 16s linear infinite; }
+.nbr-sec { cursor: pointer; transform-origin: 0 0; animation: nbrIn .38s cubic-bezier(.2, 1.4, .35, 1) both; animation-delay: calc(var(--k) * 30ms); transition: transform .2s cubic-bezier(.2, 1.4, .35, 1); }
+@keyframes nbrIn { from { opacity: 0; transform: scale(.55) rotate(-20deg); } }
+.nbr-p { fill: rgb(255 255 255 / .06); stroke: rgb(255 255 255 / .12); stroke-width: 1; transition: fill .18s, stroke .18s; }
+.nbr-ic { font-size: 30px; fill: #fff; transition: font-size .18s; } .nbr-nm { font: 700 12.5px system-ui, sans-serif; fill: rgb(235 240 255 / .78); letter-spacing: .02em; } .nbr-lk { font-size: 13px; }
+.nbr-sec.on { transform: translate(var(--dx), var(--dy)); }
+.nbr-sec.on .nbr-p { fill: color-mix(in oklab, var(--accent) 55%, rgb(10 14 24)); stroke: color-mix(in oklab, var(--accent) 60%, #fff); stroke-width: 2; filter: drop-shadow(0 0 14px var(--accent)); }
+.nbr-sec.on .nbr-ic { font-size: 36px; } .nbr-sec.on .nbr-nm { fill: #fff; }
+.nbr-sec.off { opacity: .38; cursor: not-allowed; } .nbr-sec.off.on .nbr-p { fill: rgb(255 255 255 / .1); stroke: rgb(255 120 120 / .6); filter: none; }
+.nbr-sec.shake { animation: nbrShake .32s; } @keyframes nbrShake { 25% { transform: translate(calc(var(--dx) - 4px), var(--dy)); } 75% { transform: translate(calc(var(--dx) + 4px), var(--dy)); } }
+.nbr-sec.go .nbr-p { animation: nbrGo .18s ease-out both; } @keyframes nbrGo { to { fill: #fff; } }
+.nbr-ind { fill: color-mix(in oklab, var(--accent) 80%, #fff); transform-origin: 0 0; transition: transform .26s cubic-bezier(.2, 1.3, .3, 1); filter: drop-shadow(0 0 6px var(--accent)); }
+.nbr-hub { fill: rgb(14 19 32 / .95); stroke: rgb(255 255 255 / .14); stroke-width: 1.5; }
+.nbr-hubr { fill: none; stroke: color-mix(in oklab, var(--accent) 65%, #fff); stroke-width: 1.2; stroke-dasharray: 2 6; opacity: .7; transform-origin: center; transform-box: fill-box; animation: nbwSpin 9s linear infinite reverse; }
+.nbr-center { position: absolute; left: 50%; top: 50%; width: 31%; aspect-ratio: 1; transform: translate(-50%, -50%); display: grid; place-items: center; text-align: center; color: #f1f4ff; cursor: pointer; border-radius: 50%; }
+.nbr-cin { display: grid; justify-items: center; gap: 1px; padding: 0 6px; }
+.nbr-cin.sw { animation: nbrSw .22s ease; } @keyframes nbrSw { from { opacity: 0; transform: scale(.85); } }
+.nbr-cic { font-size: 26px; line-height: 1; } .nbr-cin b { font: 800 13px system-ui, sans-serif; } .nbr-cin small { font: 500 9.5px/1.25 system-ui, sans-serif; color: rgb(220 228 245 / .75); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; } .nbr-cin small b { font-size: inherit; color: #fff; }
+.nbr-cin em { font-style: normal; font-size: 9.5px; color: #ff9b9b; font-weight: 700; }
+.nbr-tip { color: rgb(235 240 255 / .78); font-size: 12px; text-align: center; padding: 0 12px; text-shadow: 0 1px 4px #000; }
+@media (max-width: 720px) { .nbr-tip { font-size: 11px; } .nbr-nm { font-size: 13px; } }
+@media (prefers-reduced-motion: reduce) { .nbr-sec, .nbr-ring, .nbr-hubr { animation: none !important; } }
