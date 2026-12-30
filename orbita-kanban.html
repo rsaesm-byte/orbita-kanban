@@ -1214,6 +1214,54 @@ body.bvert .col, body.bvert .col-list, body.bvert .card { transform-style: flat 
 body.bvert .card:not(.ghost), body.bvert .card:not(.ghost) .card-in { transform: none !important; translate: none !important; rotate: none !important; }
 body.bvert .card:not(.ghost):hover .card-in { box-shadow: 0 10px 24px -12px rgb(var(--shadow) / .45); }
 body.bvert .card { transition: box-shadow .2s; }
+/* ===== Quadro horizontal repaginado ===== */
+body:not(.bvert) .col-h .bh-tg { display: grid; place-items: center; width: 24px; height: 24px; margin: 0 -2px 0 -4px; border: 0; border-radius: 7px; background: none; color: var(--ink3); font-size: 11px; cursor: pointer; transition: transform .25s cubic-bezier(.2, 1.4, .3, 1), background .2s, color .2s; flex: none; }
+body:not(.bvert) .col-h .bh-tg:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); color: var(--ink); }
+body.bvert .bh-meter, body.bvert .bh-al, body.bvert .bh-strip, body.bvert .bh-ov { display: none !important; }
+.bh-meter { position: relative; display: flex; height: 4px; margin: 0 12px 6px; border-radius: 4px; overflow: visible; background: color-mix(in oklab, var(--ink) 8%, transparent); gap: 2px; }
+.bh-meter i { border-radius: 4px; min-width: 0; transition: flex .4s; } .bh-meter i[style="flex:0"] { display: none; }
+.bh-meter .o { background: #e5484d; } .bh-meter .t { background: #f5a524; } .bh-meter .r { background: oklch(0.65 0.13 var(--ch)); }
+.bh-meter .w { position: absolute; top: -3px; width: 2px; height: 10px; margin-left: -1px; border-radius: 2px; background: var(--ink2); } .bh-meter .w.x { background: #e5484d; box-shadow: 0 0 6px #e5484d; }
+.bh-al { display: flex; flex-wrap: wrap; gap: 4px; margin: -2px 12px 6px; }
+.bh-al span { font: 700 10.5px var(--mono, monospace); padding: 2px 7px; border-radius: 999px; }
+.bh-al .o { color: #e5484d; background: color-mix(in oklab, #e5484d 12%, transparent); } .bh-al .t { color: #c27c0e; background: color-mix(in oklab, #f5a524 15%, transparent); }
+/* sticky header da coluna no computador */
+@media (min-width: 721px) { body:not(.bvert) .col-h { position: sticky; top: 0; z-index: 3; background: color-mix(in oklab, var(--bg2) 94%, transparent); border-radius: 14px 14px 0 0; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); } }
+/* coluna recolhida vira uma faixa estreita com o nome em pé */
+.bh-strip { display: none; }
+body:not(.bvert) .col { transition: width .3s cubic-bezier(.2, .9, .3, 1), transform .35s; }
+body:not(.bvert) .col.vcoll { width: 54px !important; min-width: 54px; overflow: hidden; }
+body:not(.bvert) .col.vcoll > :not(.bh-strip) { display: none !important; }
+body:not(.bvert) .col.vcoll .bh-strip { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 100%; min-height: 240px; padding: 14px 0; border: 0; background: none; color: var(--ink); cursor: pointer; animation: bhStrip .35s ease both; }
+@keyframes bhStrip { from { opacity: 0; transform: translateX(-8px); } }
+.bh-strip::before { content: ""; width: 10px; height: 10px; border-radius: 3px; background: oklch(0.62 0.13 var(--ch)); flex: none; }
+.bh-sn { writing-mode: vertical-rl; transform: rotate(180deg); font: 700 14px var(--display); white-space: nowrap; max-height: 320px; overflow: hidden; text-overflow: ellipsis; }
+.bh-strip b { font: 600 12px var(--mono); color: var(--ink2); padding: 2px 6px; border-radius: 999px; background: color-mix(in oklab, var(--ink) 7%, transparent); }
+.bh-strip i { font-style: normal; font: 700 11px var(--mono); color: #fff; background: #e5484d; border-radius: 999px; padding: 1px 6px; }
+.bh-strip:hover .bh-sn { color: var(--accent); }
+.col.bh-flash { animation: bhFlash .9s ease; } @keyframes bhFlash { 30% { box-shadow: 0 0 0 3px var(--accent), 0 16px 30px -10px rgb(var(--shadow) / .4); } }
+/* visão geral + minimapa */
+.bh-ov { position: sticky; left: 0; z-index: 5; display: flex; align-items: center; gap: 14px; width: 100%; box-sizing: border-box; padding: 8px 18px 4px; }
+.bh-ov.enter { animation: bhOv .5s cubic-bezier(.2, 1, .3, 1) both; } @keyframes bhOv { from { opacity: 0; transform: translateY(-8px); } }
+.bh-st { display: flex; gap: 6px; flex: none; }
+.bh-st span { font-size: 12px; color: var(--ink2); padding: 4px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line); white-space: nowrap; }
+.bh-st b { font: 700 13px var(--mono); color: var(--ink); margin-right: 2px; } .bh-st .o b { color: #e5484d; } .bh-st .t b { color: #c27c0e; } .bh-st .d b { color: #22a06b; }
+.bh-map { position: relative; flex: 1; min-width: 120px; display: flex; gap: 3px; height: 30px; padding: 3px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.bh-seg { position: relative; min-width: 26px; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 0 6px; border: 0; border-radius: 7px; background: color-mix(in oklab, oklch(0.65 0.13 var(--ch)) 30%, var(--surface)); color: var(--ink); cursor: pointer; overflow: hidden; animation: bhSeg .5s cubic-bezier(.2, 1.2, .3, 1) both; animation-delay: calc(var(--i) * 50ms); transition: background .2s, transform .15s, flex .4s; }
+@keyframes bhSeg { from { opacity: 0; transform: scaleY(.3); } }
+.bh-seg:hover { background: color-mix(in oklab, oklch(0.65 0.13 var(--ch)) 55%, var(--surface)); transform: translateY(-1px); }
+.bh-seg span { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; } .bh-seg b { font: 600 10.5px var(--mono); opacity: .7; }
+.bh-seg i { position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: #e5484d; box-shadow: 0 0 6px #e5484d; }
+.bh-seg.cl { opacity: .55; background: repeating-linear-gradient(135deg, color-mix(in oklab, oklch(0.65 0.13 var(--ch)) 25%, var(--surface)) 0 5px, var(--surface) 5px 10px); }
+.bh-win { position: absolute; top: 0; bottom: 0; border-radius: 10px; border: 2px solid var(--accent); box-shadow: 0 0 0 9999px transparent, inset 0 0 12px color-mix(in oklab, var(--accent) 25%, transparent); pointer-events: none; transition: left .12s linear, width .2s; }
+.bh-pc { position: relative; flex: none; width: 38px; height: 38px; display: grid; place-items: center; }
+.bh-pc svg { position: absolute; inset: 0; transform: rotate(-90deg); } .bh-pc circle { fill: none; stroke: color-mix(in oklab, var(--ink) 10%, transparent); stroke-width: 4; } .bh-pc circle.p { stroke: #22a06b; stroke-linecap: round; transition: stroke-dasharray .6s; }
+.bh-pc b { font: 700 10px var(--mono); }
+@media (max-width: 720px), (pointer: coarse) and (max-width: 1000px) {
+  .bh-ov { padding: 2px 12px 6px; gap: 8px; } .bh-st { display: none; } .bh-map { height: 26px; } .bh-seg span { display: none; } .bh-pc { width: 30px; height: 30px; }
+  body:not(.bvert) .col.vcoll { width: 54px !important; }
+}
+@media (prefers-reduced-motion: reduce) { .bh-seg, .bh-ov.enter, .bh-strip { animation: none !important; } }
 
 /* ===== Notebook ===== */
 body[data-view="notas"] main { overflow: hidden; }
@@ -3799,7 +3847,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261230.1852";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261230.1902";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -5442,6 +5490,7 @@ const MANUAL = () => {
     <tr><td>Roda do mouse</td><td>Com o mouse sobre as abas do topo (Quadro, Órbita, Lista…), gire a roda para trocar de tela</td></tr><tr><td>Deslizar</td><td>No celular, deslize a barra de abas para trocar de visão</td></tr></table>`,
     "");
   const more = (id, html) => { const x = S.find(s => s.id === id); if (x) x.html += html; };
+  more("colunas", grid(["🗺️ Visão geral e minimapa", "Acima do quadro horizontal: quantas tarefas estão <b>abertas</b>, <b>atrasadas</b>, <b>para hoje</b> e <b>concluídas hoje</b>, um <b>minimapa</b> com uma faixa por coluna (largura = quantidade de tarefas, pontinho vermelho = tem atrasada) e o anel com o <b>% concluído</b> do quadro. O retângulo no minimapa mostra a parte do quadro que está na tela; toque numa coluna do minimapa para ir até ela."], ["📊 Termômetro da coluna", "Embaixo do nome de cada coluna, uma barrinha mostra a proporção de tarefas <b>atrasadas</b> (vermelho), <b>para hoje</b> (amarelo) e o resto (na cor da coluna). Se a coluna tem limite (WIP), um tracinho marca o limite e fica vermelho quando passa. Os avisos ⚠ atrasadas e 📅 hoje aparecem logo abaixo."], ["▾ Recolher coluna", "A setinha <b>▾</b> no começo do nome recolhe a coluna numa <b>faixa estreita</b> com o nome em pé, a quantidade e as atrasadas. Toque na faixa (ou no minimapa) para abrir de novo. No computador, o nome da coluna fica preso no topo ao rolar e a <b>roda do mouse no fundo do quadro</b> rola para os lados."]));
   more("mover", grid(["⇅ Quadro na vertical (celular e computador)", "<b>No computador</b>, o botão <b>⇅ Vertical</b> fica no começo da faixa de filtros: as colunas ficam empilhadas e os cards de cada coluna aparecem em <b>grade</b>, aproveitando a largura da tela; arraste os cards com o mouse entre as colunas, a setinha ▾ recolhe uma coluna e o nome dela fica preso no topo ao rolar. <b>No celular</b>, o botão <b>⇅ Vertical</b> no começo da faixa de colunas (acima do quadro) empilha as colunas uma embaixo da outra, com os cards na largura toda; <b>⇆ Horizontal</b> volta ao jeito de antes. A escolha fica salva. Na vertical: o nome da coluna fica preso no topo enquanto você rola; a setinha <b>▾</b> recolhe ou abre a coluna; tocar numa coluna da faixa rola até ela; <b>deslize o card para a direita</b> para levá-lo à próxima fase (até o fim = <b>concluir</b>); <b>para a esquerda</b> abre as <b>ações rápidas</b> (prioridade, prazo, fase anterior/próxima, concluir, cronômetro, abrir) e, até o fim, volta para a <b>fase anterior</b>. O fundo mostra o que vai acontecer e muda de cor em cada ponto, como no Foco do dia. Segurar o card e arrastar continua funcionando, e a tela rola sozinha perto das bordas. Tudo tem Desfazer."]));
   more("rodas", grid(["⏳ Segurar parado 1,2 segundo", "Em qualquer quadro (horizontal ou vertical), no computador ou no celular: <b>clique (ou toque) num card e segure parado</b>. Um anel vai enchendo em volta do cursor; em 1,2 segundo a roda abre. Sem soltar, leve o mouse ou o dedo até a opção e solte. Se soltar no meio, a roda fica aberta para escolher com calma. Mexeu antes de completar? O anel some e vale o arrastar normal. Um clique rápido continua abrindo o card e o <b>botão direito</b> continua abrindo o menu do card. No quadro vertical do celular a roda abre mais rápido (meio segundo)."]) + step(`<b>No celular, com o quadro na vertical</b>: segure o dedo em cima de um card por meio segundo. A roda aparece no meio da tela.`, `<b>Sem tirar o dedo</b>, deslize até a opção (a fatia acende e o centro diz o que vai acontecer) e solte. Se soltar no meio, a roda fica aberta e você toca com calma.`, `Toque em <b>⚙</b> no topo da roda (ou procure “Personalizar a roda do card” no Ctrl+K) para escolher o que aparece e a ordem.`) + grid(["⚙ Personalizar a roda do card", "Até <b>10 opções</b>, na ordem que você quiser: a primeira fica no topo e as outras seguem no sentido do relógio (e viram os atalhos 1–9 no teclado). Opções: <b>Próxima fase</b> e <b>Fase anterior</b> (direto, com o nome da coluna), Mover (escolher a coluna), Concluir/Reabrir, Prioridade, Prazo, Status, Cronômetro, Abrir, <b>Para o topo</b>, Duplicar, Outro quadro, Arquivar e Lixeira. No painel: ＋ põe, − tira, ↑ ↓ (ou arrastar ⋮⋮ no computador) mudam a ordem, com prévia da roda ao vivo. <b>↺ Padrão</b> volta ao começo. Vale para a roda do card em todo lugar (Alt+W também)."]));
   more("cartao", grid(["Card no centro (Spotlight)", "Ao tocar num card, ele “sai” do lugar onde estava e cresce até o centro da tela num painel de vidro grande (ocupa boa parte da tela e acompanha o tamanho do monitor), com um reflexo de luz que passa pelo vidro e o fundo desfocado. Para fechar, toque fora, aperte Esc ou ✕: o painel encolhe e volta para dentro do card, que dá um leve brilho ao “receber” de volta. Prefere o painel na lateral? Configurações → Aparência → <b>Abrir cards</b> → Na lateral."]));
@@ -10189,6 +10238,38 @@ window.addEventListener("pointercancel", e => { if (e.pointerId === HR.pid && HR
 /* se o arrastar de verdade começar, o anel some */
 window.addEventListener("dragstart", hrCancel, true);
 document.addEventListener("scroll", () => { if (HR.t && HR.type === "touch") hrCancel(); }, true);
+
+/* ===== Quadro horizontal repaginado: visão geral com minimapa, cabeçalhos com termômetro, colunas recolhíveis em faixa ===== */
+function bhStats(list) { let over = 0, today = 0, open = 0; list.forEach(t => { if (isDone(t)) return; open++; const di = dueInfo(t); if (di) { if (di.ms < 0) over++; else if (di.day === 0) today++; } }); return { over, today, open, n: list.length }; }
+{ const _rb = renderBoard; renderBoard = function () {
+  _rb.apply(this, arguments); if (bvOn()) return;
+  const v = $("#view"), board = $(".board", v); if (!board) return;
+  const tasks = live(), cs = cols(), coll = state.settings.vColl || {}, startD = sod(Date.now());
+  let tot = { over: 0, today: 0, open: 0 }, doneToday = tasks.filter(t => t.doneAt && t.doneAt >= startD).length;
+  const per = cs.map(c => { const l = tasks.filter(t => t.col === c.id).filter(passes), s = bhStats(l); tot.over += s.over; tot.today += s.today; tot.open += s.open; return { c, s, l }; });
+  /* cabeçalho de cada coluna: recolher, termômetro e alertas */
+  per.forEach(({ c, s }) => { const col = $(`.col[data-col="${c.id}"]`, board); if (!col) return; const h = $(".col-h", col); col.classList.toggle("vcoll", !!coll[c.id]);
+    if (h && !$(".bv-tg", h)) h.insertAdjacentHTML("afterbegin", `<button type="button" class="bv-tg bh-tg" data-act="bvColl" data-v="${c.id}" aria-expanded="${!coll[c.id]}" title="${coll[c.id] ? "Abrir" : "Recolher"} a coluna" aria-label="${coll[c.id] ? "Abrir" : "Recolher"} a coluna">▾</button>`);
+    const n = Math.max(1, s.n), wip = c.wip ? Math.min(1, s.n / c.wip) : 0;
+    h.insertAdjacentHTML("afterend", `<div class="bh-meter" title="${s.over} atrasada(s) · ${s.today} para hoje · ${s.open - s.over - s.today} no prazo ou sem prazo${c.done ? "" : ""}"><i class="o" style="flex:${s.over}"></i><i class="t" style="flex:${s.today}"></i><i class="r" style="flex:${Math.max(0, s.n - s.over - s.today)}"></i>${c.wip ? `<b class="w${s.n > c.wip ? " x" : ""}" style="left:${wip * 100}%"></b>` : ""}</div>${s.over || s.today ? `<div class="bh-al">${s.over ? `<span class="o">⚠ ${s.over} atrasada${s.over > 1 ? "s" : ""}</span>` : ""}${s.today ? `<span class="t">📅 ${s.today} hoje</span>` : ""}</div>` : ""}`);
+    col.insertAdjacentHTML("beforeend", `<button type="button" class="bh-strip" data-act="bvColl" data-v="${c.id}" title="Abrir a coluna ${esc(c.name)}"><span class="bh-sn">${esc(c.name)}</span><b>${s.n}</b>${s.over ? `<i class="o">${s.over}</i>` : ""}</button>`);
+  });
+  /* visão geral com minimapa no topo */
+  const total = per.reduce((a, x) => a + x.s.n, 0), doneN = per.filter(x => x.c.done).reduce((a, x) => a + x.s.n, 0), pct = total ? Math.round(doneN / total * 100) : 0;
+  const ov = document.createElement("div"); ov.className = "bh-ov" + (ui.en ? " enter" : "");
+  ov.innerHTML = `<div class="bh-st"><span><b>${tot.open}</b> abertas</span>${tot.over ? `<span class="o"><b>${tot.over}</b> atrasadas</span>` : ""}${tot.today ? `<span class="t"><b>${tot.today}</b> para hoje</span>` : ""}<span class="d"><b>${doneToday}</b> concluídas hoje</span></div>
+    <div class="bh-map" role="navigation" aria-label="Minimapa do quadro: toque numa coluna para ir até ela">${per.map(({ c, s }, i) => `<button type="button" class="bh-seg${coll[c.id] ? " cl" : ""}" data-act="goCol" data-v="${c.id}" style="--ch:${c.hue};flex:${s.n + 1};--i:${i}" title="${esc(c.name)}: ${s.n} tarefa(s)${s.over ? `, ${s.over} atrasada(s)` : ""}"><span>${esc(c.name)}</span><b>${s.n}</b>${s.over ? `<i></i>` : ""}</button>`).join("")}<span class="bh-win" aria-hidden="true"></span></div>
+    <div class="bh-pc" title="${doneN} de ${total} tarefas na coluna de concluídas"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="p" cx="18" cy="18" r="15" style="stroke-dasharray:${(94.2 * pct / 100).toFixed(1)} 94.2"/></svg><b>${pct}%</b></div>`;
+  v.insertBefore(ov, v.firstChild); bhWin();
+}; }
+function bhWin() { const v = $("#view"), w = $(".bh-win", v), map = $(".bh-map", v), b = $(".board", v); if (!w || !map || !b) return; const sw = b.scrollWidth || v.scrollWidth, f = Math.min(1, v.clientWidth / sw), x = v.scrollLeft / Math.max(1, sw); w.style.left = (x * 100).toFixed(2) + "%"; w.style.width = (f * 100).toFixed(2) + "%"; w.hidden = f >= .99; }
+$("#view").addEventListener("scroll", () => { if (ui.view === "quadro" && !bvOn()) { cancelAnimationFrame(bhWin.r); bhWin.r = requestAnimationFrame(bhWin); } }, { passive: true });
+addEventListener("resize", () => { if (ui.view === "quadro") bhWin(); });
+/* roda do mouse no fundo do quadro rola para os lados */
+$("#view").addEventListener("wheel", e => { if (ui.view !== "quadro" || bvOn() || e.ctrlKey || e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; if (e.target.closest(".col, .bh-ov, .menu, input, textarea")) return; const v = $("#view"); if (v.scrollWidth <= v.clientWidth) return; e.preventDefault(); v.scrollLeft += e.deltaY; }, { passive: false });
+/* recolher na horizontal anima a largura */
+{ const _bc = acts.bvColl; acts.bvColl = el => { _bc(el); if (!bvOn()) { const id = el.dataset.v, m = state.settings.vColl || {}, seg = $(`.bh-seg[data-v="${id}"]`); if (seg) seg.classList.toggle("cl", !!m[id]); const b = $(`.col[data-col="${id}"] .bh-tg`); if (b) b.setAttribute("aria-expanded", !m[id]); setTimeout(bhWin, 320); } }; }
+{ const _g = acts.goCol; acts.goCol = el => { if (!bvOn()) { const id = el.dataset.v, m = state.settings.vColl || {}; if (m[id]) { m[id] = false; save(); const c = $(`.col[data-col="${id}"]`); if (c) c.classList.remove("vcoll"); const s = $(`.bh-seg[data-v="${id}"]`); if (s) s.classList.remove("cl"); setTimeout(() => _g(el), 260); return; } } _g(el); const c = $(`.col[data-col="${el.dataset.v}"]`); if (c && !bvOn()) { c.classList.remove("bh-flash"); void c.offsetWidth; c.classList.add("bh-flash"); } }; }
 
 /* ================= início ================= */
 function route() { const h = location.hash.slice(1), prev = ui.view; ui.view = VIEWS.some(v => v[0] === h) ? h : "quadro"; if (route.done && prev !== ui.view) { renderChrome(); transit("flip", render); } else { if (!route.done) ui.enter = true; render(); } route.done = true; }
