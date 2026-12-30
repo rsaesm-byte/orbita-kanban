@@ -1185,6 +1185,7 @@ html:root .upd-bar .btn.main { background: #fff !important; color: #17304a !impo
 .bvs-du .x { color: #e5484d; }
 .bvs-ac span { font-size: 18px; } .bvs-ac button { font-size: 11.5px; text-align: center; overflow: hidden; } .bvs-ac button:disabled { opacity: .4; }
 .bvs-ac .ok { border-color: color-mix(in oklab, #22c55e 50%, var(--line)); background: color-mix(in oklab, #22c55e 10%, transparent); }
+@media (max-width: 720px), (pointer: coarse) and (max-width: 1000px) { body.bvert .card, body.bvert .card * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; } .nbrad, .nbrad * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; } }
 
 /* ===== Notebook ===== */
 body[data-view="notas"] main { overflow: hidden; }
@@ -3756,7 +3757,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261230.1834";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261230.1835";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -9571,7 +9572,7 @@ function radOpen(cfg) {
   const win = $(".nbr-win", ov);
   ov.addEventListener("pointermove", e => { if (e.pointerType === "touch" && !e.buttons) return; const r = win.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2, dist = Math.hypot(dx, dy) / (r.width / 400); if (dist < 50 || dist > 260) return; let a = Math.atan2(dy, dx) * 180 / Math.PI + 90; a = ((a % 360) + 360) % 360; const i = Math.round(a / step) % n; if (i !== RW.idx) radSel(i); });
   ov.addEventListener("click", e => { if (Date.now() < (RW.ncu || 0)) return; if (e.target.closest(".nbr-back")) return radBack(); if (!e.target.closest(".nbr-win")) return e.target.closest(".nbr-title") ? null : radClose(); const g = e.target.closest(".nbr-sec"); if (g) { radSel(+g.dataset.i); radPick(); } else if (e.target.closest(".nbr-center")) cfg.back ? radBack() : radPick(); });
-  ov.addEventListener("contextmenu", e => { e.preventDefault(); cfg.back ? radBack() : radClose(); });
+  ov.addEventListener("contextmenu", e => { e.preventDefault(); if (Date.now() < (RW.ncu || 0) || e.pointerType === "touch" || (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents)) return; cfg.back ? radBack() : radClose(); });
   ov.addEventListener("wheel", e => { e.preventDefault(); RW.wacc = (RW.wacc || 0) + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY); if (Math.abs(RW.wacc) >= 40) { radSel((RW.idx + Math.sign(RW.wacc) + n) % n); RW.wacc = 0; } }, { passive: false });
 }
 function radSel(i, first) {
@@ -10082,18 +10083,21 @@ $("#view").addEventListener("pointerdown", e => {
   if (!bvOn() || e.pointerType !== "touch" || ui.view !== "quadro" || e.button > 0) return; const k = e.target.closest(".card[data-id]"); if (!k || k.classList.contains("mini") || e.target.closest("button,input,label,a")) return;
   e.stopPropagation(); /* não deixa o “levantar para arrastar” começar: aqui segurar abre a roda */
   clearTimeout(BVH.t); BVH.id = k.dataset.id; BVH.pid = e.pointerId; BVH.x = e.clientX; BVH.y = e.clientY; BVH.moved = false; BVH.card = k;
-  BVH.t = setTimeout(() => { if (BVS.on) return; BVH.active = true; k.classList.add("bv-hold"); haptic(18); rwCardOpen(BVH.id, true); RW.hold = true; RW.touch = true; const tp = $("#nbrad .nbr-tip"); if (tp) tp.textContent = "Sem tirar o dedo, deslize até a opção e solte · soltou no meio? A roda fica aberta para tocar com calma · ⚙ personaliza"; setTimeout(() => k.classList.remove("bv-hold"), 400); }, 420);
+  BVH.t = setTimeout(() => { if (BVS.on) return; BVH.active = true; RW.ncu = Infinity; k.classList.add("bv-hold"); haptic(18); rwCardOpen(BVH.id, true); RW.hold = true; RW.touch = true; const tp = $("#nbrad .nbr-tip"); if (tp) tp.textContent = "Sem tirar o dedo, deslize até a opção e solte · soltou no meio? A roda fica aberta para tocar com calma · ⚙ personaliza"; setTimeout(() => k.classList.remove("bv-hold"), 400); }, 420);
 });
-window.addEventListener("pointermove", e => {
-  if (e.pointerId !== BVH.pid) return;
-  if (!BVH.active) { if (BVH.t && Math.hypot(e.clientX - BVH.x, e.clientY - BVH.y) > 10) { clearTimeout(BVH.t); BVH.t = 0; } return; }
-  const w = $("#nbrad .nbr-win"); if (!w || !RW.open) return; const r = w.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2, dist = Math.hypot(dx, dy) / (r.width / 400);
-  if (dist < 50) return; let a = Math.atan2(dy, dx) * 180 / Math.PI + 90; a = ((a % 360) + 360) % 360; const n = RW.items.length, i = Math.round(a / (360 / n)) % n; BVH.moved = true; if (i !== RW.idx) radSel(i);
-}, true);
-window.addEventListener("touchmove", e => { if (BVH.active) e.preventDefault(); }, { passive: false, capture: true });
-const bvhEnd = e => { if (e.pointerId !== BVH.pid) return; clearTimeout(BVH.t); BVH.t = 0; if (!BVH.active) return; BVH.active = false; RW.ncu = Date.now() + 450; suppressClick = true; setTimeout(() => { suppressClick = false; }, 350);
-  if (!RW.open) return; RW.hold = false; if (e.type === "pointerup" && BVH.moved) radPick(); };
-window.addEventListener("pointerup", bvhEnd, true); window.addEventListener("pointercancel", bvhEnd, true);
+/* antes de abrir: mexeu o dedo = cancela (é rolagem ou deslize) */
+window.addEventListener("pointermove", e => { if (e.pointerId !== BVH.pid || BVH.active) return; if (BVH.t && Math.hypot(e.clientX - BVH.x, e.clientY - BVH.y) > 10) { clearTimeout(BVH.t); BVH.t = 0; } }, true);
+window.addEventListener("pointerup", e => { if (e.pointerId === BVH.pid && !BVH.active) { clearTimeout(BVH.t); BVH.t = 0; } }, true);
+window.addEventListener("pointercancel", e => { if (e.pointerId === BVH.pid && !BVH.active) { clearTimeout(BVH.t); BVH.t = 0; } }, true);
+/* depois de abrir: segue o dedo pelos eventos de toque (continuam chegando mesmo se o navegador cancelar o ponteiro) */
+function bvhAim(x, y) { const w = $("#nbrad .nbr-win"); if (!w || !RW.open) return; const r = w.getBoundingClientRect(), dx = x - r.left - r.width / 2, dy = y - r.top - r.height / 2, dist = Math.hypot(dx, dy) / (r.width / 400);
+  if (dist < 50) return; let a = Math.atan2(dy, dx) * 180 / Math.PI + 90; a = ((a % 360) + 360) % 360; const n = RW.items.length, i = Math.round(a / (360 / n)) % n; BVH.moved = true; if (i !== RW.idx) radSel(i); }
+window.addEventListener("pointermove", e => { if (BVH.active && e.pointerId === BVH.pid) bvhAim(e.clientX, e.clientY); }, true);
+window.addEventListener("touchmove", e => { if (!BVH.active) return; e.preventDefault(); const t = e.touches[0]; if (t) bvhAim(t.clientX, t.clientY); }, { passive: false, capture: true });
+window.addEventListener("touchend", e => { if (!BVH.active) return; if (e.touches.length) return; BVH.active = false; clearTimeout(BVH.t); BVH.t = 0;
+  RW.ncu = Date.now() + 500; suppressClick = true; setTimeout(() => { suppressClick = false; }, 500); e.preventDefault();
+  if (!RW.open) return; RW.hold = false; if (BVH.moved) radPick(); else { const tp = $("#nbrad .nbr-tip"); if (tp) tp.textContent = "Toque numa opção · gire com o dedo pela roda · toque fora ou Esc para fechar"; } }, { passive: false, capture: true });
+window.addEventListener("touchcancel", () => { if (BVH.active) { BVH.active = false; RW.ncu = Date.now() + 500; if (RW.open) RW.hold = false; } }, true);
 document.addEventListener("contextmenu", e => { if (bvOn() && e.target.closest && e.target.closest("#view .card[data-id]")) { e.preventDefault(); e.stopPropagation(); } }, true);
 
 /* ================= início ================= */
