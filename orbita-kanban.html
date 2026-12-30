@@ -1133,6 +1133,38 @@ html:root .upd-bar .btn.main { background: #fff !important; color: #17304a !impo
 .man-pages #man-nav a.man-sp { border-left: 3px solid var(--pc); margin-bottom: 3px; background: color-mix(in oklab, var(--pc) 7%, transparent); }
 .man-pages #man-nav a.man-sp:hover { background: color-mix(in oklab, var(--pc) 18%, transparent); color: color-mix(in oklab, var(--pc) 70%, var(--ink)); }
 .man-pages #man-nav a.man-sp em { opacity: 1; font-size: 13px; }
+/* ===== Quadro na vertical (celular) ===== */
+.bv-or, .bv-tg, .bv-bg { display: none; }
+@media (max-width: 720px), (pointer: coarse) and (max-width: 1000px) {
+  .colnav .bv-or { display: inline-flex; background: color-mix(in oklab, var(--accent) 14%, var(--surface)); color: var(--accent); border-color: color-mix(in oklab, var(--accent) 40%, var(--line)); font-weight: 700; }
+  .colnav .bv-or::before { display: none; }
+  body.bvert main { scroll-snap-type: none !important; overflow-x: hidden; }
+  body.bvert .board { width: auto; padding: 4px 10px 24px; }
+  body.bvert .stage { flex-direction: column; align-items: stretch; gap: 14px; }
+  body.bvert .col { width: auto; max-width: none; scroll-snap-align: none; scroll-snap-stop: normal; animation: bvIn .4s cubic-bezier(.2, 1, .3, 1) both; animation-delay: calc(var(--i) * 50ms); }
+  @keyframes bvIn { from { opacity: 0; transform: translateY(18px); } }
+  body.bvert .col-h { position: sticky; top: 0; z-index: 4; background: inherit; border-radius: 20px 20px 0 0; background: color-mix(in oklab, var(--bg2) 92%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  body.bvert .col { overflow: visible; }
+  body.bvert .bv-tg { display: grid; place-items: center; width: 30px; height: 30px; margin-right: -2px; border: 0; border-radius: 10px; background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--ink2); font-size: 14px; transition: transform .25s cubic-bezier(.2, 1.4, .3, 1), background .2s; }
+  body.bvert .col.vcoll .bv-tg { transform: rotate(-90deg); }
+  body.bvert .col.vcoll .col-list, body.bvert .col.vcoll .quick { display: none; }
+  body.bvert .col.vcoll .col-h { border-radius: 20px; padding-bottom: 12px; }
+  body.bvert .col-add { width: auto; padding: 14px; }
+  body.bvert .col-grip { display: none; }
+  /* deslizar o card */
+  body.bvert .card { position: relative; touch-action: pan-y; }
+  body.bvert .card .card-in { position: relative; left: var(--sx, 0px); z-index: 1; }
+  body.bvert .card.bv-back .card-in { transition: left .3s cubic-bezier(.2, 1.4, .3, 1); }
+  body.bvert .card.bv-go .card-in { transition: left .22s ease-in, opacity .22s; opacity: 0; }
+  body.bvert .bv-bg { position: absolute; inset: 0; z-index: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; border-radius: 18px; color: #fff; font-size: 13.5px; opacity: 0; transition: opacity .15s, background .2s; }
+  body.bvert .card.bv-sw .bv-bg { opacity: calc(.3 + var(--sp, 0) * .7); }
+  body.bvert .card.bv-r .bv-bg { background: linear-gradient(90deg, #3b82f6, #6366f1); } body.bvert .card.bv-l .bv-bg { background: linear-gradient(270deg, #f59e0b, #f97316); }
+  body.bvert .card.bv-r .bv-bg .l, body.bvert .card.bv-l .bv-bg .r { visibility: hidden; }
+  body.bvert .card.bv-arm.bv-r .bv-bg { background: linear-gradient(90deg, #16a34a, #22c55e); } body.bvert .card.bv-arm.bv-l .bv-bg { background: linear-gradient(270deg, #8b5cf6, #ec4899); }
+  body.bvert .bv-bg span { display: inline-flex; gap: 6px; align-items: center; transform: scale(calc(.85 + var(--sp, 0) * .2)); }
+  body.bvert .card.bv-arm .bv-bg span { animation: foPop .3s cubic-bezier(.2, 1.6, .3, 1); }
+}
+@media (prefers-reduced-motion: reduce) { body.bvert .col { animation: none; } }
 
 /* ===== Notebook ===== */
 body[data-view="notas"] main { overflow: hidden; }
@@ -3674,7 +3706,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261230.1814";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261230.1823";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -5317,6 +5349,7 @@ const MANUAL = () => {
     <tr><td>Roda do mouse</td><td>Com o mouse sobre as abas do topo (Quadro, Órbita, Lista…), gire a roda para trocar de tela</td></tr><tr><td>Deslizar</td><td>No celular, deslize a barra de abas para trocar de visão</td></tr></table>`,
     "");
   const more = (id, html) => { const x = S.find(s => s.id === id); if (x) x.html += html; };
+  more("mover", grid(["⇅ Quadro na vertical (celular)", "No celular, o botão <b>⇅ Vertical</b> no começo da faixa de colunas (acima do quadro) empilha as colunas uma embaixo da outra, com os cards na largura toda; <b>⇆ Horizontal</b> volta ao jeito de antes. A escolha fica salva. Na vertical: o nome da coluna fica preso no topo enquanto você rola; a setinha <b>▾</b> recolhe ou abre a coluna; tocar numa coluna da faixa rola até ela; <b>deslize o card para a direita</b> para levá-lo à próxima coluna e <b>para a esquerda</b> para a anterior (o fundo mostra o nome da coluna e fica verde/roxo quando já pode soltar). Segurar o card e arrastar continua funcionando, e a tela rola sozinha perto das bordas. Tudo tem Desfazer."]));
   more("cartao", grid(["Card no centro (Spotlight)", "Ao tocar num card, ele “sai” do lugar onde estava e cresce até o centro da tela num painel de vidro grande (ocupa boa parte da tela e acompanha o tamanho do monitor), com um reflexo de luz que passa pelo vidro e o fundo desfocado. Para fechar, toque fora, aperte Esc ou ✕: o painel encolhe e volta para dentro do card, que dá um leve brilho ao “receber” de volta. Prefere o painel na lateral? Configurações → Aparência → <b>Abrir cards</b> → Na lateral."]));
   more("app", grid(["Aviso de nova versão", "Ao tocar em <b>Atualizar agora</b>, a janelinha mostra a <b>porcentagem concluída</b> (número grande, barra e o anel em volta do foguete) e o que está fazendo em cada momento: salvando, sincronizando com o GitHub e baixando a versão nova (esta parte mede o download de verdade). Se você fechou o aviso, o botão ↻ do topo abre a mesma janelinha. Quando sai uma versão nova, aparece um cartão de vidro com um foguetinho animado (no celular, embaixo; no computador, no topo) mostrando a data da sua versão e da nova. <b>Atualizar agora</b> mostra o passo a passo ao vivo — salvando, arquivo, GitHub, baixando — com barra de progresso, e reinicia sozinho no fim. Ou escolha <b>Lembrar em 1 h, 4 h ou amanhã</b>."], ["Atualizar = sincronizar tudo", "O botão <b>Atualizar</b> (↻ no topo), <b>puxar a tela para baixo</b> no celular, <b>Ctrl+Alt+R</b> e o botão <b>⟳ Sincronizar e atualizar tudo</b> das Configurações fazem a mesma coisa, nesta ordem: salvam tudo neste aparelho, sincronizam com o <b>GitHub</b> (puxam o que mudou em outro aparelho, juntam e enviam) e com o <b>arquivo de dados</b>, e só então baixam a versão mais nova do app e recarregam. Para sincronizar sem recarregar, use <b>☁️ Só sincronizar agora</b> nas Configurações ou digite <i>sincronizar</i> no Ctrl+K. Ao voltar para o app depois de um tempo, ele também sincroniza sozinho em silêncio."]));
   more("aparencia", grid(["Desempenho", "Em <b>Configurações → Aparência → Desempenho</b>: <b>Automático</b> (padrão: fica leve sozinho em celulares e computadores mais simples), <b>Mais leve</b> (tira o efeito de vidro desfocado e deixa os fundos animados com menos quadros por segundo) ou <b>Mais bonito</b> (tudo no máximo). Os fundos animados e a Órbita já se ajustam sozinhos: se o aparelho começar a pesar, eles baixam a resolução sem você perceber. As aberturas da Órbita (cerca de 2 s) e do Quadro (cerca de 1 s) ficaram mais curtas; nas próximas visitas a da Órbita é ainda mais rápida."], ["Animação do diário", "Ao entrar no Notebook, a tela inteira vira uma mesa com um diário de capa azul-marinho e detalhes dourados: ele abre, as folhas viram, no alto da página da direita aparece o nome do caderno que você usou por último e uma caneta esferográfica escreve a data de hoje à mão e só então o Notebook aparece (cerca de 1,7 segundo; um toque pula a animação). No celular em pé, a capa vai para a esquerda e fica aberta em pé (uns 90°), e a página da direita ocupa a tela enquanto a caneta escreve. Em <b>Configurações → Aparência</b> você escolhe o <b>título</b> e uma <b>frase</b> para a capa (ou deixa em branco), testa com <b>▶ Ver</b> ou desliga a animação. Ela não aparece no <b>modo calmo</b> nem quando o sistema pede menos movimento."]));
@@ -9852,6 +9885,61 @@ const foEnd = e => {
   if (dir > 0) foAct(c, lvl === 2 ? "done" : "next"); else foAct(c, lvl === 2 ? "tomorrow" : "pick");
 };
 document.addEventListener("pointerup", foEnd); document.addEventListener("pointercancel", foEnd);
+
+/* ===== Quadro na vertical (celular): colunas empilhadas, recolhíveis, e deslizar o card para trocar de coluna ===== */
+const BV_MQ = matchMedia("(max-width: 720px), (pointer: coarse) and (max-width: 1000px)");
+const bvOn = () => !!state.settings.boardVert && BV_MQ.matches;
+function bvApply() { document.body.classList.toggle("bvert", bvOn() && ui.view === "quadro"); }
+BV_MQ.addEventListener && BV_MQ.addEventListener("change", () => { bvApply(); if (ui.view === "quadro") render(); });
+{ const _rb = renderBoard; renderBoard = function () {
+  _rb.apply(this, arguments); bvApply(); if (!bvOn()) return;
+  const coll = state.settings.vColl || {};
+  $$(".board .col").forEach(c => { const id = c.dataset.col, h = $(".col-h", c); c.classList.toggle("vcoll", !!coll[id]);
+    if (h && !$(".bv-tg", h)) h.insertAdjacentHTML("afterbegin", `<button type="button" class="bv-tg" data-act="bvColl" data-v="${id}" aria-expanded="${!coll[id]}" aria-label="${coll[id] ? "Abrir" : "Recolher"} a coluna">▾</button>`);
+    const cs = $$(".card[data-id]", c); cs.forEach(k => { if (!$(".bv-bg", k)) k.insertAdjacentHTML("afterbegin", `<div class="bv-bg" aria-hidden="true"><span class="l"></span><span class="r"></span></div>`); });
+  });
+}; }
+{ const _cn = colnav; colnav = function () { _cn.apply(this, arguments); const n = $("#colnav"); if (!n || ui.view !== "quadro") return; if (!$(".bv-or", n)) n.insertAdjacentHTML("afterbegin", `<button type="button" class="bv-or" data-act="bvOrient" aria-label="Trocar a direção do quadro" title="Trocar entre quadro na horizontal e na vertical">${bvOn() ? "⇆ Horizontal" : "⇅ Vertical"}</button>`); bvApply(); }; }
+{ const _ca = colActive; colActive = function () { if (!bvOn()) return _ca.apply(this, arguments);
+  const v = $("#view"), n = $("#colnav"); if (!v || !n || ui.view !== "quadro") return; const top = v.getBoundingClientRect().top + 60; let best = null;
+  $$(".col", v).forEach(c => { if (c.getBoundingClientRect().top <= top) best = c; }); best = best || $(".col", v); if (!best) return;
+  let on = null; $$("button[data-c]", n).forEach(b => { const a = b.dataset.c === best.dataset.col; b.classList.toggle("on", a); if (a) on = b; });
+  if (on && n.dataset.act !== best.dataset.col) { n.dataset.act = best.dataset.col; n.scrollTo({ left: on.offsetLeft - (n.clientWidth - on.offsetWidth) / 2, behavior: "smooth" }); } }; }
+acts.bvOrient = () => { state.settings.boardVert = !state.settings.boardVert; save(); const n = $("#colnav"); if (n) n.dataset.key = ""; ui.enter = true; render(); $("#view").scrollTo(0, 0); toast(state.settings.boardVert ? "⇅ Quadro na vertical: as colunas ficam uma embaixo da outra. Deslize o card para os lados para trocar de coluna." : "⇆ Quadro na horizontal de volta"); haptic(10); };
+acts.bvColl = el => { const id = el.dataset.v, m = state.settings.vColl = state.settings.vColl || {}; m[id] = !m[id]; save(); const c = $(`.col[data-col="${id}"]`); if (c) { c.classList.toggle("vcoll", m[id]); el.setAttribute("aria-expanded", !m[id]); } haptic(6); };
+{ const _gc = acts.goCol; acts.goCol = el => { if (!bvOn()) return _gc(el); const id = el.dataset.v, c = $(`.col[data-col="${id}"]`); if (!c) return; const m = state.settings.vColl || {}; if (m[id]) { m[id] = false; save(); c.classList.remove("vcoll"); } const v = $("#view"); v.scrollTo({ top: v.scrollTop + c.getBoundingClientRect().top - v.getBoundingClientRect().top - 6, behavior: "smooth" }); }; }
+/* arrastar com o dedo (toque longo): rola para cima/baixo perto das bordas */
+{ const _dp = dragPlace; dragPlace = function (x, y, touch) { _dp.apply(this, arguments); if (!bvOn() || !drag || !drag.started) return; const m = $("#view"), r = m.getBoundingClientRect(), z = 80; if (y > r.bottom - z) m.scrollTop += 14; else if (y < r.top + z) m.scrollTop -= 14; }; }
+/* deslizar o card: direita = próxima coluna, esquerda = coluna anterior */
+const BVS = { c: null };
+function bvNb(t, d) { const cs = cols(boardOf(t)), i = cs.findIndex(c => c.id === t.col); return cs[i + d] || null; }
+$("#view").addEventListener("pointerdown", e => {
+  if (!bvOn() || e.pointerType !== "touch" || ui.view !== "quadro") return; const k = e.target.closest(".card[data-id]"); if (!k || k.classList.contains("mini") || e.target.closest("button,input,label,a")) return;
+  const t = task(k.dataset.id); if (!t) return;
+  BVS.c = k; BVS.x = e.clientX; BVS.y = e.clientY; BVS.on = false; BVS.dx = 0; BVS.lvl = 0; BVS.pid = e.pointerId; BVS.w = k.offsetWidth;
+  const nx = bvNb(t, 1), pv = bvNb(t, -1), bg = $(".bv-bg", k);
+  if (bg) { $(".r", bg).innerHTML = nx ? (nx.done ? "✓ <b>Concluir</b>" : `➜ <b>${esc(nx.name)}</b>`) : "Última coluna"; $(".l", bg).innerHTML = pv ? `<b>${esc(pv.name)}</b> ⟵` : "Primeira coluna"; }
+}, true);
+window.addEventListener("pointermove", e => {
+  const k = BVS.c; if (!k || e.pointerId !== BVS.pid) return; if (touchDrag || (hold && hold.fired)) { bvReset(k); BVS.c = null; return; }
+  const dx = e.clientX - BVS.x, dy = e.clientY - BVS.y;
+  if (!BVS.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { BVS.c = null; return; } if (Math.abs(dx) < 12) return; BVS.on = true; clearTimeout(hold && hold.t); hold = null; k.classList.add("bv-sw"); }
+  const t = task(k.dataset.id), nb = t && bvNb(t, dx > 0 ? 1 : -1), lim = nb ? BVS.w * .8 : 40, x = Math.sign(dx) * Math.min(Math.abs(dx), lim);
+  BVS.dx = dx; k.style.setProperty("--sx", x + "px"); k.classList.toggle("bv-r", dx > 0); k.classList.toggle("bv-l", dx < 0);
+  const lvl = nb && Math.abs(dx) > Math.min(110, BVS.w * .3) ? 1 : 0; k.classList.toggle("bv-arm", !!lvl); k.style.setProperty("--sp", Math.min(1, Math.abs(x) / (BVS.w * .3)).toFixed(2));
+  if (lvl !== BVS.lvl) { BVS.lvl = lvl; if (lvl) haptic(12); }
+}, { passive: true });
+function bvReset(k) { k.classList.add("bv-back"); k.style.setProperty("--sx", "0px"); k.classList.remove("bv-arm", "bv-r", "bv-l"); setTimeout(() => k.classList.remove("bv-back", "bv-sw"), 300); }
+const bvEnd = e => {
+  const k = BVS.c; if (!k || e.pointerId !== BVS.pid) return; BVS.c = null; if (!BVS.on) return;
+  suppressClick = true; setTimeout(() => { suppressClick = false; }, 80);
+  const t = task(k.dataset.id), nb = t && bvNb(t, BVS.dx > 0 ? 1 : -1);
+  if (!BVS.lvl || !nb || e.type === "pointercancel") return bvReset(k);
+  k.classList.add("bv-go"); k.style.setProperty("--sx", (BVS.dx > 0 ? 1 : -1) * BVS.w * 1.1 + "px");
+  setTimeout(() => { const was = isDone(t); snapshotUndo("Movido para " + nb.name); moveTask(t.id, nb.id); t.updated = Date.now(); save(); render(); if (typeof fxLand === "function") fxLand(t.id, !was && isDone(t)); }, 220);
+};
+window.addEventListener("pointerup", bvEnd, true); window.addEventListener("pointercancel", bvEnd, true);
+addEventListener("hashchange", () => setTimeout(bvApply, 0));
 
 /* ================= início ================= */
 function route() { const h = location.hash.slice(1), prev = ui.view; ui.view = VIEWS.some(v => v[0] === h) ? h : "quadro"; if (route.done && prev !== ui.view) { renderChrome(); transit("flip", render); } else { if (!route.done) ui.enter = true; render(); } route.done = true; }

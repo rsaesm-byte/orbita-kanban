@@ -386,3 +386,35 @@ html:root .upd-bar .btn.main { background: #fff !important; color: #17304a !impo
 .man-pages #man-nav a.man-sp { border-left: 3px solid var(--pc); margin-bottom: 3px; background: color-mix(in oklab, var(--pc) 7%, transparent); }
 .man-pages #man-nav a.man-sp:hover { background: color-mix(in oklab, var(--pc) 18%, transparent); color: color-mix(in oklab, var(--pc) 70%, var(--ink)); }
 .man-pages #man-nav a.man-sp em { opacity: 1; font-size: 13px; }
+/* ===== Quadro na vertical (celular) ===== */
+.bv-or, .bv-tg, .bv-bg { display: none; }
+@media (max-width: 720px), (pointer: coarse) and (max-width: 1000px) {
+  .colnav .bv-or { display: inline-flex; background: color-mix(in oklab, var(--accent) 14%, var(--surface)); color: var(--accent); border-color: color-mix(in oklab, var(--accent) 40%, var(--line)); font-weight: 700; }
+  .colnav .bv-or::before { display: none; }
+  body.bvert main { scroll-snap-type: none !important; overflow-x: hidden; }
+  body.bvert .board { width: auto; padding: 4px 10px 24px; }
+  body.bvert .stage { flex-direction: column; align-items: stretch; gap: 14px; }
+  body.bvert .col { width: auto; max-width: none; scroll-snap-align: none; scroll-snap-stop: normal; animation: bvIn .4s cubic-bezier(.2, 1, .3, 1) both; animation-delay: calc(var(--i) * 50ms); }
+  @keyframes bvIn { from { opacity: 0; transform: translateY(18px); } }
+  body.bvert .col-h { position: sticky; top: 0; z-index: 4; background: inherit; border-radius: 20px 20px 0 0; background: color-mix(in oklab, var(--bg2) 92%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  body.bvert .col { overflow: visible; }
+  body.bvert .bv-tg { display: grid; place-items: center; width: 30px; height: 30px; margin-right: -2px; border: 0; border-radius: 10px; background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--ink2); font-size: 14px; transition: transform .25s cubic-bezier(.2, 1.4, .3, 1), background .2s; }
+  body.bvert .col.vcoll .bv-tg { transform: rotate(-90deg); }
+  body.bvert .col.vcoll .col-list, body.bvert .col.vcoll .quick { display: none; }
+  body.bvert .col.vcoll .col-h { border-radius: 20px; padding-bottom: 12px; }
+  body.bvert .col-add { width: auto; padding: 14px; }
+  body.bvert .col-grip { display: none; }
+  /* deslizar o card */
+  body.bvert .card { position: relative; touch-action: pan-y; }
+  body.bvert .card .card-in { position: relative; left: var(--sx, 0px); z-index: 1; }
+  body.bvert .card.bv-back .card-in { transition: left .3s cubic-bezier(.2, 1.4, .3, 1); }
+  body.bvert .card.bv-go .card-in { transition: left .22s ease-in, opacity .22s; opacity: 0; }
+  body.bvert .bv-bg { position: absolute; inset: 0; z-index: 0; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; border-radius: 18px; color: #fff; font-size: 13.5px; opacity: 0; transition: opacity .15s, background .2s; }
+  body.bvert .card.bv-sw .bv-bg { opacity: calc(.3 + var(--sp, 0) * .7); }
+  body.bvert .card.bv-r .bv-bg { background: linear-gradient(90deg, #3b82f6, #6366f1); } body.bvert .card.bv-l .bv-bg { background: linear-gradient(270deg, #f59e0b, #f97316); }
+  body.bvert .card.bv-r .bv-bg .l, body.bvert .card.bv-l .bv-bg .r { visibility: hidden; }
+  body.bvert .card.bv-arm.bv-r .bv-bg { background: linear-gradient(90deg, #16a34a, #22c55e); } body.bvert .card.bv-arm.bv-l .bv-bg { background: linear-gradient(270deg, #8b5cf6, #ec4899); }
+  body.bvert .bv-bg span { display: inline-flex; gap: 6px; align-items: center; transform: scale(calc(.85 + var(--sp, 0) * .2)); }
+  body.bvert .card.bv-arm .bv-bg span { animation: foPop .3s cubic-bezier(.2, 1.6, .3, 1); }
+}
+@media (prefers-reduced-motion: reduce) { body.bvert .col { animation: none; } }
