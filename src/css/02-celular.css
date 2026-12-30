@@ -565,3 +565,7 @@ html:root .card .face.back a { color: #c4b8ff; }
   html:root .card.flk:not(.ghost) .card-in { transition: transform .5s cubic-bezier(.2, .8, .2, 1) !important; transform-style: preserve-3d !important; }
   .card.flipped .face.back { max-height: none; }
 }
+@media (max-width: 720px), (pointer: coarse) and (max-width: 1000px) {
+  html:root .card.flk-pre:not(.ghost):not(.flipped) .card-in { transform: rotateX(calc(var(--flkp, 0) * 14deg)) !important; transition: transform .08s !important; }
+  html:root .card.flk-pre.flipped:not(.ghost) .card-in { transform: rotateY(180deg) rotateX(calc(var(--flkp, 0) * -14deg)) !important; transition: transform .08s !important; }
+}
