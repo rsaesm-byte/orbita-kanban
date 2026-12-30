@@ -532,18 +532,28 @@ body.bvert .col.er-gone { width: auto !important; height: 0; max-height: 0; marg
 /* quadro vertical: virar o cartão continua funcionando (só o giro, sem o deslocamento 3D) */
 body.bvert .card:not(.ghost) { perspective: 1000px !important; }
 body.bvert .card:not(.ghost) .card-in { transform-style: preserve-3d !important; transform: rotateY(var(--flip, 0deg)) !important; transition: transform .45s cubic-bezier(.2, .8, .2, 1) !important; }
-/* ===== verso do cartão com outra cor: dá para saber na hora se é a frente ou o verso ===== */
+/* ===== verso do cartão: “lado noturno” — fundo índigo profundo com brilho, texto claro, borda na cor da prioridade ===== */
 html:root .card .face.back {
-  --bk: color-mix(in oklab, var(--pc, var(--accent)) 55%, #6d5bd0);
+  --bk: #8b7bff; color: #eceaff;
   background:
-    linear-gradient(160deg, color-mix(in oklab, var(--bk) 24%, var(--surface)), color-mix(in oklab, var(--bk) 11%, var(--surface))) !important;
-  border-color: color-mix(in oklab, var(--bk) 45%, var(--line)) !important;
-  border-left-color: var(--pc, var(--bk)) !important;
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--bk) 12%, transparent), 0 6px 14px -8px rgb(var(--shadow) / .35);
+    radial-gradient(120% 80% at 100% 0%, rgb(139 123 255 / .38), transparent 55%),
+    radial-gradient(90% 70% at 0% 100%, color-mix(in oklab, var(--pc, #8b7bff) 35%, transparent), transparent 60%),
+    linear-gradient(155deg, #2a2156 0%, #1d1840 55%, #15122e 100%) !important;
+  border-color: rgb(160 145 255 / .35) !important; border-left-color: var(--pc, var(--bk)) !important;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / .12), 0 10px 22px -10px rgb(20 10 60 / .6) !important;
+  overflow: hidden;
 }
-html:root .card .face.back::before { content: ""; position: absolute; right: 0; top: 0; width: 16px; height: 16px; border-radius: 0 10px 0 6px; background: linear-gradient(225deg, var(--bg, #fff) 50%, color-mix(in oklab, var(--bk) 45%, var(--surface)) 50%); box-shadow: -1px 1px 2px rgb(0 0 0 / .12); pointer-events: none; }
-html:root .card .face.back .c-top .lbl { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: color-mix(in oklab, var(--bk) 22%, transparent); color: color-mix(in oklab, var(--bk) 75%, var(--ink)); font-weight: 800; letter-spacing: .06em; }
-html:root .card .face.back .c-top .lbl::before { content: "↺ VERSO ·"; font-size: .92em; opacity: .75; }
-html:root .card .face.back .c-top .icon-btn { color: color-mix(in oklab, var(--bk) 80%, var(--ink)); }
-html:root .card .face.back li, html:root .card .face.back .ck-row { border-color: color-mix(in oklab, var(--bk) 22%, var(--line)); }
-html:root .card .face.back input[type="checkbox"] { accent-color: var(--bk); }
+html:root .card .face.back::before { content: ""; position: absolute; right: 0; top: 0; width: 18px; height: 18px; border-radius: 0 10px 0 7px; background: linear-gradient(225deg, var(--bg2, #e9e9f2) 50%, #4b3f99 50%); box-shadow: -1px 1px 3px rgb(0 0 0 / .35); pointer-events: none; z-index: 2; }
+html:root .card .face.back::after { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 1; background: linear-gradient(115deg, transparent 30%, rgb(255 255 255 / .16) 45%, transparent 60%) no-repeat; background-size: 250% 100%; background-position: 150% 0; }
+html:root .card.flipped .face.back::after { animation: bkShine 1.1s .25s ease-out both; }
+@keyframes bkShine { to { background-position: -60% 0; } }
+html:root .card .face.back .c-top .lbl { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; border-radius: 999px; background: rgb(139 123 255 / .22); color: #d6d0ff; font-weight: 800; letter-spacing: .07em; box-shadow: inset 0 0 0 1px rgb(160 145 255 / .35); }
+html:root .card .face.back .c-top .lbl::before { content: "☾ VERSO ·"; opacity: .8; }
+html:root .card .face.back .icon-btn { color: #d6d0ff !important; }
+html:root .card .face.back :is(p, li, span, label, small, .meta, div) { color: inherit; }
+html:root .card .face.back :is(.meta, small) { color: rgb(220 215 255 / .72) !important; }
+html:root .card .face.back li, html:root .card .face.back .ck-row { border-color: rgb(160 145 255 / .2) !important; }
+html:root .card .face.back input[type="checkbox"] { accent-color: #a594ff; }
+html:root .card .face.back :is(.btn, button.chip) { background: rgb(255 255 255 / .1) !important; color: #eceaff !important; border-color: rgb(255 255 255 / .2) !important; }
+html:root .card .face.back :is(.btn, button.chip):hover { background: rgb(139 123 255 / .3) !important; }
+html:root .card .face.back a { color: #c4b8ff; }
