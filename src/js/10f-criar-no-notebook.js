@@ -117,58 +117,79 @@ function nbEmptyHere() {
 /* ===================== Roda rápida de criar (estilo roda de armas) =====================
    Alt+Q: segure, aponte com o mouse e solte para escolher — ou toque rápido para deixar aberta.
    Roda do mouse / setas giram a seleção · clique ou Enter escolhe · Esc fecha. */
-const NBR = { open: false, idx: 0 };
+/* ===== Motor da roda rápida (estilo roda de armas): usado pelo Notebook, pelos cards e pelos quadros ===== */
+const RW = { open: false, idx: 0 };
+function radOpen(cfg) {
+  const again = RW.open && $("#nbrad"); if (again) $("#nbrad").remove();
+  RW.cfg = cfg; RW.items = cfg.items.slice(0, 10); RW.open = true; RW.hold = !!cfg.hold; RW.t0 = Date.now(); RW.rot = undefined; RW.busy = false;
+  RW.idx = cfg.idx != null && cfg.idx >= 0 ? cfg.idx : Math.max(0, RW.items.findIndex(x => x.ok !== false));
+  const n = RW.items.length, step = 360 / n, R1 = 182, R0 = 74, gap = n > 8 ? 1.1 : 1.6, icz = n > 8 ? 24 : n > 6 ? 30 : 34;
+  const secs = RW.items.map((it, i) => { const ok = it.ok !== false, a0 = -90 + i * step - step / 2 + gap, a1 = -90 + i * step + step / 2 - gap, mid = (-90 + i * step) * Math.PI / 180, cr = (R0 + R1) / 2 + 4;
+    const nm = String(it.n).length > 15 ? String(it.n).slice(0, 14) + "…" : it.n;
+    return `<g class="nbr-sec${ok ? "" : " off"}${it.cur ? " cur" : ""}" data-i="${i}" style="--k:${i};--dx:${(Math.cos(mid) * 10).toFixed(1)}px;--dy:${(Math.sin(mid) * 10).toFixed(1)}px${it.hue != null ? `;--sh:${it.hue}` : ""}${it.col ? `;--sc:${it.col}` : ""}"><path class="nbr-p" d="${nbwPath(a0, a1, R0, R1)}"/><g transform="translate(${(Math.cos(mid) * cr).toFixed(1)} ${(Math.sin(mid) * cr).toFixed(1)})"><text class="nbr-ic" style="font-size:${icz}px" text-anchor="middle" dominant-baseline="central" y="-9">${it.ic}</text><text class="nbr-nm" text-anchor="middle" y="22">${esc(nm)}</text>${ok ? it.cur ? `<text class="nbr-lk nbr-curk" text-anchor="middle" y="-34">● atual</text>` : it.sub ? `<text class="nbr-lk" text-anchor="middle" y="38">›</text>` : "" : `<text class="nbr-lk" text-anchor="middle" y="-30">🔒</text>`}</g></g>`; }).join("");
+  const ov = document.createElement("div"); ov.id = "nbrad"; ov.className = "nbrad" + (again ? " in nbr-swap" : ""); ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", cfg.label || "Roda rápida");
+  ov.innerHTML = `${cfg.title ? `<div class="nbr-title">${cfg.back ? `<button class="nbr-back" type="button">‹ Voltar</button>` : ""}<span>${cfg.title}</span></div>` : ""}<div class="nbr-win"><svg class="nbr-svg" viewBox="-200 -200 400 400" aria-hidden="true"><circle r="196" class="nbr-bg"/><circle r="190" class="nbr-ring"/>${secs}<path class="nbr-ind" id="nbr-ind" d="${nbwPath(-90 - step / 2 + gap, -90 + step / 2 - gap, R1 + 5, R1 + 11)}"/><circle r="${R0 - 6}" class="nbr-hub"/><circle r="${R0 - 14}" class="nbr-hubr"/></svg>
+    <div class="nbr-center" id="nbr-center"></div></div><div class="nbr-tip">Roda do mouse ou setas giram · aponte com o mouse · clique ou Enter escolhe · 1–${Math.min(n, 9)}${cfg.back ? " · Backspace volta" : ""} · Esc fecha${RW.hold ? ` · solte ${cfg.holdName || "a tecla"} para escolher` : ""}</div>`;
+  document.body.appendChild(ov); if (!again) requestAnimationFrame(() => ov.classList.add("in")); RW.step = step; radSel(RW.idx, true);
+  const win = $(".nbr-win", ov);
+  ov.addEventListener("pointermove", e => { if (e.pointerType === "touch" && !e.buttons) return; const r = win.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2, dist = Math.hypot(dx, dy) / (r.width / 400); if (dist < 50 || dist > 260) return; let a = Math.atan2(dy, dx) * 180 / Math.PI + 90; a = ((a % 360) + 360) % 360; const i = Math.round(a / step) % n; if (i !== RW.idx) radSel(i); });
+  ov.addEventListener("click", e => { if (e.target.closest(".nbr-back")) return radBack(); if (!e.target.closest(".nbr-win")) return e.target.closest(".nbr-title") ? null : radClose(); const g = e.target.closest(".nbr-sec"); if (g) { radSel(+g.dataset.i); radPick(); } else if (e.target.closest(".nbr-center")) cfg.back ? radBack() : radPick(); });
+  ov.addEventListener("contextmenu", e => { e.preventDefault(); cfg.back ? radBack() : radClose(); });
+  ov.addEventListener("wheel", e => { e.preventDefault(); RW.wacc = (RW.wacc || 0) + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY); if (Math.abs(RW.wacc) >= 40) { radSel((RW.idx + Math.sign(RW.wacc) + n) % n); RW.wacc = 0; } }, { passive: false });
+}
+function radSel(i, first) {
+  const it = RW.items[i]; if (!it) return; const prev = RW.idx; RW.idx = i; const ov = $("#nbrad"); if (!ov) return;
+  /* o indicador gira pelo caminho mais curto */
+  let cur = RW.rot ?? 0, want = i * RW.step, d = ((want - cur) % 360 + 540) % 360 - 180; RW.rot = cur + d; $("#nbr-ind").style.transform = `rotate(${RW.rot}deg)`;
+  $$(".nbr-sec", ov).forEach(g => g.classList.toggle("on", +g.dataset.i === i));
+  const ok = it.ok !== false;
+  $("#nbr-center").innerHTML = `<div class="nbr-cin${first ? "" : " sw"}"><span class="nbr-cic"${it.col ? ` style="color:${it.col}"` : ""}>${it.ic}</span><b>${esc(it.n)}</b><small>${it.d || ""}</small>${ok ? it.cur ? `<em class="nbr-cur">É o atual</em>` : "" : `<em>Não dá aqui</em>`}</div>`;
+  if (!first && prev !== i && typeof haptic === "function") haptic(4);
+}
+function radClose() { const ov = $("#nbrad"); RW.open = false; RW.hold = false; if (!ov) return; ov.removeAttribute("id"); ov.classList.remove("in"); ov.classList.add("out"); setTimeout(() => ov.remove(), 200); }
+function radBack() { const b = RW.cfg && RW.cfg.back; if (b) b(); }
+function radPick() {
+  const it = RW.items[RW.idx]; if (!it || RW.busy) return; const g = $(`.nbr-sec[data-i="${RW.idx}"]`);
+  if (it.ok === false) { if (g) { g.classList.remove("shake"); void g.getBBox(); g.classList.add("shake"); } return toast(String(it.d || "Não dá aqui").replace(/<[^>]+>/g, "")); }
+  if (it.sub) { RW.hold = false; return radOpen(it.sub()); }
+  if (it.cur && !it.allowCur) { RW.busy = true; if (g) g.classList.add("go"); return setTimeout(radClose, 160); }
+  RW.busy = true; if (g) g.classList.add("go"); setTimeout(() => { radClose(); it.fn && it.fn(); }, 170);
+}
+document.addEventListener("keydown", e => {
+  if (!RW.open || !$("#nbrad")) return; const n = RW.items.length; e.stopPropagation();
+  if (e.key === "Escape") { e.preventDefault(); return radClose(); }
+  if (e.key === "Backspace") { e.preventDefault(); return RW.cfg.back ? radBack() : radClose(); }
+  if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); return radSel((RW.idx + 1) % n); }
+  if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); return radSel((RW.idx - 1 + n) % n); }
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); return radPick(); }
+  if (/^[1-9]$/.test(e.key) && +e.key <= n) { e.preventDefault(); radSel(+e.key - 1); return radPick(); }
+  if (e.key === "0" && n === 10) { e.preventDefault(); radSel(9); return radPick(); }
+  if (!e.repeat && !["Alt", "Shift", "Control", "Meta"].includes(e.key) && e.code !== RW.cfg.holdCode) e.preventDefault();
+}, true);
+document.addEventListener("keyup", e => { if (!RW.open || !RW.hold) return; if (e.code === RW.cfg.holdCode || e.key === "Alt") { RW.hold = false; if (Date.now() - RW.t0 > 280) radPick(); } }, true);
+
+/* ----- Roda de criar do Notebook ----- */
 function nbrItems() {
   const o = nbcOpts(), by = t => o.find(x => x.t === t), T = NBC.T, b = nbBook(T.nb), s = T.sec ? nbSecById(T.sec) : null;
+  const go = (t, fn) => () => { const X = { ...T }; fn(X, t); };
+  const mk = (X, t) => { nbCreateOpen({ type: t, nb: X.nb, sec: X.sec }); NBC.direct = true; nbcRender(); };
   return [
-    { t: "page", ic: "📄", n: "Página", ok: by("page").ok, d: by("page").desc }, { t: "sub", ic: "↳", n: "Subpágina", ok: by("sub").ok, d: by("sub").desc },
-    { t: "sec", ic: "🗂️", n: "Seção", ok: by("sec").ok, d: by("sec").desc }, { t: "div", ic: "📁", n: by("div").title, ok: by("div").ok, d: by("div").desc },
-    { t: "book", ic: "📓", n: "Caderno", ok: true, d: by("book").desc }, { t: "daily", ic: "📔", n: "Diário de hoje", ok: true, d: "Abre (ou cria) a página de hoje no Diário" },
-    { t: "more", ic: "✨", n: "Mais opções", ok: true, d: `Painel completo, com o lugar <b>${esc(s ? s.name : b ? b.name : "")}</b> para trocar` }
+    { t: "page", ic: "📄", n: "Página", ok: by("page").ok, d: by("page").desc, fn: go("page", X => { nbNew("blank", { nb: X.nb, sec: X.sec || "" }); toast("📄 Página nova: escreva o título"); }) },
+    { t: "sub", ic: "↳", n: "Subpágina", ok: by("sub").ok, d: by("sub").desc, fn: go("sub", mk) },
+    { t: "sec", ic: "🗂️", n: "Seção", ok: by("sec").ok, d: by("sec").desc, fn: go("sec", mk) },
+    { t: "div", ic: "📁", n: by("div").title, ok: by("div").ok, d: by("div").desc, fn: go("div", mk) },
+    { t: "book", ic: "📓", n: "Caderno", ok: true, d: by("book").desc, fn: go("book", mk) },
+    { t: "daily", ic: "📔", n: "Diário de hoje", ok: true, d: "Abre (ou cria) a página de hoje no Diário", fn: () => nbDaily() },
+    { t: "more", ic: "✨", n: "Mais opções", ok: true, d: `Painel completo, com o lugar <b>${esc(s ? s.name : b ? b.name : "")}</b> para trocar`, fn: go("more", X => nbCreateOpen({ nb: X.nb, sec: X.sec })) }
   ];
 }
 function nbRadOpen(hold) {
-  if (NBR.open) return; if (ui.view !== "notas") location.hash = "#notas";
-  NBC.T = nbcTarget({}); NBR.items = nbrItems(); NBR.idx = Math.max(0, NBR.items.findIndex(x => x.ok)); NBR.open = true; NBR.hold = !!hold; NBR.t0 = Date.now();
-  const n = NBR.items.length, step = 360 / n, R1 = 182, R0 = 74, gap = 1.6;
-  const secs = NBR.items.map((it, i) => { const a0 = -90 + i * step - step / 2 + gap, a1 = -90 + i * step + step / 2 - gap, mid = (-90 + i * step) * Math.PI / 180, cr = (R0 + R1) / 2 + 4;
-    return `<g class="nbr-sec${it.ok ? "" : " off"}" data-i="${i}" style="--k:${i};--dx:${(Math.cos(mid) * 10).toFixed(1)}px;--dy:${(Math.sin(mid) * 10).toFixed(1)}px"><path class="nbr-p" d="${nbwPath(a0, a1, R0, R1)}"/><g transform="translate(${(Math.cos(mid) * cr).toFixed(1)} ${(Math.sin(mid) * cr).toFixed(1)})"><text class="nbr-ic" text-anchor="middle" dominant-baseline="central" y="-9">${it.ic}</text><text class="nbr-nm" text-anchor="middle" y="22">${esc(it.n)}</text>${it.ok ? "" : `<text class="nbr-lk" text-anchor="middle" y="-30">🔒</text>`}</g></g>`; }).join("");
-  const ov = document.createElement("div"); ov.id = "nbrad"; ov.className = "nbrad"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Roda rápida de criar");
-  ov.innerHTML = `<div class="nbr-win"><svg class="nbr-svg" viewBox="-200 -200 400 400" aria-hidden="true"><circle r="196" class="nbr-bg"/><circle r="190" class="nbr-ring"/>${secs}<path class="nbr-ind" id="nbr-ind" d="${nbwPath(-90 - step / 2 + gap, -90 + step / 2 - gap, R1 + 5, R1 + 11)}"/><circle r="${R0 - 6}" class="nbr-hub"/><circle r="${R0 - 14}" class="nbr-hubr"/></svg>
-    <div class="nbr-center" id="nbr-center"></div></div><div class="nbr-tip">Roda do mouse ou setas giram · aponte com o mouse · clique ou Enter escolhe · 1–7 · Esc fecha${hold ? " · solte Alt+Q para escolher" : ""}</div>`;
-  document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add("in")); NBR.step = step; nbrSel(NBR.idx, true);
-  const win = $(".nbr-win", ov);
-  ov.addEventListener("pointermove", e => { const r = win.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2, dx = e.clientX - cx, dy = e.clientY - cy, dist = Math.hypot(dx, dy) / (r.width / 400); if (dist < 50 || dist > 260) return; let a = Math.atan2(dy, dx) * 180 / Math.PI + 90; a = ((a % 360) + 360) % 360; const i = Math.round(a / step) % n; if (i !== NBR.idx) nbrSel(i); });
-  ov.addEventListener("click", e => { if (!e.target.closest(".nbr-win")) return nbrClose(); const g = e.target.closest(".nbr-sec"); if (g) { nbrSel(+g.dataset.i); nbrPick(); } else if (e.target.closest(".nbr-center")) nbrPick(); });
-  ov.addEventListener("wheel", e => { e.preventDefault(); NBR.wacc = (NBR.wacc || 0) + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY); if (Math.abs(NBR.wacc) >= 40) { nbrSel((NBR.idx + Math.sign(NBR.wacc) + n) % n); NBR.wacc = 0; } }, { passive: false });
-}
-function nbrSel(i, first) {
-  const it = NBR.items[i]; if (!it) return; const prev = NBR.idx; NBR.idx = i; const ov = $("#nbrad"); if (!ov) return;
-  /* o indicador gira pelo caminho mais curto */
-  let cur = NBR.rot ?? 0, want = i * NBR.step, d = ((want - cur) % 360 + 540) % 360 - 180; NBR.rot = cur + d; $("#nbr-ind").style.transform = `rotate(${NBR.rot}deg)`;
-  $$(".nbr-sec", ov).forEach(g => g.classList.toggle("on", +g.dataset.i === i));
-  $("#nbr-center").innerHTML = `<div class="nbr-cin${first ? "" : " sw"}"><span class="nbr-cic">${it.ic}</span><b>${esc(it.n)}</b><small>${it.d}</small>${it.ok ? "" : `<em>Não dá aqui</em>`}</div>`;
-  if (!first && prev !== i && typeof haptic === "function") haptic(4);
-}
-function nbrClose() { const ov = $("#nbrad"); NBR.open = false; if (!ov) return; ov.classList.remove("in"); ov.classList.add("out"); setTimeout(() => ov.remove(), 200); }
-function nbrPick() {
-  const it = NBR.items[NBR.idx]; if (!it) return; if (!it.ok) { const g = $(`.nbr-sec[data-i="${NBR.idx}"]`); if (g) { g.classList.remove("shake"); void g.getBBox(); g.classList.add("shake"); } return toast(String(it.d).replace(/<[^>]+>/g, "")); }
-  const g = $(`.nbr-sec[data-i="${NBR.idx}"]`); if (g) g.classList.add("go"); const T = { ...NBC.T };
-  setTimeout(() => { nbrClose();
-    if (it.t === "page") { nbNew("blank", { nb: T.nb, sec: T.sec || "" }); toast("📄 Página nova: escreva o título"); }
-    else if (it.t === "daily") nbDaily();
-    else if (it.t === "more") nbCreateOpen({ nb: T.nb, sec: T.sec });
-    else { nbCreateOpen({ type: it.t, nb: T.nb, sec: T.sec }); NBC.direct = true; nbcRender(); }
-  }, 170);
+  if (RW.open) return; if (ui.view !== "notas") location.hash = "#notas";
+  NBC.T = nbcTarget({}); radOpen({ items: nbrItems(), hold, holdCode: hold === "w" ? "KeyW" : "KeyQ", holdName: hold === "w" ? "Alt+W" : "Alt+Q", label: "Roda rápida de criar" });
 }
 acts.nbRad = () => nbRadOpen(false);
+/* Alt+Q só abre a roda de criar no Notebook (fora dele continua sendo “novo quadro”) */
 document.addEventListener("keydown", e => {
-  if (e.altKey && !e.ctrlKey && !e.metaKey && e.code === "KeyQ") { e.preventDefault(); e.stopPropagation(); if (!NBR.open) nbRadOpen(true); return; }
-  if (!NBR.open || !$("#nbrad")) return; const n = NBR.items.length; e.stopPropagation();
-  if (e.key === "Escape") { e.preventDefault(); return nbrClose(); }
-  if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); return nbrSel((NBR.idx + 1) % n); }
-  if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); return nbrSel((NBR.idx - 1 + n) % n); }
-  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); return nbrPick(); }
-  if (/^[1-7]$/.test(e.key) && +e.key <= n) { e.preventDefault(); nbrSel(+e.key - 1); return nbrPick(); }
+  if (RW.open || !e.altKey || e.ctrlKey || e.metaKey || e.code !== "KeyQ" || ui.view !== "notas") return;
+  e.preventDefault(); e.stopPropagation(); nbRadOpen(true);
 }, true);
-document.addEventListener("keyup", e => { if (!NBR.open || !NBR.hold) return; if (e.code === "KeyQ" || e.key === "Alt") { NBR.hold = false; if (Date.now() - NBR.t0 > 280) nbrPick(); } }, true);
