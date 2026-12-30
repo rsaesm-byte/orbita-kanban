@@ -532,3 +532,19 @@ body.bvert .col.er-gone { width: auto !important; height: 0; max-height: 0; marg
 /* quadro vertical: virar o cartão continua funcionando (só o giro, sem o deslocamento 3D) */
 body.bvert .card:not(.ghost) { perspective: 1000px !important; }
 body.bvert .card:not(.ghost) .card-in { transform-style: preserve-3d !important; transform: rotateY(var(--flip, 0deg)) !important; transition: transform .45s cubic-bezier(.2, .8, .2, 1) !important; }
+/* ===== verso do cartão com outra cor: dá para saber na hora se é a frente ou o verso ===== */
+html:root .card .face.back {
+  --bk: color-mix(in oklab, var(--pc, var(--accent)) 55%, #6d5bd0);
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--bk) 28%, transparent) 1px, transparent 1.6px) 0 0 / 12px 12px,
+    linear-gradient(160deg, color-mix(in oklab, var(--bk) 24%, var(--surface)), color-mix(in oklab, var(--bk) 11%, var(--surface))) !important;
+  border-color: color-mix(in oklab, var(--bk) 45%, var(--line)) !important;
+  border-left-color: var(--pc, var(--bk)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--bk) 12%, transparent), 0 6px 14px -8px rgb(var(--shadow) / .35);
+}
+html:root .card .face.back::before { content: ""; position: absolute; right: 0; top: 0; width: 16px; height: 16px; border-radius: 0 10px 0 6px; background: linear-gradient(225deg, var(--bg, #fff) 50%, color-mix(in oklab, var(--bk) 45%, var(--surface)) 50%); box-shadow: -1px 1px 2px rgb(0 0 0 / .12); pointer-events: none; }
+html:root .card .face.back .c-top .lbl { display: inline-flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: color-mix(in oklab, var(--bk) 22%, transparent); color: color-mix(in oklab, var(--bk) 75%, var(--ink)); font-weight: 800; letter-spacing: .06em; }
+html:root .card .face.back .c-top .lbl::before { content: "↺ VERSO ·"; font-size: .92em; opacity: .75; }
+html:root .card .face.back .c-top .icon-btn { color: color-mix(in oklab, var(--bk) 80%, var(--ink)); }
+html:root .card .face.back li, html:root .card .face.back .ck-row { border-color: color-mix(in oklab, var(--bk) 22%, var(--line)); }
+html:root .card .face.back input[type="checkbox"] { accent-color: var(--bk); }
