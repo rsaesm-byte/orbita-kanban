@@ -29,9 +29,9 @@ function nbMdVE(src) {
     }
     if (LI.test(ln)) {
       const its = []; let p = -1;
-      while (i < L.length && (m = L[i].match(LI))) { let lv = Math.floor(m[1].replace(/\t/g, "  ").length / 2); lv = Math.min(lv, p + 1); p = lv; its.push({ lv, ty: m[3] !== undefined ? "chk" : /\d/.test(m[2]) ? "ol" : "ul", ck: !!m[3] && m[3] !== " ", h: I(m[4]) }); i++; }
-      let h = ""; const st = [], op = t => { h += t === "ol" ? "<ol>" : t === "chk" ? '<ul class="nb-chk">' : "<ul>"; st.push(t); }, cl = () => { h += "</li>" + (st.pop() === "ol" ? "</ol>" : "</ul>"); };
-      its.forEach((it, k) => { if (!k || it.lv > st.length - 1) op(it.ty); else { while (st.length - 1 > it.lv) cl(); if (st[st.length - 1] !== it.ty) { cl(); op(it.ty); } else h += "</li>"; }
+      while (i < L.length && (m = L[i].match(LI))) { let lv = Math.floor(m[1].replace(/\t/g, "  ").length / 2); lv = Math.min(lv, p + 1); p = lv; const tk = m[3] === undefined && m[4].match(NBL_TK); its.push({ lv, ty: m[3] !== undefined ? "chk" : /\d/.test(m[2]) ? "ol" : "ul", ck: !!m[3] && m[3] !== " ", ls: tk ? tk[1] : "", h: I(tk ? m[4].slice(tk[0].length) : m[4]) }); i++; }
+      let h = ""; const st = [], op = (t, ls) => { const c = ls && nblOk(ls, t === "ol") ? ` class="nbl-${ls}"` : ""; h += t === "ol" ? `<ol${c}>` : t === "chk" ? '<ul class="nb-chk">' : `<ul${c}>`; st.push(t); }, cl = () => { h += "</li>" + (st.pop() === "ol" ? "</ol>" : "</ul>"); };
+      its.forEach((it, k) => { if (!k || it.lv > st.length - 1) op(it.ty, it.ls); else { while (st.length - 1 > it.lv) cl(); if (st[st.length - 1] !== it.ty || it.ls) { cl(); op(it.ty, it.ls); } else h += "</li>"; }
         h += `<li${it.ty === "chk" ? ` data-ck="${it.ck ? 1 : 0}"` : ""}>${it.h || "<br>"}`; });
       while (st.length) cl(); put(h); continue;
     }
@@ -86,10 +86,11 @@ function nbHtmlMd(root) {
   const add = (s, p) => B.push({ s, p });
   const list = (el, lv, chk, out) => {
     const isC = el.classList.contains("nb-chk") || (chk && el.tagName === "UL" && !el.classList.length), ord = el.tagName === "OL"; let k = +(el.getAttribute("start") || 1) || 1;
+    let tk = !isC && nblOf(el); tk = tk ? `[lista=${tk}] ` : "";
     [...el.children].forEach(ch => {
       if (/^(UL|OL)$/.test(ch.tagName)) return list(ch, lv + 1, isC, out); if (ch.tagName !== "LI") return;
       const sub = [], parts = []; ch.childNodes.forEach(x => (x.nodeType === 1 && /^(UL|OL)$/.test(x.tagName) ? sub : parts).push(x));
-      out.push("  ".repeat(Math.min(lv, 6)) + (isC ? `- [${ch.dataset.ck === "1" ? "x" : " "}] ` : ord ? (k++) + ". " : "- ") + parts.map(inl).join("").replace(/\s*\n\s*/g, " ").trim());
+      out.push("  ".repeat(Math.min(lv, 6)) + (isC ? `- [${ch.dataset.ck === "1" ? "x" : " "}] ` : ord ? (k++) + ". " : "- ") + (tk ? (() => { const x = tk; tk = ""; return x; })() : "") + parts.map(inl).join("").replace(/\s*\n\s*/g, " ").trim());
       sub.forEach(x => list(x, lv + 1, isC, out));
     });
   };
@@ -283,8 +284,10 @@ function nbVeKey(e) {
   }
   if (e.key === " " && !mod && /^(P|DIV)$/.test(blk.tagName) && blk.parentElement === $("#nb-ve")) {
     const s = getSelection(); if (!s.isCollapsed) return; const r = document.createRange(); r.setStart(blk, 0); r.setEnd(s.anchorNode, s.anchorOffset); const pre = r.toString();
-    const k = { "#": "h1", "##": "h2", "###": "h3", "-": "ul", "*": "ul", "+": "ul", "1.": "ol", "1)": "ol", "[]": "todo", "[ ]": "todo", ">": "quote", "```": "pre" }[pre];
-    if (k) { e.preventDefault(); s.removeAllRanges(); s.addRange(r); document.execCommand("delete"); nbVeCmd(k); }
+    const k = { "#": "h1", "##": "h2", "###": "h3", "-": "ul", "*": "ul", "+": "ul", "1.": "ol", "[]": "todo", "[ ]": "todo", ">": "quote", "```": "pre" }[pre];
+    const ls = { "a.": "a", "A.": "A", "a)": "a", "i.": "i", "I.": "I", "1)": "par", "1.1": "h", "1.a": "ha", ">>": "seta", "--": "traco" }[pre];
+    if (ls) { e.preventDefault(); s.removeAllRanges(); s.addRange(r); document.execCommand("delete"); nbVeCmd("lst:" + ls); }
+    else if (k) { e.preventDefault(); s.removeAllRanges(); s.addRange(r); document.execCommand("delete"); nbVeCmd(k); }
   }
 }
 function nbVeClick(e) {

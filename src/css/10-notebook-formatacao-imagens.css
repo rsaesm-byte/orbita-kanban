@@ -359,3 +359,30 @@ button.nb-wbtn.sm { border: 1px solid var(--line); background: var(--surface2); 
 @keyframes nbrSwap { from { transform: scale(.82) rotate(-25deg); opacity: .3; } }
 .ctx-rw, .bm-rw { display: flex !important; align-items: center; gap: 8px; width: 100%; font-weight: 700; }
 .ctx-rw kbd, .bm-rw kbd { margin-left: auto; font-size: 10px; opacity: .65; border: 1px solid currentColor; border-radius: 4px; padding: 0 4px; }
+/* ===== estilos de lista ===== */
+.nb-b { width: auto; min-width: 1.4em; white-space: nowrap; font-variant-numeric: tabular-nums; }
+ul.nbl-circulo { list-style-type: circle; } ul.nbl-quadrado { list-style-type: square; }
+ul.nbl-traco { list-style-type: "–  "; } ul.nbl-seta { list-style-type: "➤  "; } ul.nbl-flecha { list-style-type: "→  "; } ul.nbl-check { list-style-type: "✓  "; } ul.nbl-estrela { list-style-type: "★  "; } ul.nbl-losango { list-style-type: "◆  "; }
+ul[class*="nbl-"] > li::marker { color: var(--accent); }
+ol.nbl-A { list-style-type: upper-alpha; } ol.nbl-a { list-style-type: lower-alpha; } ol.nbl-I { list-style-type: upper-roman; } ol.nbl-i { list-style-type: lower-roman; }
+ol.nbl-multi { list-style-type: decimal; } ol.nbl-multi ol { list-style-type: lower-alpha; } ol.nbl-multi ol ol { list-style-type: lower-roman; }
+ol.nbl-par, ol.nbl-h, ol.nbl-h ol, ol.nbl-ha, ol.nbl-ha ol { list-style: none; }
+ol.nbl-par > li, ol.nbl-h > li, ol.nbl-h ol > li, ol.nbl-ha > li, ol.nbl-ha ol > li { position: relative; }
+ol.nbl-par > li::before, ol.nbl-h > li::before, ol.nbl-h ol > li::before, ol.nbl-ha > li::before, ol.nbl-ha ol > li::before { position: absolute; right: calc(100% + .45em); white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--ink2, inherit); }
+ol.nbl-par { counter-reset: nblp; } ol.nbl-par > li { counter-increment: nblp; } ol.nbl-par > li::before { content: counter(nblp) ")"; }
+ol.nbl-h, ol.nbl-h ol { counter-reset: nblh; } ol.nbl-h > li, ol.nbl-h ol > li { counter-increment: nblh; } ol.nbl-h > li::before { content: counter(nblh) "."; } ol.nbl-h ol > li::before { content: counters(nblh, "."); }
+ol.nbl-ha { counter-reset: nbA; } ol.nbl-ha > li { counter-increment: nbA; } ol.nbl-ha > li::before { content: counter(nbA) "."; }
+ol.nbl-ha ol { counter-reset: nbB; } ol.nbl-ha ol > li { counter-increment: nbB; } ol.nbl-ha ol > li::before { content: counter(nbA) "." counter(nbB, lower-alpha); }
+ol.nbl-ha ol ol { counter-reset: nbC; } ol.nbl-ha ol ol > li { counter-increment: nbC; } ol.nbl-ha ol ol > li::before { content: counter(nbA) "." counter(nbB, lower-alpha) "." counter(nbC, lower-roman); }
+ol.nbl-h ol, ol.nbl-ha ol { padding-left: 2.6em; }
+/* galeria de tipos */
+.nbl-g { display: grid; grid-template-columns: repeat(3, minmax(92px, 1fr)); gap: 6px; padding: 2px; }
+.nbl-o { display: grid; gap: 4px; padding: 8px 8px 6px; border: 1px solid var(--line, rgb(128 128 128 / .3)); border-radius: 10px; background: var(--bg2, transparent); color: inherit; cursor: pointer; text-align: left; transition: transform .12s, border-color .12s, box-shadow .12s; }
+.nbl-o:hover { transform: translateY(-1px); border-color: var(--accent); box-shadow: 0 4px 14px rgb(0 0 0 / .14); }
+.nbl-o.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.nbl-o small { font-size: 10.5px; color: var(--ink3); line-height: 1.2; }
+.nbl-pv { display: grid; gap: 3px; }
+.nbl-pv i { display: flex; align-items: center; gap: 5px; padding-left: calc(var(--d) * 12px); font-style: normal; }
+.nbl-pv em { font-style: normal; font-size: 11px; font-weight: 700; color: var(--accent); min-width: 14px; font-variant-numeric: tabular-nums; }
+.nbl-pv span { flex: 1; height: 4px; border-radius: 3px; background: currentColor; opacity: .22; }
+@media (max-width: 720px) { .nbl-g { grid-template-columns: repeat(2, 1fr); } }

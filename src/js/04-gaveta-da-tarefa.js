@@ -280,13 +280,13 @@ function nbAlx(s) { const m = String(s).match(/^\[(centro|direita|justificar)\]\
 function nbAlTok(el) { const a = (el.style && el.style.textAlign) || el.getAttribute("align") || ""; return NB_ALR[a] ? "[" + NB_ALR[a] + "] " : ""; }
 const nbSep = s => /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(s || "") && String(s).includes("-");
 function nbMd(src) {
-  NB.codes = []; const L = String(src).replace(/\r/g, "").split("\n"), o = []; let i = 0, num = {}, m;
+  NB.codes = []; const L = String(src).replace(/\r/g, "").split("\n"), o = []; let i = 0, num = {}, sty = {}, m;
   const gap = () => { if (o.length && o[o.length - 1] !== '<div class="nb-gap"></div>') o.push('<div class="nb-gap"></div>'); };
   const callMeta = { tip: ["💡", "Dica", 150], info: ["ℹ️", "Info", 225], warn: ["⚠️", "Atenção", 75], aviso: ["⚠️", "Aviso", 75], important: ["❗", "Importante", 300], importante: ["❗", "Importante", 300], note: ["📝", "Nota", 190], nota: ["📝", "Nota", 190], danger: ["⛔", "Perigo", 25], ok: ["✅", "Ok", 150] };
   while (i < L.length) {
     const ln = L[i];
     if (/^\s*```/.test(ln)) { const buf = []; i++; while (i < L.length && !/^\s*```/.test(L[i])) buf.push(L[i++]); i++; NB.codes.push(buf.join("\n")); o.push(`<pre class="nb-code"><button type="button" class="nb-cp" data-act="nbCopy" data-i="${NB.codes.length - 1}">Copiar</button><code>${esc(buf.join("\n"))}</code></pre>`); continue; }
-    if (!ln.trim()) { gap(); i++; num = {}; continue; }
+    if (!ln.trim()) { gap(); i++; num = {}; sty = {}; continue; }
     if ((m = ln.match(/^(#{1,6})\s+(.*)$/))) { const [st, tx] = nbAlx(m[2]); o.push(`<h${m[1].length} class="nb-h"${st}>${nbInline(tx)}</h${m[1].length}>`); i++; continue; }
     if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(ln)) { o.push("<hr>"); i++; continue; }
     if ((m = ln.trim().match(/^\{\{(tarefas-hoje|concluidas-hoje)\}\}$/))) {
@@ -308,8 +308,9 @@ function nbMd(src) {
     }
     if ((m = ln.match(/^(\s*)([-*+]|\d+[.)])\s+(?:\[( |x|X)\]\s+)?(.*)$/))) {
       const lv = Math.min(Math.floor(m[1].replace(/\t/g, "  ").length / 2), 6), ord = /\d/.test(m[2]); let b = "•";
-      Object.keys(num).forEach(k => +k > lv && delete num[k]);
-      if (ord) { num[lv] = (num[lv] || 0) + 1; b = num[lv] + "."; }
+      Object.keys(num).forEach(k => +k > lv && delete num[k]); Object.keys(sty).forEach(k => +k > lv && delete sty[k]);
+      { const tk = m[4].match(NBL_TK); if (tk) { sty[lv] = { s: tk[1], o: ord }; m[4] = m[4].slice(tk[0].length); } else if (sty[lv] && sty[lv].o !== ord) delete sty[lv]; }
+      if (ord) num[lv] = (num[lv] || 0) + 1; b = nblMark(sty, num, lv, ord);
       if (m[3] !== undefined) { const on = m[3] !== " "; o.push(`<div class="nb-li nb-todo${on ? " on" : ""}" style="--lv:${lv}"><input type="checkbox" data-in="nbCk" data-ln="${i}" ${on ? "checked" : ""} aria-label="Marcar item"><span>${nbInline(m[4])}</span></div>`); }
       else o.push(`<div class="nb-li" style="--lv:${lv}"><span class="nb-b">${b}</span><span>${nbInline(m[4])}</span></div>`);
       i++; continue;
