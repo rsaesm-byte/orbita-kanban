@@ -1165,6 +1165,26 @@ html:root .upd-bar .btn.main { background: #fff !important; color: #17304a !impo
   body.bvert .card.bv-arm .bv-bg span { animation: foPop .3s cubic-bezier(.2, 1.6, .3, 1); }
 }
 @media (prefers-reduced-motion: reduce) { body.bvert .col { animation: none; } }
+/* deslizar no quadro vertical: dois níveis e folha de ações */
+@media (max-width: 720px), (pointer: coarse) and (max-width: 1000px) {
+  body.bvert .bv-bg i { font-style: normal; display: inline-flex; gap: 6px; align-items: center; } body.bvert .bv-bg i.a2 { display: none; }
+  body.bvert .card.bv-arm2 .bv-bg i.a1 { display: none; } body.bvert .card.bv-arm2 .bv-bg i.a2 { display: inline-flex; animation: foPop .3s cubic-bezier(.2, 1.6, .3, 1); }
+  body.bvert .card.bv-arm.bv-r .bv-bg { background: linear-gradient(90deg, #2563eb, #4f46e5); } body.bvert .card.bv-arm2.bv-r .bv-bg { background: linear-gradient(90deg, #16a34a, #22c55e); }
+  body.bvert .card.bv-arm.bv-l .bv-bg { background: linear-gradient(270deg, #f59e0b, #f97316); } body.bvert .card.bv-arm2.bv-l .bv-bg { background: linear-gradient(270deg, #8b5cf6, #ec4899); }
+}
+.bv-sheet { max-height: 80vh; overflow: auto; }
+.bvs-l { margin: 10px 2px 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink3); }
+.bvs-pr, .bvs-du, .bvs-ac { display: grid; gap: 6px; }
+.bvs-pr { grid-template-columns: repeat(4, 1fr); } .bvs-du { grid-template-columns: repeat(3, 1fr); } .bvs-ac { grid-template-columns: repeat(3, 1fr); }
+.bvs-pr button, .bvs-du button, .bvs-du label, .bvs-ac button { display: grid; justify-items: center; gap: 3px; padding: 10px 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2, transparent); color: var(--ink); font: 600 12px inherit; cursor: pointer; animation: foIn .3s both; animation-delay: calc(var(--i) * 22ms); transition: border-color .12s, transform .12s, background .12s; }
+.bvs-pr button:active, .bvs-du button:active, .bvs-ac button:active { transform: scale(.95); }
+.bvs-pr i { width: 14px; height: 14px; border-radius: 50%; background: var(--pc); box-shadow: 0 0 0 3px color-mix(in oklab, var(--pc) 25%, transparent); }
+.bvs-pr button.on { border-color: var(--pc); background: color-mix(in oklab, var(--pc) 14%, transparent); }
+.bvs-du small { font-size: 10px; color: var(--ink3); font-weight: 500; text-transform: capitalize; }
+.bvs-du label { position: relative; font-size: 16px; } .bvs-du label input { width: 100%; font-size: 11px; padding: 0; border: 0; background: none; color: var(--ink2); }
+.bvs-du .x { color: #e5484d; }
+.bvs-ac span { font-size: 18px; } .bvs-ac button { font-size: 11.5px; text-align: center; overflow: hidden; } .bvs-ac button:disabled { opacity: .4; }
+.bvs-ac .ok { border-color: color-mix(in oklab, #22c55e 50%, var(--line)); background: color-mix(in oklab, #22c55e 10%, transparent); }
 
 /* ===== Notebook ===== */
 body[data-view="notas"] main { overflow: hidden; }
@@ -3736,7 +3756,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261230.1832";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261230.1834";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -5379,7 +5399,7 @@ const MANUAL = () => {
     <tr><td>Roda do mouse</td><td>Com o mouse sobre as abas do topo (Quadro, Órbita, Lista…), gire a roda para trocar de tela</td></tr><tr><td>Deslizar</td><td>No celular, deslize a barra de abas para trocar de visão</td></tr></table>`,
     "");
   const more = (id, html) => { const x = S.find(s => s.id === id); if (x) x.html += html; };
-  more("mover", grid(["⇅ Quadro na vertical (celular)", "No celular, o botão <b>⇅ Vertical</b> no começo da faixa de colunas (acima do quadro) empilha as colunas uma embaixo da outra, com os cards na largura toda; <b>⇆ Horizontal</b> volta ao jeito de antes. A escolha fica salva. Na vertical: o nome da coluna fica preso no topo enquanto você rola; a setinha <b>▾</b> recolhe ou abre a coluna; tocar numa coluna da faixa rola até ela; <b>deslize o card para a direita</b> para levá-lo à próxima coluna e <b>para a esquerda</b> para a anterior (o fundo mostra o nome da coluna e fica verde/roxo quando já pode soltar). Segurar o card e arrastar continua funcionando, e a tela rola sozinha perto das bordas. Tudo tem Desfazer."]));
+  more("mover", grid(["⇅ Quadro na vertical (celular)", "No celular, o botão <b>⇅ Vertical</b> no começo da faixa de colunas (acima do quadro) empilha as colunas uma embaixo da outra, com os cards na largura toda; <b>⇆ Horizontal</b> volta ao jeito de antes. A escolha fica salva. Na vertical: o nome da coluna fica preso no topo enquanto você rola; a setinha <b>▾</b> recolhe ou abre a coluna; tocar numa coluna da faixa rola até ela; <b>deslize o card para a direita</b> para levá-lo à próxima fase (até o fim = <b>concluir</b>); <b>para a esquerda</b> abre as <b>ações rápidas</b> (prioridade, prazo, fase anterior/próxima, concluir, cronômetro, abrir) e, até o fim, volta para a <b>fase anterior</b>. O fundo mostra o que vai acontecer e muda de cor em cada ponto, como no Foco do dia. Segurar o card e arrastar continua funcionando, e a tela rola sozinha perto das bordas. Tudo tem Desfazer."]));
   more("rodas", step(`<b>No celular, com o quadro na vertical</b>: segure o dedo em cima de um card por meio segundo. A roda aparece no meio da tela.`, `<b>Sem tirar o dedo</b>, deslize até a opção (a fatia acende e o centro diz o que vai acontecer) e solte. Se soltar no meio, a roda fica aberta e você toca com calma.`, `Toque em <b>⚙</b> no topo da roda (ou procure “Personalizar a roda do card” no Ctrl+K) para escolher o que aparece e a ordem.`) + grid(["⚙ Personalizar a roda do card", "Até <b>10 opções</b>, na ordem que você quiser: a primeira fica no topo e as outras seguem no sentido do relógio (e viram os atalhos 1–9 no teclado). Opções: <b>Próxima fase</b> e <b>Fase anterior</b> (direto, com o nome da coluna), Mover (escolher a coluna), Concluir/Reabrir, Prioridade, Prazo, Status, Cronômetro, Abrir, <b>Para o topo</b>, Duplicar, Outro quadro, Arquivar e Lixeira. No painel: ＋ põe, − tira, ↑ ↓ (ou arrastar ⋮⋮ no computador) mudam a ordem, com prévia da roda ao vivo. <b>↺ Padrão</b> volta ao começo. Vale para a roda do card em todo lugar (Alt+W também)."]));
   more("cartao", grid(["Card no centro (Spotlight)", "Ao tocar num card, ele “sai” do lugar onde estava e cresce até o centro da tela num painel de vidro grande (ocupa boa parte da tela e acompanha o tamanho do monitor), com um reflexo de luz que passa pelo vidro e o fundo desfocado. Para fechar, toque fora, aperte Esc ou ✕: o painel encolhe e volta para dentro do card, que dá um leve brilho ao “receber” de volta. Prefere o painel na lateral? Configurações → Aparência → <b>Abrir cards</b> → Na lateral."]));
   more("app", grid(["Aviso de nova versão", "Ao tocar em <b>Atualizar agora</b>, a janelinha mostra a <b>porcentagem concluída</b> (número grande, barra e o anel em volta do foguete) e o que está fazendo em cada momento: salvando, sincronizando com o GitHub e baixando a versão nova (esta parte mede o download de verdade). Se você fechou o aviso, o botão ↻ do topo abre a mesma janelinha. Quando sai uma versão nova, aparece um cartão de vidro com um foguetinho animado (no celular, embaixo; no computador, no topo) mostrando a data da sua versão e da nova. <b>Atualizar agora</b> mostra o passo a passo ao vivo — salvando, arquivo, GitHub, baixando — com barra de progresso, e reinicia sozinho no fim. Ou escolha <b>Lembrar em 1 h, 4 h ou amanhã</b>."], ["Atualizar = sincronizar tudo", "O botão <b>Atualizar</b> (↻ no topo), <b>puxar a tela para baixo</b> no celular, <b>Ctrl+Alt+R</b> e o botão <b>⟳ Sincronizar e atualizar tudo</b> das Configurações fazem a mesma coisa, nesta ordem: salvam tudo neste aparelho, sincronizam com o <b>GitHub</b> (puxam o que mudou em outro aparelho, juntam e enviam) e com o <b>arquivo de dados</b>, e só então baixam a versão mais nova do app e recarregam. Para sincronizar sem recarregar, use <b>☁️ Só sincronizar agora</b> nas Configurações ou digite <i>sincronizar</i> no Ctrl+K. Ao voltar para o app depois de um tempo, ele também sincroniza sozinho em silêncio."]));
@@ -9937,40 +9957,75 @@ BV_MQ.addEventListener && BV_MQ.addEventListener("change", () => { bvApply(); if
   $$(".col", v).forEach(c => { if (c.getBoundingClientRect().top <= top) best = c; }); best = best || $(".col", v); if (!best) return;
   let on = null; $$("button[data-c]", n).forEach(b => { const a = b.dataset.c === best.dataset.col; b.classList.toggle("on", a); if (a) on = b; });
   if (on && n.dataset.act !== best.dataset.col) { n.dataset.act = best.dataset.col; n.scrollTo({ left: on.offsetLeft - (n.clientWidth - on.offsetWidth) / 2, behavior: "smooth" }); } }; }
-acts.bvOrient = () => { state.settings.boardVert = !state.settings.boardVert; save(); const n = $("#colnav"); if (n) n.dataset.key = ""; ui.enter = true; render(); $("#view").scrollTo(0, 0); toast(state.settings.boardVert ? "⇅ Quadro na vertical: as colunas ficam uma embaixo da outra. Deslize o card para os lados para trocar de coluna." : "⇆ Quadro na horizontal de volta"); haptic(10); };
+acts.bvOrient = () => { state.settings.boardVert = !state.settings.boardVert; save(); const n = $("#colnav"); if (n) n.dataset.key = ""; ui.enter = true; render(); $("#view").scrollTo(0, 0); toast(state.settings.boardVert ? "⇅ Quadro na vertical: as colunas ficam uma embaixo da outra. Deslize o card: direita = próxima fase, esquerda = ações rápidas." : "⇆ Quadro na horizontal de volta"); haptic(10); };
 acts.bvColl = el => { const id = el.dataset.v, m = state.settings.vColl = state.settings.vColl || {}; m[id] = !m[id]; save(); const c = $(`.col[data-col="${id}"]`); if (c) { c.classList.toggle("vcoll", m[id]); el.setAttribute("aria-expanded", !m[id]); } haptic(6); };
 { const _gc = acts.goCol; acts.goCol = el => { if (!bvOn()) return _gc(el); const id = el.dataset.v, c = $(`.col[data-col="${id}"]`); if (!c) return; const m = state.settings.vColl || {}; if (m[id]) { m[id] = false; save(); c.classList.remove("vcoll"); } const v = $("#view"); v.scrollTo({ top: v.scrollTop + c.getBoundingClientRect().top - v.getBoundingClientRect().top - 6, behavior: "smooth" }); }; }
 /* arrastar com o dedo (toque longo): rola para cima/baixo perto das bordas */
 { const _dp = dragPlace; dragPlace = function (x, y, touch) { _dp.apply(this, arguments); if (!bvOn() || !drag || !drag.started) return; const m = $("#view"), r = m.getBoundingClientRect(), z = 80; if (y > r.bottom - z) m.scrollTop += 14; else if (y < r.top + z) m.scrollTop -= 14; }; }
-/* deslizar o card: direita = próxima coluna, esquerda = coluna anterior */
+/* deslizar o card: direita = próxima fase (até o fim = concluir); esquerda = ações rápidas (até o fim = fase anterior) */
 const BVS = { c: null };
 function bvNb(t, d) { const cs = cols(boardOf(t)), i = cs.findIndex(c => c.id === t.col); return cs[i + d] || null; }
+function bvDoneCol(t) { return cols(boardOf(t)).find(c => c.done) || null; }
 $("#view").addEventListener("pointerdown", e => {
   if (!bvOn() || e.pointerType !== "touch" || ui.view !== "quadro") return; const k = e.target.closest(".card[data-id]"); if (!k || k.classList.contains("mini") || e.target.closest("button,input,label,a")) return;
   const t = task(k.dataset.id); if (!t) return;
   BVS.c = k; BVS.x = e.clientX; BVS.y = e.clientY; BVS.on = false; BVS.dx = 0; BVS.lvl = 0; BVS.pid = e.pointerId; BVS.w = k.offsetWidth;
-  const nx = bvNb(t, 1), pv = bvNb(t, -1), bg = $(".bv-bg", k);
-  if (bg) { $(".r", bg).innerHTML = nx ? (nx.done ? "✓ <b>Concluir</b>" : `➜ <b>${esc(nx.name)}</b>`) : "Última coluna"; $(".l", bg).innerHTML = pv ? `<b>${esc(pv.name)}</b> ⟵` : "Primeira coluna"; }
+  const nx = bvNb(t, 1), pv = bvNb(t, -1), dc = bvDoneCol(t), bg = $(".bv-bg", k);
+  if (bg) { $(".r", bg).innerHTML = `<i class="a1">${nx ? (nx.done ? "✓ <b>Concluir</b>" : `➜ <b>${esc(nx.name)}</b>`) : "Última fase"}</i><i class="a2">${dc && !isDone(t) ? "✓ <b>Concluir</b>" : nx ? `➜ <b>${esc(nx.name)}</b>` : "Última fase"}</i>`;
+    $(".l", bg).innerHTML = `<i class="a1"><b>Ações rápidas</b> ⚡</i><i class="a2">${pv ? `<b>${esc(pv.name)}</b> ⟵` : "Primeira fase"}</i>`; }
 }, true);
 window.addEventListener("pointermove", e => {
-  const k = BVS.c; if (!k || e.pointerId !== BVS.pid) return; if (touchDrag || (hold && hold.fired)) { bvReset(k); BVS.c = null; return; }
+  const k = BVS.c; if (!k || e.pointerId !== BVS.pid) return; if (touchDrag || (hold && hold.fired) || (typeof BVH !== "undefined" && BVH.active)) { bvReset(k); BVS.c = null; return; }
   const dx = e.clientX - BVS.x, dy = e.clientY - BVS.y;
-  if (!BVS.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { BVS.c = null; return; } if (Math.abs(dx) < 12) return; BVS.on = true; clearTimeout(hold && hold.t); hold = null; k.classList.add("bv-sw"); }
-  const t = task(k.dataset.id), nb = t && bvNb(t, dx > 0 ? 1 : -1), lim = nb ? BVS.w * .8 : 40, x = Math.sign(dx) * Math.min(Math.abs(dx), lim);
-  BVS.dx = dx; k.style.setProperty("--sx", x + "px"); k.classList.toggle("bv-r", dx > 0); k.classList.toggle("bv-l", dx < 0);
-  const lvl = nb && Math.abs(dx) > Math.min(110, BVS.w * .3) ? 1 : 0; k.classList.toggle("bv-arm", !!lvl); k.style.setProperty("--sp", Math.min(1, Math.abs(x) / (BVS.w * .3)).toFixed(2));
-  if (lvl !== BVS.lvl) { BVS.lvl = lvl; if (lvl) haptic(12); }
+  if (!BVS.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { BVS.c = null; return; } if (Math.abs(dx) < 12) return; BVS.on = true; clearTimeout(hold && hold.t); hold = null; if (typeof BVH !== "undefined") { clearTimeout(BVH.t); BVH.t = 0; } k.classList.add("bv-sw"); }
+  const x = Math.sign(dx) * Math.min(Math.abs(dx), BVS.w * .9), a = Math.abs(dx), t1 = Math.min(100, BVS.w * .26), t2 = Math.max(t1 + 70, BVS.w * .58);
+  const t = task(k.dataset.id); let lvl = a > t2 ? 2 : a > t1 ? 1 : 0;
+  if (t && dx > 0 && lvl && !bvNb(t, 1)) lvl = 0; if (t && dx < 0 && lvl === 2 && !bvNb(t, -1)) lvl = 1;
+  BVS.dx = dx; k.style.setProperty("--sx", x + "px"); k.classList.toggle("bv-r", dx > 0); k.classList.toggle("bv-l", dx < 0); k.classList.toggle("bv-arm", lvl === 1); k.classList.toggle("bv-arm2", lvl === 2); k.style.setProperty("--sp", Math.min(1, a / t2).toFixed(2));
+  if (lvl !== BVS.lvl) { BVS.lvl = lvl; if (lvl) haptic(lvl === 2 ? 18 : 10); }
 }, { passive: true });
-function bvReset(k) { k.classList.add("bv-back"); k.style.setProperty("--sx", "0px"); k.classList.remove("bv-arm", "bv-r", "bv-l"); setTimeout(() => k.classList.remove("bv-back", "bv-sw"), 300); }
+function bvReset(k) { k.classList.add("bv-back"); k.style.setProperty("--sx", "0px"); k.classList.remove("bv-arm", "bv-arm2", "bv-r", "bv-l"); setTimeout(() => k.classList.remove("bv-back", "bv-sw"), 300); }
+function bvMove(k, t, c, dir) { k.classList.add("bv-go"); k.style.setProperty("--sx", dir * BVS.w * 1.1 + "px"); setTimeout(() => { const was = isDone(t); snapshotUndo("Movido para " + c.name); moveTask(t.id, c.id); t.updated = Date.now(); save(); render(); if (typeof fxLand === "function") fxLand(t.id, !was && isDone(t)); }, 220); }
 const bvEnd = e => {
   const k = BVS.c; if (!k || e.pointerId !== BVS.pid) return; BVS.c = null; if (!BVS.on) return;
   suppressClick = true; setTimeout(() => { suppressClick = false; }, 80);
-  const t = task(k.dataset.id), nb = t && bvNb(t, BVS.dx > 0 ? 1 : -1);
-  if (!BVS.lvl || !nb || e.type === "pointercancel") return bvReset(k);
-  k.classList.add("bv-go"); k.style.setProperty("--sx", (BVS.dx > 0 ? 1 : -1) * BVS.w * 1.1 + "px");
-  setTimeout(() => { const was = isDone(t); snapshotUndo("Movido para " + nb.name); moveTask(t.id, nb.id); t.updated = Date.now(); save(); render(); if (typeof fxLand === "function") fxLand(t.id, !was && isDone(t)); }, 220);
+  const t = task(k.dataset.id), lvl = BVS.lvl, dir = Math.sign(BVS.dx);
+  if (!t || !lvl || e.type === "pointercancel") return bvReset(k);
+  if (dir > 0) { const dc = bvDoneCol(t), nx = bvNb(t, 1); return bvMove(k, t, lvl === 2 && dc && !isDone(t) ? dc : nx, 1); }
+  if (lvl === 2) return bvMove(k, t, bvNb(t, -1), -1);
+  bvReset(k); bvSheet(k, t);
 };
 window.addEventListener("pointerup", bvEnd, true); window.addEventListener("pointercancel", bvEnd, true);
+/* folha de ações rápidas (esquerda) */
+function bvSheet(k, t) {
+  typeof foSheetClose === "function" && foSheetClose(); $("#bv-sheet") && $("#bv-sheet").remove();
+  const id = t.id, di = dueInfo(t), pv = bvNb(t, -1), nx = bvNb(t, 1), dc = bvDoneCol(t), done = isDone(t), run = state.timer && state.timer.id === id, oc = cols(boardOf(t)).find(c => !c.done);
+  const s = document.createElement("div"); s.id = "bv-sheet"; s.className = "fo-sheet bv-sheet mob"; s.setAttribute("role", "dialog"); s.setAttribute("aria-label", "Ações rápidas do card");
+  const dues = [["Hoje", 0], ["Amanhã", 1], ["+3 dias", 3], ["+7 dias", 7]];
+  s.innerHTML = `<div class="fo-sh-h"><b>⚡ Ações rápidas</b><small>${esc(t.title)} · ${esc((col(t.col) || {}).name || "")}${di ? " · " + esc(di.label) : ""}</small></div>
+    <div class="bvs-l">Prioridade</div><div class="bvs-pr">${PRI.map((p, i) => `<button type="button" data-a="pri" data-v="${i}" class="${t.priority === i ? "on" : ""}" style="--pc:var(--p${i});--i:${i}"><i></i>${p}</button>`).join("")}</div>
+    <div class="bvs-l">Prazo</div><div class="bvs-du">${dues.map(([l, d], i) => `<button type="button" data-a="due" data-v="${d}" style="--i:${i + 4}">${l}<small>${new Date(sod(Date.now()) + d * DAY).toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit" })}</small></button>`).join("")}<label style="--i:8">📅<input type="date" value="${(t.due || "").slice(0, 10)}" aria-label="Escolher dia"></label>${t.due ? `<button type="button" data-a="due" data-v="x" class="x" style="--i:9">Sem prazo</button>` : ""}</div>
+    <div class="bvs-l">Fase e mais</div><div class="bvs-ac">
+      <button type="button" data-a="prev" ${pv ? "" : "disabled"} style="--i:10"><span>⏮️</span>${pv ? esc(pv.name) : "Primeira fase"}</button>
+      <button type="button" data-a="next" ${nx ? "" : "disabled"} style="--i:11"><span>⏭️</span>${nx ? esc(nx.name) : "Última fase"}</button>
+      ${done ? `<button type="button" data-a="reopen" ${oc ? "" : "disabled"} style="--i:12"><span>↩️</span>Reabrir</button>` : `<button type="button" data-a="done" class="ok" ${dc ? "" : "disabled"} style="--i:12"><span>✅</span>Concluir</button>`}
+      <button type="button" data-a="timer" style="--i:13"><span>${run ? "⏸️" : "⏱️"}</span>${run ? "Pausar" : "Cronometrar"}</button>
+      <button type="button" data-a="open" style="--i:14"><span>🔎</span>Abrir</button>
+      <button type="button" data-a="wheel" style="--i:15"><span>◎</span>Mais na roda</button></div>`;
+  document.body.appendChild(s); requestAnimationFrame(() => s.classList.add("in")); haptic(8);
+  const close = () => { s.classList.add("out"); setTimeout(() => s.remove(), 180); document.removeEventListener("pointerdown", off, true); };
+  const off = e => { if (!s.contains(e.target)) close(); };
+  setTimeout(() => document.addEventListener("pointerdown", off, true), 0);
+  const fin = lab => { t.updated = Date.now(); save(); render(); if (lab) toast(lab); };
+  s.addEventListener("click", e => { const b = e.target.closest("button[data-a]"); if (!b || b.disabled) return; const a = b.dataset.a, v = b.dataset.v; close();
+    if (a === "pri") { snapshotUndo("Prioridade: " + PRI[+v]); t.priority = +v; fin(); }
+    else if (a === "due") { const tm = (t.due || "").slice(11); snapshotUndo(v === "x" ? "Prazo removido" : "Prazo mudado"); t.due = v === "x" ? "" : dkey(sod(Date.now()) + +v * DAY) + (tm ? "T" + tm : ""); fin(); }
+    else if (a === "prev" || a === "next" || a === "done" || a === "reopen") { const c = a === "prev" ? pv : a === "next" ? nx : a === "done" ? dc : oc, was = isDone(t); snapshotUndo((a === "done" ? "Tarefa concluída" : "Movido para " + c.name)); moveTask(id, c.id); fin(); if (typeof fxLand === "function") fxLand(id, !was && isDone(t)); }
+    else if (a === "timer") toggleTimer(id); else if (a === "open") openTask(id); else if (a === "wheel") rwCardOpen(id);
+  });
+  $("input", s).addEventListener("change", e => { const v = e.target.value; if (!v) return; close(); const tm = (t.due || "").slice(11); snapshotUndo("Prazo mudado"); t.due = v + (tm ? "T" + tm : ""); fin(); });
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#bv-sheet")) { e.stopPropagation(); $("#bv-sheet").remove(); } }, true);
 addEventListener("hashchange", () => setTimeout(bvApply, 0));
 
 /* ===== Roda do card: segurar o card (quadro na vertical) abre a roda; itens e ordem personalizáveis ===== */

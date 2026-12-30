@@ -418,3 +418,23 @@ html:root .upd-bar .btn.main { background: #fff !important; color: #17304a !impo
   body.bvert .card.bv-arm .bv-bg span { animation: foPop .3s cubic-bezier(.2, 1.6, .3, 1); }
 }
 @media (prefers-reduced-motion: reduce) { body.bvert .col { animation: none; } }
+/* deslizar no quadro vertical: dois níveis e folha de ações */
+@media (max-width: 720px), (pointer: coarse) and (max-width: 1000px) {
+  body.bvert .bv-bg i { font-style: normal; display: inline-flex; gap: 6px; align-items: center; } body.bvert .bv-bg i.a2 { display: none; }
+  body.bvert .card.bv-arm2 .bv-bg i.a1 { display: none; } body.bvert .card.bv-arm2 .bv-bg i.a2 { display: inline-flex; animation: foPop .3s cubic-bezier(.2, 1.6, .3, 1); }
+  body.bvert .card.bv-arm.bv-r .bv-bg { background: linear-gradient(90deg, #2563eb, #4f46e5); } body.bvert .card.bv-arm2.bv-r .bv-bg { background: linear-gradient(90deg, #16a34a, #22c55e); }
+  body.bvert .card.bv-arm.bv-l .bv-bg { background: linear-gradient(270deg, #f59e0b, #f97316); } body.bvert .card.bv-arm2.bv-l .bv-bg { background: linear-gradient(270deg, #8b5cf6, #ec4899); }
+}
+.bv-sheet { max-height: 80vh; overflow: auto; }
+.bvs-l { margin: 10px 2px 6px; font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink3); }
+.bvs-pr, .bvs-du, .bvs-ac { display: grid; gap: 6px; }
+.bvs-pr { grid-template-columns: repeat(4, 1fr); } .bvs-du { grid-template-columns: repeat(3, 1fr); } .bvs-ac { grid-template-columns: repeat(3, 1fr); }
+.bvs-pr button, .bvs-du button, .bvs-du label, .bvs-ac button { display: grid; justify-items: center; gap: 3px; padding: 10px 4px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2, transparent); color: var(--ink); font: 600 12px inherit; cursor: pointer; animation: foIn .3s both; animation-delay: calc(var(--i) * 22ms); transition: border-color .12s, transform .12s, background .12s; }
+.bvs-pr button:active, .bvs-du button:active, .bvs-ac button:active { transform: scale(.95); }
+.bvs-pr i { width: 14px; height: 14px; border-radius: 50%; background: var(--pc); box-shadow: 0 0 0 3px color-mix(in oklab, var(--pc) 25%, transparent); }
+.bvs-pr button.on { border-color: var(--pc); background: color-mix(in oklab, var(--pc) 14%, transparent); }
+.bvs-du small { font-size: 10px; color: var(--ink3); font-weight: 500; text-transform: capitalize; }
+.bvs-du label { position: relative; font-size: 16px; } .bvs-du label input { width: 100%; font-size: 11px; padding: 0; border: 0; background: none; color: var(--ink2); }
+.bvs-du .x { color: #e5484d; }
+.bvs-ac span { font-size: 18px; } .bvs-ac button { font-size: 11.5px; text-align: center; overflow: hidden; } .bvs-ac button:disabled { opacity: .4; }
+.bvs-ac .ok { border-color: color-mix(in oklab, #22c55e 50%, var(--line)); background: color-mix(in oklab, #22c55e 10%, transparent); }
