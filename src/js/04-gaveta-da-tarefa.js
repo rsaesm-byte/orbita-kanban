@@ -88,6 +88,7 @@ const COMMANDS = () => [
   { n: "Ver tarefas arquivadas", run: () => openArchive() },
   { n: "Nova tarefa", k: "N", run: () => acts.newTask() },
   { n: "Roda de cadernos 3D (navegar cadernos, seções e divisórias)", k: "Ctrl+Alt+N", run: () => nbWheelOpen() },
+  { n: "Personalizar a roda do card (comandos rápidos)", k: "", run: () => rwcPanel() },
   { n: "Nova nota", run: () => nbNew() },
   { n: "Diário de hoje", run: () => nbDaily() },
   ...viewsVis().map(([k, n], i) => ({ n: "Ir para " + n, k: String(i + 1), run: () => { location.hash = k; } })),

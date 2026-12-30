@@ -2915,6 +2915,36 @@ ol.nbl-h ol, ol.nbl-ha ol { padding-left: 2.6em; }
 @media (max-width: 720px) { .nbt { padding: 4px 6px 0; } .nbt-t { max-width: 150px; font-size: 12px; } .nbt-x { opacity: .6; } .nbt-np { padding: 20px 14px; } }
 @media (prefers-reduced-motion: reduce) { .nbt-t, .nbt-ni, .nbt-np { animation: none; } }
 .nbt-npb { border: 0; padding: 0; background: none; min-height: 0; } @media (min-width: 721px) { .nbt-npb { display: none; } }
+/* roda do card: engrenagem e painel de personalizar */
+.nbr-cfg { margin-left: 4px; width: 28px; height: 28px; border: 1px solid rgb(255 255 255 / .25); border-radius: 50%; background: rgb(255 255 255 / .08); color: #fff; font-size: 14px; cursor: pointer; transition: transform .3s, background .2s; flex: none; }
+.nbr-cfg:hover { transform: rotate(90deg); background: color-mix(in oklab, var(--accent) 45%, rgb(10 14 24)); }
+.card.bv-hold .card-in { animation: bvHold .4s ease; } @keyframes bvHold { 40% { transform: scale(.96); } }
+.rwc { position: fixed; inset: 0; z-index: 3960; display: grid; place-items: center; padding: 12px; background: rgb(0 0 0 / .45); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); opacity: 0; transition: opacity .2s; }
+.rwc.in { opacity: 1; } .rwc.out { opacity: 0; }
+.rwc-win { width: min(820px, 100%); max-height: calc(100vh - 24px); display: flex; flex-direction: column; background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; box-shadow: 0 30px 80px -20px rgb(0 0 0 / .5); transform: translateY(16px) scale(.97); transition: transform .3s cubic-bezier(.2, 1.3, .3, 1); overflow: hidden; }
+.rwc.in .rwc-win { transform: none; }
+.rwc-win > header { display: flex; align-items: flex-start; gap: 12px; padding: 16px 18px 12px; border-bottom: 1px solid var(--line); } .rwc-win > header div { flex: 1; display: grid; gap: 3px; } .rwc-win > header b { font-size: 16px; } .rwc-win > header small { color: var(--ink3); font-size: 12px; }
+.rwc-close { border: 0; background: none; color: var(--ink2); font-size: 16px; width: 32px; height: 32px; border-radius: 10px; cursor: pointer; } .rwc-close:hover { background: color-mix(in oklab, var(--ink) 8%, transparent); }
+.rwc-body { display: grid; grid-template-columns: 260px 1fr; gap: 18px; padding: 16px 18px; overflow: auto; }
+.rwc-pv { position: sticky; top: 0; align-self: start; text-align: center; } .rwc-pv p { font-size: 11.5px; margin: 8px 0 0; }
+.rwc-svg { width: 100%; max-width: 250px; filter: drop-shadow(0 10px 22px rgb(0 0 0 / .25)); }
+.rwc-bg { fill: rgb(10 14 24 / .9); } .rwc-hub { fill: rgb(20 26 40); stroke: rgb(255 255 255 / .15); } .rwc-ht { fill: #fff; font: 800 13px system-ui, sans-serif; }
+.rwc-s path { fill: rgb(255 255 255 / .07); stroke: rgb(255 255 255 / .14); transition: fill .2s; } .rwc-s:first-of-type path { fill: color-mix(in oklab, var(--accent) 45%, rgb(10 14 24)); stroke: var(--accent); }
+.rwc-s { animation: nbrIn .35s cubic-bezier(.2, 1.4, .35, 1) both; animation-delay: calc(var(--k) * 25ms); transform-origin: 0 0; }
+.rwc-s text { font-size: 20px; fill: #fff; } .rwc-s .rwc-n { font: 800 9px system-ui, sans-serif; fill: rgb(255 255 255 / .55); }
+.rwc-lists h4 { display: flex; align-items: baseline; gap: 8px; margin: 2px 0 8px; font-size: 13px; } .rwc-lists h4 span { font-weight: 400; font-size: 11px; color: var(--ink3); }
+.rwc-on, .rwc-offl { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 6px; }
+.rwc-r { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2, transparent); transition: border-color .15s, background .15s, opacity .15s; }
+.rwc-on .rwc-r { counter-increment: rwc; } .rwc-on { counter-reset: rwc; }
+.rwc-on .rwc-r .rwc-g::after { content: counter(rwc); margin-left: 4px; font-size: 10px; font-weight: 800; color: var(--accent); }
+.rwc-r.off { opacity: .75; border-style: dashed; } .rwc-r.flash { animation: rwcFlash .5s ease; } @keyframes rwcFlash { 30% { background: color-mix(in oklab, var(--accent) 18%, transparent); border-color: var(--accent); } }
+.rwc-r.drag { opacity: .4; } .rwc-r.dt { box-shadow: inset 0 3px 0 var(--accent); } .rwc-r.db { box-shadow: inset 0 -3px 0 var(--accent); }
+.rwc-g { cursor: grab; color: var(--ink3); font-size: 12px; min-width: 26px; } .rwc-i { font-size: 18px; width: 26px; text-align: center; }
+.rwc-t { flex: 1; display: grid; min-width: 0; } .rwc-t b { font-size: 13px; } .rwc-t small { font-size: 11px; color: var(--ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rwc-r button { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--ink2); font-size: 14px; cursor: pointer; flex: none; } .rwc-r button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); } .rwc-r button:disabled { opacity: .35; cursor: default; }
+.rwc-r .rwc-x:hover:not(:disabled) { border-color: #e5484d; color: #e5484d; } .rwc-r .rwc-add { color: var(--accent); font-weight: 800; }
+.rwc-win > footer { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); }
+@media (max-width: 720px) { .rwc { padding: 0; place-items: end stretch; } .rwc-win { max-height: 92vh; border-radius: 20px 20px 0 0; } .rwc-body { grid-template-columns: 1fr; } .rwc-pv { position: static; } .rwc-svg { max-width: 190px; } }
 
 </style>
 <style id="skin-live"></style><template id="skin-css"><style data-sk="oceano">html:root[data-skin="oceano"][data-theme] { --bg: #0b0f17; --bg2: #0f1520; --surface: #151c2a; --surface2: #1b2434; --ink: #e8edf6; --ink2: #a7b3c6; --ink3: #74829a; --line: #26324a; --edge: #05070c;
@@ -3706,7 +3736,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261230.1823";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261230.1832";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -5350,6 +5380,7 @@ const MANUAL = () => {
     "");
   const more = (id, html) => { const x = S.find(s => s.id === id); if (x) x.html += html; };
   more("mover", grid(["⇅ Quadro na vertical (celular)", "No celular, o botão <b>⇅ Vertical</b> no começo da faixa de colunas (acima do quadro) empilha as colunas uma embaixo da outra, com os cards na largura toda; <b>⇆ Horizontal</b> volta ao jeito de antes. A escolha fica salva. Na vertical: o nome da coluna fica preso no topo enquanto você rola; a setinha <b>▾</b> recolhe ou abre a coluna; tocar numa coluna da faixa rola até ela; <b>deslize o card para a direita</b> para levá-lo à próxima coluna e <b>para a esquerda</b> para a anterior (o fundo mostra o nome da coluna e fica verde/roxo quando já pode soltar). Segurar o card e arrastar continua funcionando, e a tela rola sozinha perto das bordas. Tudo tem Desfazer."]));
+  more("rodas", step(`<b>No celular, com o quadro na vertical</b>: segure o dedo em cima de um card por meio segundo. A roda aparece no meio da tela.`, `<b>Sem tirar o dedo</b>, deslize até a opção (a fatia acende e o centro diz o que vai acontecer) e solte. Se soltar no meio, a roda fica aberta e você toca com calma.`, `Toque em <b>⚙</b> no topo da roda (ou procure “Personalizar a roda do card” no Ctrl+K) para escolher o que aparece e a ordem.`) + grid(["⚙ Personalizar a roda do card", "Até <b>10 opções</b>, na ordem que você quiser: a primeira fica no topo e as outras seguem no sentido do relógio (e viram os atalhos 1–9 no teclado). Opções: <b>Próxima fase</b> e <b>Fase anterior</b> (direto, com o nome da coluna), Mover (escolher a coluna), Concluir/Reabrir, Prioridade, Prazo, Status, Cronômetro, Abrir, <b>Para o topo</b>, Duplicar, Outro quadro, Arquivar e Lixeira. No painel: ＋ põe, − tira, ↑ ↓ (ou arrastar ⋮⋮ no computador) mudam a ordem, com prévia da roda ao vivo. <b>↺ Padrão</b> volta ao começo. Vale para a roda do card em todo lugar (Alt+W também)."]));
   more("cartao", grid(["Card no centro (Spotlight)", "Ao tocar num card, ele “sai” do lugar onde estava e cresce até o centro da tela num painel de vidro grande (ocupa boa parte da tela e acompanha o tamanho do monitor), com um reflexo de luz que passa pelo vidro e o fundo desfocado. Para fechar, toque fora, aperte Esc ou ✕: o painel encolhe e volta para dentro do card, que dá um leve brilho ao “receber” de volta. Prefere o painel na lateral? Configurações → Aparência → <b>Abrir cards</b> → Na lateral."]));
   more("app", grid(["Aviso de nova versão", "Ao tocar em <b>Atualizar agora</b>, a janelinha mostra a <b>porcentagem concluída</b> (número grande, barra e o anel em volta do foguete) e o que está fazendo em cada momento: salvando, sincronizando com o GitHub e baixando a versão nova (esta parte mede o download de verdade). Se você fechou o aviso, o botão ↻ do topo abre a mesma janelinha. Quando sai uma versão nova, aparece um cartão de vidro com um foguetinho animado (no celular, embaixo; no computador, no topo) mostrando a data da sua versão e da nova. <b>Atualizar agora</b> mostra o passo a passo ao vivo — salvando, arquivo, GitHub, baixando — com barra de progresso, e reinicia sozinho no fim. Ou escolha <b>Lembrar em 1 h, 4 h ou amanhã</b>."], ["Atualizar = sincronizar tudo", "O botão <b>Atualizar</b> (↻ no topo), <b>puxar a tela para baixo</b> no celular, <b>Ctrl+Alt+R</b> e o botão <b>⟳ Sincronizar e atualizar tudo</b> das Configurações fazem a mesma coisa, nesta ordem: salvam tudo neste aparelho, sincronizam com o <b>GitHub</b> (puxam o que mudou em outro aparelho, juntam e enviam) e com o <b>arquivo de dados</b>, e só então baixam a versão mais nova do app e recarregam. Para sincronizar sem recarregar, use <b>☁️ Só sincronizar agora</b> nas Configurações ou digite <i>sincronizar</i> no Ctrl+K. Ao voltar para o app depois de um tempo, ele também sincroniza sozinho em silêncio."]));
   more("aparencia", grid(["Desempenho", "Em <b>Configurações → Aparência → Desempenho</b>: <b>Automático</b> (padrão: fica leve sozinho em celulares e computadores mais simples), <b>Mais leve</b> (tira o efeito de vidro desfocado e deixa os fundos animados com menos quadros por segundo) ou <b>Mais bonito</b> (tudo no máximo). Os fundos animados e a Órbita já se ajustam sozinhos: se o aparelho começar a pesar, eles baixam a resolução sem você perceber. As aberturas da Órbita (cerca de 2 s) e do Quadro (cerca de 1 s) ficaram mais curtas; nas próximas visitas a da Órbita é ainda mais rápida."], ["Animação do diário", "Ao entrar no Notebook, a tela inteira vira uma mesa com um diário de capa azul-marinho e detalhes dourados: ele abre, as folhas viram, no alto da página da direita aparece o nome do caderno que você usou por último e uma caneta esferográfica escreve a data de hoje à mão e só então o Notebook aparece (cerca de 1,7 segundo; um toque pula a animação). No celular em pé, a capa vai para a esquerda e fica aberta em pé (uns 90°), e a página da direita ocupa a tela enquanto a caneta escreve. Em <b>Configurações → Aparência</b> você escolhe o <b>título</b> e uma <b>frase</b> para a capa (ou deixa em branco), testa com <b>▶ Ver</b> ou desliga a animação. Ela não aparece no <b>modo calmo</b> nem quando o sistema pede menos movimento."]));
@@ -5536,6 +5567,7 @@ const COMMANDS = () => [
   { n: "Ver tarefas arquivadas", run: () => openArchive() },
   { n: "Nova tarefa", k: "N", run: () => acts.newTask() },
   { n: "Roda de cadernos 3D (navegar cadernos, seções e divisórias)", k: "Ctrl+Alt+N", run: () => nbWheelOpen() },
+  { n: "Personalizar a roda do card (comandos rápidos)", k: "", run: () => rwcPanel() },
   { n: "Nova nota", run: () => nbNew() },
   { n: "Diário de hoje", run: () => nbDaily() },
   ...viewsVis().map(([k, n], i) => ({ n: "Ir para " + n, k: String(i + 1), run: () => { location.hash = k; } })),
@@ -9518,7 +9550,7 @@ function radOpen(cfg) {
   document.body.appendChild(ov); if (!again) requestAnimationFrame(() => ov.classList.add("in")); RW.step = step; radSel(RW.idx, true);
   const win = $(".nbr-win", ov);
   ov.addEventListener("pointermove", e => { if (e.pointerType === "touch" && !e.buttons) return; const r = win.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2, dist = Math.hypot(dx, dy) / (r.width / 400); if (dist < 50 || dist > 260) return; let a = Math.atan2(dy, dx) * 180 / Math.PI + 90; a = ((a % 360) + 360) % 360; const i = Math.round(a / step) % n; if (i !== RW.idx) radSel(i); });
-  ov.addEventListener("click", e => { if (e.target.closest(".nbr-back")) return radBack(); if (!e.target.closest(".nbr-win")) return e.target.closest(".nbr-title") ? null : radClose(); const g = e.target.closest(".nbr-sec"); if (g) { radSel(+g.dataset.i); radPick(); } else if (e.target.closest(".nbr-center")) cfg.back ? radBack() : radPick(); });
+  ov.addEventListener("click", e => { if (Date.now() < (RW.ncu || 0)) return; if (e.target.closest(".nbr-back")) return radBack(); if (!e.target.closest(".nbr-win")) return e.target.closest(".nbr-title") ? null : radClose(); const g = e.target.closest(".nbr-sec"); if (g) { radSel(+g.dataset.i); radPick(); } else if (e.target.closest(".nbr-center")) cfg.back ? radBack() : radPick(); });
   ov.addEventListener("contextmenu", e => { e.preventDefault(); cfg.back ? radBack() : radClose(); });
   ov.addEventListener("wheel", e => { e.preventDefault(); RW.wacc = (RW.wacc || 0) + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY); if (Math.abs(RW.wacc) >= 40) { radSel((RW.idx + Math.sign(RW.wacc) + n) % n); RW.wacc = 0; } }, { passive: false });
 }
@@ -9940,6 +9972,74 @@ const bvEnd = e => {
 };
 window.addEventListener("pointerup", bvEnd, true); window.addEventListener("pointercancel", bvEnd, true);
 addEventListener("hashchange", () => setTimeout(bvApply, 0));
+
+/* ===== Roda do card: segurar o card (quadro na vertical) abre a roda; itens e ordem personalizáveis ===== */
+const RWC_ALL = [["next", "⏭️", "Próxima fase", "Leva o card direto para a coluna seguinte"], ["prev", "⏮️", "Fase anterior", "Volta o card uma coluna"], ["move", "⇄", "Mover", "Escolher qualquer coluna"], ["done", "✅", "Concluir / Reabrir", "Conclui (ou reabre) a tarefa"], ["prio", "🪐", "Prioridade", "As 4 prioridades"], ["due", "⏰", "Prazo", "Hoje, amanhã, +3, +7 ou escolher"], ["status", "◉", "Status", "Os status que você criou"], ["timer", "⏱️", "Cronômetro", "Começa ou pausa o tempo"], ["open", "🔎", "Abrir", "Abre a tarefa completa"], ["top", "⤒", "Para o topo", "Coloca o card em primeiro na coluna"], ["dup", "⧉", "Duplicar", "Cria uma cópia do card"], ["board", "🧭", "Outro quadro", "Leva o card para outro quadro"], ["arch", "🗄️", "Arquivar", "Tira do quadro, mas fica nos relatórios"], ["del", "🗑️", "Lixeira", "Apaga (fica 30 dias na lixeira)"]];
+const RWC_DEF = ["next", "prev", "prio", "due", "done", "move", "timer", "open"];
+const rwcOrder = () => { const o = Array.isArray(state.settings.rwCard) ? state.settings.rwCard.filter(k => RWC_ALL.some(x => x[0] === k)) : null; return o && o.length >= 2 ? o : RWC_DEF.slice(); };
+{ const _items = rwCardItems; rwCardItems = function (id) {
+  const t = task(id), base = _items(id), M = {}, key = { "Status": "status", "Prioridade": "prio", "Mover": "move", "Prazo": "due", "Reabrir": "done", "Concluir": "done", "Pausar": "timer", "Cronometrar": "timer", "Outro quadro": "board", "Abrir": "open" };
+  base.forEach(x => { const k = key[x.n]; if (k) M[k] = x; });
+  const cs = cols(boardOf(t)), i = cs.findIndex(c => c.id === t.col), nx = cs[i + 1], pv = cs[i - 1];
+  const go = (c, lab) => () => { const was = isDone(t); snapshotUndo(lab + " " + c.name); moveTask(id, c.id); rwAfter(t, !was && isDone(t) ? "done" : 1); };
+  M.next = { ic: "⏭️", n: nx ? nx.name : "Próxima fase", ok: !!nx, d: nx ? `Leva para <b>${esc(nx.name)}</b>${nx.done ? " (conclui)" : ""}` : "Já está na última coluna", fn: nx && go(nx, "Movido para") };
+  M.prev = { ic: "⏮️", n: pv ? pv.name : "Fase anterior", ok: !!pv, d: pv ? `Volta para <b>${esc(pv.name)}</b>` : "Já está na primeira coluna", fn: pv && go(pv, "Voltou para") };
+  M.top = { ic: "⤒", n: "Para o topo", d: "Coloca o card em primeiro na coluna", fn: () => { snapshotUndo("Card no topo da coluna"); const a = state.tasks, j = a.indexOf(t); a.splice(j, 1); const f = a.findIndex(x => x.col === t.col); a.splice(f < 0 ? a.length : f, 0, t); rwAfter(t); } };
+  M.dup = { ic: "⧉", n: "Duplicar", d: "Cria uma cópia logo abaixo e abre", fn: () => acts.dup({ dataset: { id } }) };
+  M.arch = { ic: "🗄️", n: "Arquivar", d: "Tira do quadro; continua nos relatórios e na busca", fn: () => { snapshotUndo("Tarefa arquivada"); if (state.timer && state.timer.id === id) stopTimer(); t.archived = true; save(); render(); } };
+  M.del = { ic: "🗑️", n: "Lixeira", d: "Apaga a tarefa (fica 30 dias na lixeira)", fn: () => acts.del({ dataset: { id } }) };
+  return rwcOrder().map(k => M[k]).filter(Boolean).slice(0, 10);
+}; }
+/* engrenagem no título da roda do card */
+{ const _o = rwCardOpen; rwCardOpen = function (id, hold) { _o(id, hold); const tt = $("#nbrad .nbr-title"); if (tt && !$(".nbr-cfg", tt)) tt.insertAdjacentHTML("beforeend", `<button type="button" class="nbr-cfg" data-act="rwcCfg" title="Personalizar esta roda" aria-label="Personalizar a roda do card">⚙</button>`); }; }
+acts.rwcCfg = () => { radClose(); setTimeout(rwcPanel, 120); };
+/* painel de personalizar */
+function rwcPanel() {
+  $("#rwcfg") && $("#rwcfg").remove(); let ord = rwcOrder();
+  const ov = document.createElement("div"); ov.id = "rwcfg"; ov.className = "rwc"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Personalizar a roda do card");
+  const draw = () => {
+    const on = ord.map(k => RWC_ALL.find(x => x[0] === k)), off = RWC_ALL.filter(x => !ord.includes(x[0])), n = on.length, step = 360 / n;
+    const prev = `<svg viewBox="-110 -110 220 220" class="rwc-svg"><circle r="106" class="rwc-bg"/>${on.map((x, i) => { const a0 = -90 + i * step - step / 2 + 1.5, a1 = -90 + i * step + step / 2 - 1.5, m = (-90 + i * step) * Math.PI / 180, cr = 72; return `<g class="rwc-s" style="--k:${i}"><path d="${nbwPath(a0, a1, 40, 102)}"/><text x="${(Math.cos(m) * cr).toFixed(1)}" y="${(Math.sin(m) * cr).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${x[1]}</text><text class="rwc-n" x="${(Math.cos(m) * 50).toFixed(1)}" y="${(Math.sin(m) * 50).toFixed(1)}" text-anchor="middle" dominant-baseline="central">${i + 1}</text></g>`; }).join("")}<circle r="34" class="rwc-hub"/><text class="rwc-ht" text-anchor="middle" dominant-baseline="central">${n}/10</text></svg>`;
+    const row = (x, i, isOn) => `<li class="rwc-r${isOn ? "" : " off"}" draggable="${isOn}" data-k="${x[0]}"${isOn ? ` style="--i:${i}"` : ""}><span class="rwc-g" aria-hidden="true">${isOn ? "⋮⋮" : ""}</span><span class="rwc-i">${x[1]}</span><span class="rwc-t"><b>${x[2]}</b><small>${x[3]}</small></span>${isOn ? `<button type="button" data-m="up" data-k="${x[0]}" ${i ? "" : "disabled"} aria-label="Subir">↑</button><button type="button" data-m="down" data-k="${x[0]}" ${i < n - 1 ? "" : "disabled"} aria-label="Descer">↓</button><button type="button" class="rwc-x" data-m="off" data-k="${x[0]}" ${n <= 2 ? "disabled" : ""} aria-label="Tirar da roda">−</button>` : `<button type="button" class="rwc-add" data-m="on" data-k="${x[0]}" ${n >= 10 ? "disabled" : ""} aria-label="Pôr na roda">＋</button>`}</li>`;
+    ov.innerHTML = `<div class="rwc-win"><header><div><b>◎ Personalizar a roda do card</b><small>Escolha o que aparece e em que ordem. A primeira fica no topo e as outras seguem no sentido do relógio.</small></div><button type="button" class="rwc-close" data-m="close" aria-label="Fechar">✕</button></header>
+      <div class="rwc-body"><div class="rwc-pv">${prev}<p class="meta">Prévia da roda (${n} de no máximo 10). Os números são os atalhos de teclado 1–9.</p></div>
+      <div class="rwc-lists"><h4>Na roda <span>arraste ⋮⋮ ou use ↑ ↓</span></h4><ol class="rwc-on">${on.map((x, i) => row(x, i, true)).join("")}</ol>
+      ${off.length ? `<h4>Disponíveis <span>toque em ＋ para pôr</span></h4><ul class="rwc-offl">${off.map(x => row(x, 0, false)).join("")}</ul>` : ""}</div></div>
+      <footer><button type="button" class="btn" data-m="reset">↺ Padrão</button><span class="spacer"></span><button type="button" class="btn main" data-m="close">Pronto</button></footer></div>`;
+  };
+  const commit = () => { state.settings.rwCard = ord.slice(); save(); draw(); };
+  draw(); document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add("in"));
+  ov.addEventListener("click", e => { if (e.target === ov) return close(); const b = e.target.closest("[data-m]"); if (!b || b.disabled) return; const m = b.dataset.m, k = b.dataset.k, i = ord.indexOf(k);
+    if (m === "close") return close(); if (m === "reset") { ord = RWC_DEF.slice(); return commit(); }
+    if (m === "up" && i > 0) [ord[i - 1], ord[i]] = [ord[i], ord[i - 1]]; else if (m === "down" && i < ord.length - 1) [ord[i + 1], ord[i]] = [ord[i], ord[i + 1]]; else if (m === "off") ord.splice(i, 1); else if (m === "on" && ord.length < 10) ord.push(k);
+    commit(); haptic(6); const r = $(`.rwc-r[data-k="${k}"]`, ov); if (r) { r.classList.add("flash"); r.scrollIntoView({ block: "nearest" }); } });
+  let dk = null; ov.addEventListener("dragstart", e => { const r = e.target.closest(".rwc-r:not(.off)"); if (!r) return; dk = r.dataset.k; r.classList.add("drag"); try { e.dataTransfer.setData("text/plain", dk); } catch {} });
+  ov.addEventListener("dragover", e => { const r = e.target.closest(".rwc-on .rwc-r"); if (!dk || !r) return; e.preventDefault(); $$(".rwc-r.dt, .rwc-r.db", ov).forEach(x => x.classList.remove("dt", "db")); const b = r.getBoundingClientRect(); r.classList.add(e.clientY < b.top + b.height / 2 ? "dt" : "db"); });
+  ov.addEventListener("drop", e => { const r = e.target.closest(".rwc-on .rwc-r"); if (!dk || !r) return; e.preventDefault(); const after = r.classList.contains("db"), tk = r.dataset.k; ord.splice(ord.indexOf(dk), 1); let j = ord.indexOf(tk) + (after ? 1 : 0); ord.splice(j, 0, dk); dk = null; commit(); });
+  ov.addEventListener("dragend", () => { dk = null; $$(".rwc-r.drag, .rwc-r.dt, .rwc-r.db", ov).forEach(x => x.classList.remove("drag", "dt", "db")); });
+  const close = () => { ov.classList.remove("in"); ov.classList.add("out"); setTimeout(() => ov.remove(), 220); document.removeEventListener("keydown", esc2, true); toast("◎ Roda do card salva"); };
+  const esc2 = e => { if (e.key === "Escape") { e.stopPropagation(); close(); } }; document.addEventListener("keydown", esc2, true);
+}
+acts.rwcPanel = () => rwcPanel();
+/* segurar o card no quadro vertical: a roda aparece debaixo do dedo; deslize até a fatia e solte */
+const BVH = { t: 0, active: false };
+$("#view").addEventListener("pointerdown", e => {
+  if (!bvOn() || e.pointerType !== "touch" || ui.view !== "quadro" || e.button > 0) return; const k = e.target.closest(".card[data-id]"); if (!k || k.classList.contains("mini") || e.target.closest("button,input,label,a")) return;
+  e.stopPropagation(); /* não deixa o “levantar para arrastar” começar: aqui segurar abre a roda */
+  clearTimeout(BVH.t); BVH.id = k.dataset.id; BVH.pid = e.pointerId; BVH.x = e.clientX; BVH.y = e.clientY; BVH.moved = false; BVH.card = k;
+  BVH.t = setTimeout(() => { if (BVS.on) return; BVH.active = true; k.classList.add("bv-hold"); haptic(18); rwCardOpen(BVH.id, true); RW.hold = true; RW.touch = true; const tp = $("#nbrad .nbr-tip"); if (tp) tp.textContent = "Sem tirar o dedo, deslize até a opção e solte · soltou no meio? A roda fica aberta para tocar com calma · ⚙ personaliza"; setTimeout(() => k.classList.remove("bv-hold"), 400); }, 420);
+});
+window.addEventListener("pointermove", e => {
+  if (e.pointerId !== BVH.pid) return;
+  if (!BVH.active) { if (BVH.t && Math.hypot(e.clientX - BVH.x, e.clientY - BVH.y) > 10) { clearTimeout(BVH.t); BVH.t = 0; } return; }
+  const w = $("#nbrad .nbr-win"); if (!w || !RW.open) return; const r = w.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2, dist = Math.hypot(dx, dy) / (r.width / 400);
+  if (dist < 50) return; let a = Math.atan2(dy, dx) * 180 / Math.PI + 90; a = ((a % 360) + 360) % 360; const n = RW.items.length, i = Math.round(a / (360 / n)) % n; BVH.moved = true; if (i !== RW.idx) radSel(i);
+}, true);
+window.addEventListener("touchmove", e => { if (BVH.active) e.preventDefault(); }, { passive: false, capture: true });
+const bvhEnd = e => { if (e.pointerId !== BVH.pid) return; clearTimeout(BVH.t); BVH.t = 0; if (!BVH.active) return; BVH.active = false; RW.ncu = Date.now() + 450; suppressClick = true; setTimeout(() => { suppressClick = false; }, 350);
+  if (!RW.open) return; RW.hold = false; if (e.type === "pointerup" && BVH.moved) radPick(); };
+window.addEventListener("pointerup", bvhEnd, true); window.addEventListener("pointercancel", bvhEnd, true);
+document.addEventListener("contextmenu", e => { if (bvOn() && e.target.closest && e.target.closest("#view .card[data-id]")) { e.preventDefault(); e.stopPropagation(); } }, true);
 
 /* ================= início ================= */
 function route() { const h = location.hash.slice(1), prev = ui.view; ui.view = VIEWS.some(v => v[0] === h) ? h : "quadro"; if (route.done && prev !== ui.view) { renderChrome(); transit("flip", render); } else { if (!route.done) ui.enter = true; render(); } route.done = true; }

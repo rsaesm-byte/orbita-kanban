@@ -133,7 +133,7 @@ function radOpen(cfg) {
   document.body.appendChild(ov); if (!again) requestAnimationFrame(() => ov.classList.add("in")); RW.step = step; radSel(RW.idx, true);
   const win = $(".nbr-win", ov);
   ov.addEventListener("pointermove", e => { if (e.pointerType === "touch" && !e.buttons) return; const r = win.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2, dist = Math.hypot(dx, dy) / (r.width / 400); if (dist < 50 || dist > 260) return; let a = Math.atan2(dy, dx) * 180 / Math.PI + 90; a = ((a % 360) + 360) % 360; const i = Math.round(a / step) % n; if (i !== RW.idx) radSel(i); });
-  ov.addEventListener("click", e => { if (e.target.closest(".nbr-back")) return radBack(); if (!e.target.closest(".nbr-win")) return e.target.closest(".nbr-title") ? null : radClose(); const g = e.target.closest(".nbr-sec"); if (g) { radSel(+g.dataset.i); radPick(); } else if (e.target.closest(".nbr-center")) cfg.back ? radBack() : radPick(); });
+  ov.addEventListener("click", e => { if (Date.now() < (RW.ncu || 0)) return; if (e.target.closest(".nbr-back")) return radBack(); if (!e.target.closest(".nbr-win")) return e.target.closest(".nbr-title") ? null : radClose(); const g = e.target.closest(".nbr-sec"); if (g) { radSel(+g.dataset.i); radPick(); } else if (e.target.closest(".nbr-center")) cfg.back ? radBack() : radPick(); });
   ov.addEventListener("contextmenu", e => { e.preventDefault(); cfg.back ? radBack() : radClose(); });
   ov.addEventListener("wheel", e => { e.preventDefault(); RW.wacc = (RW.wacc || 0) + (Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY); if (Math.abs(RW.wacc) >= 40) { radSel((RW.idx + Math.sign(RW.wacc) + n) % n); RW.wacc = 0; } }, { passive: false });
 }
