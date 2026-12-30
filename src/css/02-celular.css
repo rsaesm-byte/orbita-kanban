@@ -557,3 +557,11 @@ html:root .card .face.back input[type="checkbox"] { accent-color: #a594ff; }
 html:root .card .face.back :is(.btn, button.chip) { background: rgb(255 255 255 / .1) !important; color: #eceaff !important; border-color: rgb(255 255 255 / .2) !important; }
 html:root .card .face.back :is(.btn, button.chip):hover { background: rgb(139 123 255 / .3) !important; }
 html:root .card .face.back a { color: #c4b8ff; }
+/* celular: o card vira de verdade (deslize rápido para cima) */
+@media (max-width: 720px), (pointer: coarse) and (max-width: 1000px) {
+  .card.flipped .face.back { display: flex !important; }
+  .card:not(.ghost) { perspective: 1100px; }
+  html:root .card.flipped:not(.ghost) .card-in { transform: rotateY(180deg) !important; transform-style: preserve-3d !important; }
+  html:root .card.flk:not(.ghost) .card-in { transition: transform .5s cubic-bezier(.2, .8, .2, 1) !important; transform-style: preserve-3d !important; }
+  .card.flipped .face.back { max-height: none; }
+}
