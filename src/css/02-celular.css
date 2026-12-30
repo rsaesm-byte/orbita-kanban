@@ -529,3 +529,6 @@ body:not(.bvert) .col.vcoll .bh-strip { display: flex; flex-direction: column; a
 @keyframes erDust { to { opacity: 0; transform: translate(var(--dx), 46px) scale(calc(var(--s) * .4)); } }
 .col.er-gone { animation: none; opacity: 0; transition: opacity .3s, width .35s cubic-bezier(.4, 0, .2, 1), margin .35s, padding .35s; width: 0 !important; min-width: 0 !important; margin-inline: -7px; padding: 0; border-width: 0; overflow: hidden; -webkit-mask-image: none; mask-image: none; }
 body.bvert .col.er-gone { width: auto !important; height: 0; max-height: 0; margin-block: -8px; transition: opacity .3s, max-height .35s, margin .35s; }
+/* quadro vertical: virar o cartão continua funcionando (só o giro, sem o deslocamento 3D) */
+body.bvert .card:not(.ghost) { perspective: 1000px !important; }
+body.bvert .card:not(.ghost) .card-in { transform-style: preserve-3d !important; transform: rotateY(var(--flip, 0deg)) !important; transition: transform .45s cubic-bezier(.2, .8, .2, 1) !important; }
