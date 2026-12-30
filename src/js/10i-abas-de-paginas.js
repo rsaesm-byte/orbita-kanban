@@ -115,3 +115,6 @@ document.addEventListener("keydown", e => {
 document.addEventListener("keydown", e => { const t = e.target.closest && e.target.closest(".nbt-t"); if (!t || e.target !== t) return; const i = +t.dataset.i, n = NBT.tabs.length;
   if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); const j = (i + (e.key === "ArrowRight" ? 1 : -1) + n) % n; $$(".nbt-t")[j].focus(); }
   else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nbtGo(i); } else if (e.key === "Delete") { e.preventDefault(); nbtClose(i); } });
+
+/* abas do Manual (o resto fica em 03) */
+acts.manTab = el => { const v = el.dataset.v; if (v === ui.manTab) return; const q = $("#man_q"); if (q && q.value) { q.value = ""; ins.manQ(q); } ui.manTab = v; manTabApply(true); const m = $(".man-tabs-w"), view = $("#view"); if (m && view) { const top = m.getBoundingClientRect().top - view.getBoundingClientRect().top + view.scrollTop - 6; if (view.scrollTop > top) view.scrollTo({ top, behavior: "smooth" }); } haptic && haptic(5); };
