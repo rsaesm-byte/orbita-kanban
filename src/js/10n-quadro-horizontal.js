@@ -29,3 +29,18 @@ $("#view").addEventListener("wheel", e => { if (ui.view !== "quadro" || bvOn() |
 /* recolher na horizontal anima a largura */
 { const _bc = acts.bvColl; acts.bvColl = el => { _bc(el); if (!bvOn()) { const id = el.dataset.v, m = state.settings.vColl || {}, seg = $(`.bh-seg[data-v="${id}"]`); if (seg) seg.classList.toggle("cl", !!m[id]); const b = $(`.col[data-col="${id}"] .bh-tg`); if (b) b.setAttribute("aria-expanded", !m[id]); setTimeout(bhWin, 320); } }; }
 { const _g = acts.goCol; acts.goCol = el => { if (!bvOn()) { const id = el.dataset.v, m = state.settings.vColl || {}; if (m[id]) { m[id] = false; save(); const c = $(`.col[data-col="${id}"]`); if (c) c.classList.remove("vcoll"); const s = $(`.bh-seg[data-v="${id}"]`); if (s) s.classList.remove("cl"); setTimeout(() => _g(el), 260); return; } } _g(el); const c = $(`.col[data-col="${el.dataset.v}"]`); if (c && !bvOn()) { c.classList.remove("bh-flash"); void c.offsetWidth; c.classList.add("bh-flash"); } }; }
+/* apagar coluna: um apagador passa por cima, como numa lousa, e a coluna some */
+{ const _del = acts.colDel; acts.colDel = el => {
+  const id = el.dataset.id, col = $(`.col[data-col="${id}"]`);
+  if (cols().length < 2 || ui.armed !== "col" + id || !col || (typeof fxOn === "function" && !fxOn()) || matchMedia("(prefers-reduced-motion: reduce)").matches) return _del(el);
+  if (col.classList.contains("erasing")) return;
+  $$("details.menu[open]").forEach(d => d.open = false);
+  const W = col.offsetWidth, H = Math.min(col.offsetHeight, innerHeight * 1.2), rows = Math.max(3, Math.min(6, Math.round(H / 110))), pad = document.createElement("div");
+  pad.className = "er-pad"; pad.innerHTML = `<i class="er-eraser" aria-hidden="true"><b></b></i>`; { const cr = col.getBoundingClientRect(); Object.assign(pad.style, { position: "fixed", left: cr.left + "px", top: cr.top + "px", width: W + "px", height: H + "px" }); } document.body.appendChild(pad); col.classList.add("erasing"); haptic([8, 30, 8, 30, 8]);
+  const er = $(".er-eraser", pad), kf = []; for (let r = 0; r <= rows; r++) { const y = r / rows * (H - 30) - 10, l = -30, ri = W - 50; kf.push({ transform: `translate(${r % 2 ? ri : l}px, ${y}px) rotate(${r % 2 ? 8 : -8}deg)` }, { transform: `translate(${r % 2 ? l : ri}px, ${y + (H / rows) * .45}px) rotate(${r % 2 ? -8 : 8}deg)` }); }
+  const dur = 1250; er.animate(kf, { duration: dur, easing: "ease-in-out", fill: "forwards" });
+  col.style.setProperty("--erd", dur + "ms");
+  const dust = setInterval(() => { const r = er.getBoundingClientRect(), c = pad.getBoundingClientRect(); for (let i = 0; i < 3; i++) { const d = document.createElement("i"); d.className = "er-dust"; d.style.left = (r.left - c.left + Math.random() * r.width) + "px"; d.style.top = (r.top - c.top + r.height * .7 + Math.random() * 8) + "px"; d.style.setProperty("--dx", (Math.random() * 30 - 15).toFixed(0) + "px"); d.style.setProperty("--s", (.5 + Math.random()).toFixed(2)); pad.appendChild(d); setTimeout(() => d.remove(), 900); } }, 45);
+  setTimeout(() => { clearInterval(dust); col.classList.add("er-gone"); }, dur);
+  setTimeout(() => { pad.remove(); if (ui.armed === "col" + id) _del(el); }, dur + 380);
+}; }
