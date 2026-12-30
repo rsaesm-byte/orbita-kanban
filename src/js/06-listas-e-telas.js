@@ -14,7 +14,7 @@ function nbItemHtml(n, h) {
 }
 function nbItems() {
   const a = nbList(), hier = nbHier();
-  const none = `<div class="nb-none">${NB.q || NB.tag ? "Nenhuma página encontrada." : NB.nb === "trash" ? "Lixeira vazia." : hier ? "Nenhuma página aqui ainda." : "Nenhuma nota aqui ainda."}${NB.nb !== "trash" ? `<br><button class="btn sm" data-act="nbNew">${ic("plus")}${hier ? "Criar página" : "Criar nota"}</button>` : ""}</div>`;
+  const none = NB.q || NB.tag || NB.nb === "trash" || !nbBook(NB.nb) ? `<div class="nb-none">${NB.q || NB.tag ? "Nenhuma página encontrada." : NB.nb === "trash" ? "Lixeira vazia." : "Nenhuma nota aqui ainda."}${NB.nb !== "trash" ? `<br><button class="btn sm" data-act="nbNew">${ic("plus")}Criar nota</button>` : ""}</div>` : nbEmptyHere();
   if (!hier) return a.map(n => nbItemHtml(n)).join("") || none;
   let hide = 99; const out = [];
   a.forEach((n, i) => { if (n.lvl > hide) return; hide = 99; let kids = 0; for (let j = i + 1; j < a.length && a[j].lvl > n.lvl; j++) kids++; const fold = kids > 0 && nbIsFold(n.id); if (fold) hide = n.lvl; out.push(nbItemHtml(n, { lv: n.lvl, kids, fold })); });
@@ -47,7 +47,7 @@ function nbSide() {
     return `<div class="nb-brow" data-sort="book" data-sid="${b.id}" data-ax="y"><span class="srt-grip side" title="Arraste para mudar a ordem dos cadernos" aria-hidden="true">⋮⋮</span>${fb(b.id, open, b.name)}<button class="nb-row${on(b.id)}" style="--ch:${b.hue}" data-act="nbBook" data-id="${b.id}"><span>${b.icon}</span>${esc(b.name)}<small>${cnt(b.id)}</small></button><button class="nb-bed" data-act="nbSecAdd" data-p="" data-nb="${b.id}" aria-label="Nova seção em ${esc(b.name)}" title="Nova seção">＋</button><button class="nb-bed" data-act="nbBookEdit" data-id="${b.id}" aria-label="Editar caderno ${esc(b.name)}">✎</button></div>
       ${NB.editBook === b.id ? `<div class="nb-bedit"><input class="inp" value="${esc(b.name)}" data-in="nbBookName" data-id="${b.id}" aria-label="Nome do caderno">${nbEmoGrid("nbBookIcon", ` data-id="${b.id}"`)}<div class="nb-hues">${NB_COV.map(h => `<button type="button" style="--ch:${h}" class="${h === b.hue ? "on" : ""}" data-act="nbBookHue" data-id="${b.id}" data-v="${h}" aria-label="Cor"></button>`).join("")}</div><button class="btn sm ghost" data-act="nbBookDel" data-id="${b.id}">Excluir caderno</button></div>` : ""}${rows ? `<div class="nb-tree">${rows}</div>` : ""}`;
   };
-  return `<div class="nb-new"><button class="btn main" data-act="nbNew">${ic("plus")}Nova página</button><button class="btn" data-act="nbTplToggle" aria-label="Modelos de página" title="Modelos">▾</button></div>
+  return `<div class="nb-new"><button class="btn main" data-act="nbNew">${ic("plus")}Nova página</button><button class="btn nb-crtog" data-act="nbCreate" aria-label="Criar página, seção, divisória ou caderno" title="Criar página, subpágina, seção, divisória ou caderno (Alt+N)">✨</button></div>
   ${NB.tpl ? `<div class="nb-tpls">${NB_TPL.map(t => `<button type="button" data-act="nbNew" data-v="${t.k}"><span>${t.i}</span>${t.n}</button>`).join("")}</div>` : ""}
   <button class="nb-hoje" data-act="nbDaily"><span>📔</span><span><b>Diário de hoje</b><small>${new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "short" })}</small></span></button>
   <nav class="nb-nav" aria-label="Cadernos">
@@ -94,7 +94,7 @@ function nbListHtml() {
   const title = NB.nb === "all" ? "Todas as páginas" : NB.nb === "fav" ? "Favoritas" : NB.nb === "trash" ? "Lixeira" : cur ? cur.name : NB.sec === "none" ? "Páginas soltas" : b ? b.name : "Notas";
   const sub = cur ? nbLvName(nbDepth(cur)) + " · " + (b ? b.name : "") : b && NB.sec === "none" ? b.name : b ? "Caderno" : "";
   const pgtb = hier ? `<div class="nb-pgtb" role="toolbar" aria-label="Organizar páginas"><button type="button" class="btn sm" data-act="nbNew">${ic("plus")}Página</button><button type="button" class="btn sm" data-act="nbPgSub" title="Nova subpágina da página aberta">↳ Subpágina</button><span class="spacer"></span><button type="button" class="btn sm nb-ib" data-act="nbPgLv" data-d="-1" title="Promover (Shift+Tab)" aria-label="Promover página">⇤</button><button type="button" class="btn sm nb-ib" data-act="nbPgLv" data-d="1" title="Tornar subpágina (Tab)" aria-label="Tornar subpágina">⇥</button><button type="button" class="btn sm nb-ib" data-act="nbPgMv" data-d="-1" title="Subir (Alt+↑)" aria-label="Subir página">↑</button><button type="button" class="btn sm nb-ib" data-act="nbPgMv" data-d="1" title="Descer (Alt+↓)" aria-label="Descer página">↓</button></div>` : "";
-  return `<div class="nb-lh"><button class="btn sm nb-sidebtn" data-act="nbSide" aria-label="Cadernos e filtros">☰</button><h2>${sub ? `<small>${esc(sub)}</small>` : ""}<span>${esc(title)}</span></h2>${NB.nb === "trash" ? `<button class="btn sm" data-act="nbEmpty">Esvaziar</button>` : `<button class="btn sm" data-act="nbNew" aria-label="Nova página" title="Nova página">${ic("plus")}</button>`}</div>${nbLayTabs() ? "" : nbLaySwitch()}
+  return `<div class="nb-lh"><button class="btn sm nb-sidebtn" data-act="nbSide" aria-label="Cadernos e filtros">☰</button><h2>${sub ? `<small>${esc(sub)}</small>` : ""}<span>${esc(title)}</span></h2>${NB.nb === "trash" ? `<button class="btn sm" data-act="nbEmpty">Esvaziar</button>` : `<button class="btn sm main nb-crbtn" data-act="nbCreate" aria-label="Criar" title="Criar página, subpágina, seção, divisória ou caderno (Alt+N)">${ic("plus")}<span>Criar</span></button>`}</div>${nbLayTabs() ? "" : nbLaySwitch()}
   ${nbLayTabs() ? "" : nbSecBar()}
   <div class="nb-sr"><span>${ic("search")}</span><input class="inp" id="nb-q" type="search" placeholder="Buscar nas páginas…" value="${esc(NB.q)}" data-in="nbQ" aria-label="Buscar nas páginas">${NB.nb === "trash" ? "" : nbSortSel("page")}${NB.tag ? `<button class="chip on" data-act="nbTag" data-v="${esc(NB.tag)}">#${esc(NB.tag)} ✕</button>` : ""}</div>
   ${pgtb}
@@ -148,7 +148,7 @@ function nbLocStrip(n, ro) {
 }
 function nbEditor() {
   const n = nbGet(NB.sel);
-  if (!n) return `<div class="nb-empty"><div class="nb-big">📓</div><h2>Seu caderno</h2><p class="meta">Escolha uma página ao lado ou comece algo novo.</p><div class="nb-ebtn"><button class="btn main" data-act="nbNew">${ic("plus")}Nova página</button><button class="btn" data-act="nbDaily">📔 Diário de hoje</button></div></div>`;
+  if (!n) return `<div class="nb-empty"><div class="nb-big">📓</div><h2>Seu caderno</h2><p class="meta">Escolha uma página ao lado ou comece algo novo.</p><div class="nb-ebtn"><button class="btn main" data-act="nbNew">${ic("plus")}Nova página</button><button class="btn" data-act="nbCreate">✨ Criar seção, divisória…</button><button class="btn" data-act="nbDaily">📔 Diário de hoje</button></div></div>`;
   const b = nbBook(n.nb), ro = !!n.trashed, vis = nbVisual();
   const R = (v, l, t) => `<button type="button" data-act="nbV" data-v="${v}" title="${t}" aria-label="${t.replace(/ \(.*\)$/, "")}">${l}</button>`;
   const rib = ro ? "" : nbRibHtml(R);
