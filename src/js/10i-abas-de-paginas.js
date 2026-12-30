@@ -117,4 +117,6 @@ document.addEventListener("keydown", e => { const t = e.target.closest && e.targ
   else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nbtGo(i); } else if (e.key === "Delete") { e.preventDefault(); nbtClose(i); } });
 
 /* abas do Manual (o resto fica em 03) */
-acts.manTab = el => { const v = el.dataset.v; if (v === ui.manTab) return; const q = $("#man_q"); if (q && q.value) { q.value = ""; ins.manQ(q); } ui.manTab = v; manTabApply(true); const m = $(".man-tabs-w"), view = $("#view"); if (m && view) { const top = m.getBoundingClientRect().top - view.getBoundingClientRect().top + view.scrollTop - 6; if (view.scrollTop > top) view.scrollTo({ top, behavior: "smooth" }); } haptic && haptic(5); };
+acts.manTab = el => { const v = el.dataset.v, q = $("#man_q"), had = q && q.value; if (v === ui.manTab && !had && !(v !== "home" && ui.manCh && el.closest(".man-tabs") && 0)) { if (v === "home" || !el.closest(".man-tabs")) return manRender(false); } if (q) q.value = ""; const ord = MAN_TABS.map(t => t[0]), dir = Math.sign(ord.indexOf(v) - ord.indexOf(ui.manTab)) || 1; ui.manTab = v; ui.manCh = null; manRender(true, dir); haptic && haptic(5); };
+acts.manJump = el => manGo(el.dataset.v);
+ins.manQ = el => { clearTimeout(ins.manQ.t); ins.manQ.t = setTimeout(() => manRender(false), 120); };

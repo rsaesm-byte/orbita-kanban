@@ -1044,6 +1044,95 @@ html:root .upd-bar .btn.main { background: #fff !important; color: #17304a !impo
 @media (prefers-reduced-motion: reduce) { .man-orbit i, .man-sun, .man-nw, .man-sec.man-pop, .man-sec.man-pop *, .man-ink { animation: none !important; transition: none !important; } }
 :root[data-calm="on"] .man-orbit i, :root[data-calm="on"] .man-sun, :root[data-calm="on"] .man-sec.man-pop { animation: none !important; }
 @media (max-width: 860px) { .man-tabs-w { position: relative; top: auto; background: none; } }
+/* ===== Manual em páginas ===== */
+.man-pages .man-tabs-w { margin-top: 0; }
+.man-stage { position: relative; min-height: 60vh; }
+.man-page-in.go { animation: manIn .42s cubic-bezier(.2, 1, .3, 1) both; }
+.man-page-in.leave { animation: manOut .14s ease-in both; }
+@keyframes manIn { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 46px)) rotateY(calc(var(--dir, 1) * -6deg)); filter: blur(4px); } }
+@keyframes manOut { to { opacity: 0; transform: translateX(calc(var(--dir, 1) * -30px)); filter: blur(3px); } }
+.man-page-in { perspective: 1200px; transform-origin: 50% 0; }
+.man-page-in.go .man-sec .man-card, .man-page-in.go .man-steps li, .man-page-in.go .man-note { animation: manCard .45s ease both; animation-delay: .12s; }
+.man-page-in.go .man-steps li:nth-child(2) { animation-delay: .18s; } .man-page-in.go .man-steps li:nth-child(3) { animation-delay: .24s; } .man-page-in.go .man-steps li:nth-child(n+4) { animation-delay: .3s; }
+.man-page-in.go .man-card:nth-child(2) { animation-delay: .17s; } .man-page-in.go .man-card:nth-child(3) { animation-delay: .22s; } .man-page-in.go .man-card:nth-child(n+4) { animation-delay: .27s; }
+.man-page-in.go .man-num { animation: manNum .6s cubic-bezier(.2, 1.6, .3, 1) both .1s; }
+.man-page { border-top: 4px solid var(--pc, var(--accent)); }
+.man-page .man-num { color: var(--pc, var(--accent)); }
+.man-crumb { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--ink3); margin: 2px 4px 8px; }
+.man-crumb a { color: var(--ink2); text-decoration: none; font-weight: 600; } .man-crumb a:hover { color: var(--accent); } .man-crumb i { font-style: normal; opacity: .5; }
+.man-dots { display: flex; gap: 5px; margin: 0 4px 14px; }
+.man-dots i { flex: 1; max-width: 46px; height: 4px; border-radius: 4px; background: color-mix(in oklab, var(--ink) 10%, transparent); transition: background .3s; }
+.man-dots i.done { background: color-mix(in oklab, var(--accent) 45%, transparent); } .man-dots i.on { background: var(--accent); box-shadow: 0 0 10px color-mix(in oklab, var(--accent) 60%, transparent); }
+.man-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0 30px; }
+.man-pg { display: grid; gap: 3px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); cursor: pointer; text-align: left; transition: transform .2s, border-color .2s, box-shadow .2s; }
+.man-pg.next { text-align: right; } .man-pg small { color: var(--ink3); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; } .man-pg b { font-size: 15px; }
+.man-pg:hover { border-color: var(--accent); box-shadow: 0 8px 24px color-mix(in oklab, var(--accent) 18%, transparent); } .man-pg.prev:hover { transform: translateX(-3px); } .man-pg.next:hover { transform: translateX(3px); }
+.man-pg.next { background: linear-gradient(135deg, color-mix(in oklab, var(--accent) 10%, var(--surface)), var(--surface)); }
+/* lateral */
+.man-pt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 4px 0 8px; border-radius: 12px; background: color-mix(in oklab, var(--pc) 12%, transparent); border: 1px solid color-mix(in oklab, var(--pc) 30%, transparent); }
+.man-pt > span { font-size: 22px; } .man-pt b { display: block; font-size: 14px; } .man-pt small { color: var(--ink3); font-size: 11px; }
+#man-nav a em { font-style: normal; font-size: 10.5px; font-weight: 800; opacity: .5; min-width: 18px; font-variant-numeric: tabular-nums; }
+#man-nav a small { margin-left: auto; font-size: 10.5px; opacity: .55; }
+#man-nav a.man-home { margin-top: 10px; border-top: 1px dashed var(--line); border-radius: 0; padding-top: 12px; font-size: 12px; }
+/* início */
+.man-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .man-stats span { padding: 5px 12px; border-radius: 999px; background: color-mix(in oklab, var(--surface) 70%, transparent); border: 1px solid var(--line); font-size: 12px; color: var(--ink2); } .man-stats b { color: var(--accent); font-size: 14px; }
+.man-how, .man-start, .man-newb, .man-keys, .man-help { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px 24px; margin: 16px 0; }
+.man-how h3, .man-start h3, .man-newb h3, .man-keys h3, .man-h3 { margin: 0 0 12px; font: 700 17px var(--display, inherit); }
+.man-h3 { margin: 26px 4px 12px; font-size: 19px; }
+.man-how-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.man-how-g > div { position: relative; padding: 14px 14px 12px 50px; border-radius: 14px; background: color-mix(in oklab, var(--accent) 5%, transparent); }
+.man-how-g span { position: absolute; left: 12px; top: 12px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; font-size: 13px; }
+.man-how-g b { font-size: 14px; } .man-how-g p { margin: 4px 0 0; font-size: 12.5px; color: var(--ink2); line-height: 1.45; }
+.man-st-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; } .man-st-h h3 { margin: 0; }
+.man-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.man-part { position: relative; display: grid; gap: 8px; align-content: start; text-align: left; padding: 18px 18px 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); cursor: pointer; overflow: hidden; isolation: isolate; animation: manCard .5s ease both; animation-delay: calc(var(--i) * 50ms); transition: transform .25s cubic-bezier(.2, 1.3, .3, 1), box-shadow .25s, border-color .25s; }
+.man-part::before { content: ""; position: absolute; z-index: -1; right: -40px; top: -40px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--pc) 28%, transparent), transparent 70%); transition: transform .4s; }
+.man-part::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--pc); }
+.man-part:hover { transform: translateY(-4px); border-color: color-mix(in oklab, var(--pc) 55%, var(--line)); box-shadow: 0 14px 32px color-mix(in oklab, var(--pc) 22%, transparent); } .man-part:hover::before { transform: scale(1.5); }
+.man-pe { font-size: 30px; line-height: 1; transition: transform .35s cubic-bezier(.2, 1.6, .3, 1); } .man-part:hover .man-pe { transform: scale(1.15) rotate(-8deg); }
+.man-pn { display: grid; gap: 1px; } .man-pn small { font-size: 10.5px; font-weight: 700; color: var(--ink3); letter-spacing: .05em; text-transform: uppercase; } .man-pn b { font: 700 17px var(--display, inherit); } .man-pn i { font-style: normal; font-size: 12px; color: var(--pc); font-weight: 700; }
+.man-pd { font-size: 12.5px; line-height: 1.45; color: var(--ink2); }
+.man-pl { display: flex; flex-wrap: wrap; gap: 4px; } .man-pl em { font-style: normal; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--ink2); } .man-pl em.more { background: color-mix(in oklab, var(--pc) 15%, transparent); color: var(--pc); font-weight: 700; }
+.man-pa { justify-self: end; font-size: 12px; font-weight: 700; color: var(--pc); transition: transform .2s; } .man-part:hover .man-pa { transform: translateX(4px); }
+.man-newg { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.man-nw2 { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 12px; text-align: left; border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); border-radius: 14px; background: color-mix(in oklab, var(--accent) 6%, var(--surface)); color: var(--ink); cursor: pointer; animation: manNw .5s cubic-bezier(.2, 1.4, .3, 1) both; animation-delay: calc(.1s + var(--i) * 60ms); transition: transform .15s, box-shadow .15s; }
+.man-nw2 span { grid-row: span 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--surface); color: var(--accent); font-weight: 800; font-size: 15px; } .man-nw2 b { font-size: 13.5px; } .man-nw2 small { font-size: 11.5px; color: var(--ink3); }
+.man-nw2:hover { transform: translateY(-2px); box-shadow: 0 8px 20px color-mix(in oklab, var(--accent) 22%, transparent); }
+.man-kg { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-bottom: 8px; } .man-kg div { display: flex; align-items: center; gap: 6px; padding: 9px 12px; border-radius: 12px; background: color-mix(in oklab, var(--ink) 4%, transparent); } .man-kg span { margin-left: auto; font-size: 12px; color: var(--ink2); }
+.man-help { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: linear-gradient(135deg, color-mix(in oklab, var(--accent) 14%, var(--surface)), var(--surface)); } .man-help p { margin: 4px 0 0; font-size: 13px; color: var(--ink2); }
+/* resultados da busca */
+.man-res h2 { font: 700 20px var(--display, inherit); margin: 4px 4px 14px; }
+.man-ri { display: grid; gap: 3px; width: 100%; text-align: left; padding: 14px 18px; margin-bottom: 10px; border: 1px solid var(--line); border-left: 4px solid var(--pc); border-radius: 14px; background: var(--surface); color: var(--ink); cursor: pointer; animation: manCard .35s ease both; animation-delay: calc(var(--i) * 35ms); transition: transform .15s, box-shadow .15s; }
+.man-ri small { font-size: 11px; color: var(--ink3); font-weight: 700; } .man-ri b { font-size: 15px; } .man-ri span { font-size: 12.5px; color: var(--ink2); line-height: 1.45; } .man-ri mark { background: color-mix(in oklab, var(--accent) 25%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; }
+.man-ri:hover { transform: translateX(3px); box-shadow: 0 6px 18px rgb(0 0 0 / .07); }
+@media (max-width: 860px) { .man-how-g { grid-template-columns: 1fr; } .man-pager { grid-template-columns: 1fr; } .man-pg.next { text-align: left; } .man-help { flex-direction: column; align-items: flex-start; } .man-how, .man-start, .man-newb, .man-keys, .man-help { padding: 16px; } #man-nav a.man-home, .man-pt { display: none; } }
+@media (prefers-reduced-motion: reduce) { .man-page-in.go, .man-page-in.leave, .man-part, .man-nw2, .man-ri, .man-page-in.go * { animation: none !important; } }
+/* abas coloridas do manual, como as divisórias do caderno */
+.man-pages .man-tabs-w { background: none; padding-top: 4px; }
+.man-pages .man-tabs { align-items: flex-end; gap: 4px; padding: 0 6px; border: 0; border-bottom: 4px solid var(--pc, var(--accent)); border-radius: 0; background: none; box-shadow: none; transition: border-color .35s; }
+.man-pages .man-ink { display: none; }
+.man-pages .man-tab { flex-direction: column; align-items: flex-start; gap: 0; padding: 6px 14px 7px; border-radius: 12px 12px 0 0; border: 1px solid color-mix(in oklab, var(--pc) 35%, transparent); border-bottom: 0; background: color-mix(in oklab, var(--pc) 16%, var(--surface)); color: color-mix(in oklab, var(--pc) 60%, var(--ink)); transform-origin: 50% 100%; transition: background .25s, color .25s, transform .25s cubic-bezier(.2, 1.4, .3, 1), padding .25s, box-shadow .25s; }
+.man-pages .man-tab > :not(.man-tk) { display: inline; }
+.man-pages .man-tab { display: grid; grid-template-columns: auto auto auto; column-gap: 6px; align-items: center; }
+.man-tk { grid-column: 1 / -1; font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .7; line-height: 1.3; }
+.man-pages .man-tab:hover { background: color-mix(in oklab, var(--pc) 28%, var(--surface)); transform: translateY(-2px); }
+.man-pages .man-tab.on { background: var(--pc); color: #fff; border-color: var(--pc); padding-top: 10px; padding-bottom: 9px; box-shadow: 0 -6px 16px color-mix(in oklab, var(--pc) 35%, transparent); }
+.man-pages .man-tab.on .man-tk { opacity: .85; }
+.man-pages .man-tab.on small { color: #fff; opacity: .85; }
+.man-pages .man-tab.on .man-te { transform: scale(1.18) rotate(-8deg); }
+.man-pages .man-stage { border-top: 0; }
+.man-pages .man-page { border-top: 0; border-radius: 0 0 20px 20px; box-shadow: inset 0 4px 0 color-mix(in oklab, var(--pc) 25%, transparent); }
+.man-pages .man-crumb { margin-top: 12px; }
+.man-pages .man-dots i.on { background: var(--pc); box-shadow: 0 0 10px color-mix(in oklab, var(--pc) 60%, transparent); } .man-pages .man-dots i.done { background: color-mix(in oklab, var(--pc) 45%, transparent); }
+.man-pages #man-nav a.on { background: color-mix(in oklab, var(--pc) 14%, transparent); color: color-mix(in oklab, var(--pc) 75%, var(--ink)); border-left-color: var(--pc); }
+.man-pages #man-nav a.on em { color: var(--pc); opacity: 1; }
+.man-pages .man-pg:hover { border-color: var(--pc); box-shadow: 0 8px 24px color-mix(in oklab, var(--pc) 20%, transparent); }
+.man-pages .man-pg.next { background: linear-gradient(135deg, color-mix(in oklab, var(--pc) 12%, var(--surface)), var(--surface)); }
+.man-pages .man-pg.next b { color: color-mix(in oklab, var(--pc) 70%, var(--ink)); }
+@media (max-width: 860px) { .man-pages .man-tab { padding: 5px 10px 6px; } .man-pages .man-tab.on { padding-top: 8px; padding-bottom: 7px; } .man-tk { font-size: 8.5px; } }
+.man-pages #man-nav a.man-sp { border-left: 3px solid var(--pc); margin-bottom: 3px; background: color-mix(in oklab, var(--pc) 7%, transparent); }
+.man-pages #man-nav a.man-sp:hover { background: color-mix(in oklab, var(--pc) 18%, transparent); color: color-mix(in oklab, var(--pc) 70%, var(--ink)); }
+.man-pages #man-nav a.man-sp em { opacity: 1; font-size: 13px; }
 
 /* ===== Notebook ===== */
 body[data-view="notas"] main { overflow: hidden; }
@@ -3551,7 +3640,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261230.1729";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261230.1733";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -5204,55 +5293,88 @@ const GLOSS = [["Alfinete", "Marca um campo para aparecer no cartão do quadro."
   ["Modelo", "Conjunto de campos de um tipo de cartão (Trabalho JBS, Faculdade…)."], ["Modo calmo", "Desliga animações e sons."], ["Modo cena", "Recolhe as colunas e deixa quase transparentes para ver o fundo animado (Alt+S)."], ["Órbita", "Visão em formato de sistema solar."], ["Prioridade", "Crítica, alta, média ou baixa; define cor e tamanho."],
   ["Quadro", "Espaço de trabalho com colunas e tarefas próprias."], ["Tag", "Etiqueta colorida para agrupar tarefas."], ["Token", "Código que autoriza o app a usar seu Gist no GitHub."], ["Verso", "Lado de trás do cartão, com o checklist."]];
 
-const MAN_TABS = [["all", "Tudo", "✦"], ["Começando", "Começando", "🚀"], ["O dia a dia", "Dia a dia", "☀️"], ["Visões", "Visões", "🔭"], ["Notebook", "Notebook", "📓"], ["Ajustes", "Ajustes", "⚙️"], ["Dados e segurança", "Dados", "🛡️"], ["Ajuda", "Ajuda", "🛟"], ["Consulta", "A–Z", "🔤"]];
-const MAN_NEW = [["nbabas", "🗂", "Abas de páginas"], ["rodas", "◎", "Rodas rápidas"], ["nbescrever", "1.a", "Tipos de lista"], ["nbimagens", "🖍", "Marcar imagens"], ["nbligar", "🕸", "Mapa animado"], ["notebook", "✨", "Criar no Notebook"]];
-function renderManual() {
-  const ORD = MAN_TABS.map(t => t[0]), S = MANUAL().map((s, i) => ({ ...s, o: i })).sort((a, b) => (ORD.indexOf(a.grp) - ORD.indexOf(b.grp)) || a.o - b.o), groups = [...new Set(S.map(s => s.grp))];
-  if (!ui.manTab || !MAN_TABS.some(t => t[0] === ui.manTab)) ui.manTab = "all";
-  const cnt = g => g === "all" ? S.length + 1 : g === "Consulta" ? 1 : S.filter(s => s.grp === g).length;
-  const tabs = `<div class="man-tabs-w"><nav class="man-tabs" role="tablist" aria-label="Partes do manual">${MAN_TABS.map(([v, l, e]) => `<button type="button" role="tab" class="man-tab${ui.manTab === v ? " on" : ""}" data-act="manTab" data-v="${v}" aria-selected="${ui.manTab === v}"><span class="man-te">${e}</span><span class="man-tl">${l}</span><small>${cnt(v)}</small></button>`).join("")}<span class="man-ink" aria-hidden="true"><i></i></span></nav><div class="man-prog" aria-hidden="true"><i></i></div></div>`;
-  const toc = groups.map(g => `<div class="man-tg" data-grp="${g}">${g}</div>` + S.filter(s => s.grp === g).map(s => `<a href="#" data-act="manJump" data-v="${s.id}" data-sec="${s.id}" data-grp="${g}">${ic(s.icon)}<span>${s.t}</span></a>`).join("")).join("") + `<div class="man-tg" data-grp="Consulta">Consulta</div><a href="#" data-act="manJump" data-v="glossario" data-sec="glossario" data-grp="Consulta">${ic("book")}<span>Glossário A a Z</span></a>`;
-  const body = S.map((s, i) => `<section class="man-sec" id="m-${s.id}" data-sec="${s.id}" data-grp="${s.grp}"><header><span class="man-num">${String(i + 1).padStart(2, "0")}</span><div><div class="man-grp">${s.grp}</div><h2>${s.t}</h2></div><span class="man-ico">${ic(s.icon)}</span></header><p class="man-lead">${s.lead}</p>${s.html}${s.bridge ? `<a href="#" class="man-next" data-act="manJump" data-v="${S[i + 1] ? S[i + 1].id : "glossario"}"><span>${s.bridge}</span><b>${S[i + 1] ? S[i + 1].t : "Glossário"} →</b></a>` : ""}</section>`).join("");
-  const letters = [...new Set(GLOSS.map(g => g[0][0].toUpperCase()))];
-  const gl = `<section class="man-sec" id="m-glossario" data-sec="glossario" data-grp="Consulta"><header><span class="man-num">A–Z</span><div><div class="man-grp">Consulta</div><h2>Glossário de A a Z</h2></div><span class="man-ico">${ic("book")}</span></header><p class="man-lead">Todos os termos do sistema, em ordem alfabética.</p><div class="man-az">${letters.map(l => `<a href="#" data-act="manLetter" data-v="${l}">${l}</a>`).join("")}</div>${GLOSS.map(([a, b]) => `<dl class="man-gl" data-l="${a[0].toUpperCase()}"><dt>${a}</dt><dd>${b}</dd></dl>`).join("")}</section>`;
-  const orbit = `<div class="man-orbit" aria-hidden="true"><i class="o1"><b></b></i><i class="o2"><b></b></i><i class="o3"><b></b></i><span class="man-sun">📘</span></div>`;
-  $("#view").innerHTML = `<div class="man${ui.en}" data-tab="${ui.manTab}"><aside class="man-toc" aria-label="Índice do manual"><div class="man-search">${ic("search")}<input id="man_q" data-in="manQ" placeholder="Buscar no manual…" autocomplete="off" aria-label="Buscar no manual"></div><nav>${toc}</nav></aside>
-  <article class="man-main"><header class="man-hero">${orbit}<span class="man-eyebrow">${ic("book")} Manual do Usuário</span><h1>Tudo sobre o Órbita Kanban, de A a Z</h1><p>Do primeiro cartão ao Notebook com abas. Escolha uma parte nas abas abaixo, leia na ordem ou use a busca para ir direto ao ponto.</p>
-  <div class="man-quick"><button class="man-q" data-act="manJump" data-v="comecar"><b>1</b><span>Comece em 3 minutos</span></button><button class="man-q" data-act="manJump" data-v="criar"><b>2</b><span>Criar tarefas rápido</span></button><button class="man-q" data-act="manJump" data-v="sync"><b>3</b><span>Usar em vários computadores</span></button><button class="man-q" data-act="manJump" data-v="faq"><b>?</b><span>Estou com dificuldade</span></button></div>
-  <div class="man-news"><span class="man-nl">✦ Novidades</span>${MAN_NEW.map(([id, e, l], i) => `<button type="button" class="man-nw" style="--i:${i}" data-act="manJump" data-v="${id}"><span>${e}</span>${l}</button>`).join("")}</div></header>
-  ${tabs}<div class="man-empty" hidden>Nada encontrado. Tente outra palavra, como <i>prazo</i>, <i>checklist</i> ou <i>token</i>.</div>${body}${gl}<div class="man-tabnext" id="man-tabnext"></div><footer class="man-foot">Fim do manual. Dúvida que não está aqui? Aperte ${`<kbd>?</kbd>`} para os atalhos ou volte ao <a href="#" data-act="manJump" data-v="faq">FAQ</a>.</footer></article></div>`;
-  manTabApply(false); manSpy();
+/* ---------- Manual em páginas: uma aba por parte, um capítulo por página (sem rolagem infinita) ---------- */
+const MAN_TABS = [["home", "Início", "🏠"], ["Começando", "Começando", "🚀"], ["O dia a dia", "Dia a dia", "☀️"], ["Visões", "Visões", "🔭"], ["Notebook", "Notebook", "📓"], ["Ajustes", "Ajustes", "⚙️"], ["Dados e segurança", "Dados", "🛡️"], ["Ajuda", "Ajuda", "🛟"], ["Consulta", "A–Z", "🔤"]];
+const MAN_DESC = { "Começando": ["Primeiros passos", "Crie, mova e conclua sua primeira tarefa, conheça cada pedaço da tela e organize vários quadros.", "#3aa0ff"], "O dia a dia": ["O que você usa todo dia", "Colunas, cartões, a gaveta da tarefa, checklist, modelos, rodas rápidas, cronômetro, repetição, busca e atendimento de chamados.", "#f5a524"], "Visões": ["Outros jeitos de ver", "Órbita, Lista, Agenda, Foco do dia, Relatórios, subtarefas e dependências: as mesmas tarefas, vistas de ângulos diferentes.", "#9b7bff"], "Notebook": ["Seu caderno estilo OneNote", "Cadernos, seções e páginas, abas de páginas como no Obsidian, formatação completa, imagens marcadas e o mapa de notas.", "#14b8a6"], "Ajustes": ["Do seu jeito", "Lembretes, aparência e temas, app instalado, bloqueio com senha ou biometria, ícone e configurações.", "#ec4899"], "Dados e segurança": ["Nada se perde", "Onde seus dados ficam, sincronização com o GitHub entre aparelhos, exportação, lixeira e backups automáticos.", "#22c55e"], "Ajuda": ["Quando algo não sai como esperado", "Problemas comuns com solução passo a passo e a lista completa de atalhos e gestos.", "#f97316"], "Consulta": ["Glossário de A a Z", "Todos os termos do sistema explicados em uma linha.", "#64748b"] };
+const MAN_NEW = [["nbabas", "🗂", "Abas de páginas", "Várias páginas abertas, como no Obsidian"], ["rodas", "◎", "Rodas rápidas", "Segure Alt+W e mude um card num gesto"], ["nbescrever", "1.a", "Tipos de lista", "Setas, vistos, A. B. C., 1.1 e 1.a"], ["nbimagens", "🖍", "Marcar imagens", "Setas, texto, desfoque e adesivos"], ["nbligar", "🕸", "Mapa animado", "As notas nascem uma a uma"], ["notebook", "✨", "Criar no Notebook", "Tudo num painel só, com prévia"]];
+function manData() {
+  const ORD = MAN_TABS.map(t => t[0]); const S = MANUAL().map((s, i) => ({ ...s, o: i })).sort((a, b) => (ORD.indexOf(a.grp) - ORD.indexOf(b.grp)) || a.o - b.o);
+  S.push({ grp: "Consulta", id: "glossario", icon: "book", t: "Glossário de A a Z", lead: "Todos os termos do sistema, em ordem alfabética. Toque numa letra para ir direto a ela.", html: "", gl: true });
+  return S;
 }
-/* abas do manual: filtra as partes com transição e move o “cometa” embaixo da aba */
-function manTabApply(anim) {
-  const man = $(".man"); if (!man) return; const t = ui.manTab || "all", q = $("#man_q"), searching = q && q.value.trim();
-  man.dataset.tab = t; let k = 0;
-  $$(".man-sec", man).forEach(s => { const off = !searching && t !== "all" && s.dataset.grp !== t; s.classList.toggle("man-off", off); if (!off && anim) { s.style.setProperty("--si", Math.min(k++, 8)); s.classList.remove("man-pop"); void s.offsetWidth; s.classList.add("man-pop", "in"); } });
-  $$(".man-toc [data-grp]", man).forEach(a => a.classList.toggle("man-off", !searching && t !== "all" && a.dataset.grp !== t));
-  $$(".man-tab", man).forEach(b => { const on = b.dataset.v === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
-  const nx = $("#man-tabnext"), i = MAN_TABS.findIndex(x => x[0] === t), n = MAN_TABS[i + 1];
-  if (nx) nx.innerHTML = t !== "all" && !searching && n ? `<button type="button" class="man-tn" data-act="manTab" data-v="${n[0]}"><small>Próxima parte</small><b>${n[2]} ${n[1]} →</b></button>` : "";
-  manInk(anim);
+function renderManual() {
+  const S = manRender.S = manData();
+  if (!MAN_TABS.some(t => t[0] === ui.manTab)) ui.manTab = "home";
+  const cnt = g => g === "home" ? "" : S.filter(s => s.grp === g).length;
+  const tabs = `<div class="man-tabs-w"><nav class="man-tabs" role="tablist" aria-label="Partes do manual">${MAN_TABS.map(([v, l, e]) => `<button type="button" role="tab" class="man-tab" data-act="manTab" data-v="${v}" style="--pc:${v === "home" ? "var(--accent)" : MAN_DESC[v][2]}"><span class="man-tk">${v === "home" ? "Manual" : String(MAN_TABS.findIndex(x => x[0] === v)).padStart(2, "0")}</span><span class="man-te">${e}</span><span class="man-tl">${l}</span>${cnt(v) ? `<small>${cnt(v)}</small>` : ""}</button>`).join("")}<span class="man-ink" aria-hidden="true"><i></i></span></nav></div>`;
+  $("#view").innerHTML = `<div class="man man-pages${ui.en}"><aside class="man-toc" aria-label="Índice do manual"><div class="man-search">${ic("search")}<input id="man_q" data-in="manQ" placeholder="Buscar no manual…" autocomplete="off" aria-label="Buscar no manual"></div><nav id="man-nav"></nav></aside>
+  <article class="man-main">${tabs}<div class="man-stage" id="man-stage"></div></article></div>`;
+  $(".man").classList.add("js"); manRender(false);
+}
+function manRender(anim, dir) {
+  const S = manRender.S || manData(), t = ui.manTab, st = $("#man-stage"), nav = $("#man-nav"); if (!st) return;
+  const q = $("#man_q") && $("#man_q").value.trim();
+  $$(".man-tab").forEach(b => { const on = b.dataset.v === t && !q; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+  let html = "", side = "";
+  if (q) { html = manResults(S, q); side = manSideParts(S); }
+  else if (t === "home") { html = manHome(S); side = manSideParts(S); }
+  else {
+    const L = S.filter(s => s.grp === t); if (!L.some(s => s.id === ui.manCh)) ui.manCh = L[0] && L[0].id;
+    const i = L.findIndex(s => s.id === ui.manCh), s = L[i], all = S.findIndex(x => x.id === s.id), D = MAN_DESC[t] || ["", "", "var(--accent)"];
+    side = `<div class="man-pt" style="--pc:${D[2]}"><span>${(MAN_TABS.find(x => x[0] === t) || [])[2]}</span><div><b>${t}</b><small>${L.length} ${L.length === 1 ? "capítulo" : "capítulos"}</small></div></div>` + L.map((x, k) => `<a href="#" data-act="manJump" data-v="${x.id}" class="${x.id === s.id ? "on" : ""}"><em>${String(k + 1).padStart(2, "0")}</em><span>${x.t}</span></a>`).join("") + `<a href="#" class="man-home" data-act="manTab" data-v="home">🏠 <span>Voltar ao início do manual</span></a>`;
+    const prev = S[all - 1], next = S[all + 1];
+    html = `<div class="man-crumb"><a href="#" data-act="manTab" data-v="home">Manual</a><i>›</i><a href="#" data-act="manJump" data-v="${L[0].id}">${t}</a><i>›</i><span>Capítulo ${i + 1} de ${L.length}</span></div>
+      <div class="man-dots" aria-hidden="true">${L.map((x, k) => `<i class="${k < i ? "done" : k === i ? "on" : ""}"></i>`).join("")}</div>
+      ${s.gl ? manGloss(s) : `<section class="man-sec in man-page" id="m-${s.id}" data-sec="${s.id}" data-grp="${s.grp}" style="--pc:${D[2]}"><header><span class="man-num">${String(i + 1).padStart(2, "0")}</span><div><div class="man-grp">${s.grp}</div><h2>${s.t}</h2></div><span class="man-ico">${ic(s.icon)}</span></header><p class="man-lead">${s.lead}</p>${s.html}</section>`}
+      <nav class="man-pager" aria-label="Navegar entre capítulos">${prev ? `<button type="button" class="man-pg prev" data-act="manJump" data-v="${prev.id}"><small>← Anterior${prev.grp !== t ? " · " + prev.grp : ""}</small><b>${prev.t}</b></button>` : `<span></span>`}${next ? `<button type="button" class="man-pg next" data-act="manJump" data-v="${next.id}"><small>${next.grp !== t ? next.grp + " · " : ""}Próximo →</small><b>${next.t}</b></button>` : `<button type="button" class="man-pg next" data-act="manTab" data-v="home"><small>Fim do manual</small><b>Voltar ao início 🏠</b></button>`}</nav>`;
+  }
+  nav.innerHTML = side;
+  const sw = () => { st.innerHTML = `<div class="man-page-in${anim ? " go" : ""}" style="--dir:${dir || 1}">${html}</div>`; const v = $("#view"); if (anim && v) v.scrollTo({ top: 0, behavior: "auto" }); const man = $(".man"); if (man) man.style.setProperty("--pc", t === "home" || q ? "var(--accent)" : (MAN_DESC[t] || [, , "var(--accent)"])[2]); manInk(anim); const on = $("#man-nav a.on"); on && on.scrollIntoView({ block: "nearest" }); };
+  if (anim && st.firstElementChild) { st.firstElementChild.classList.add("leave"); st.firstElementChild.style.setProperty("--dir", dir || 1); setTimeout(sw, 140); } else sw();
+}
+function manSideParts(S) { return `<div class="man-tg">Partes do manual</div>` + MAN_TABS.filter(t => t[0] !== "home").map(([v, l, e]) => `<a href="#" class="man-sp" data-act="manTab" data-v="${v}" style="--pc:${MAN_DESC[v][2]}"><em>${e}</em><span>${v === "Consulta" ? "Glossário A–Z" : v}</span><small>${S.filter(s => s.grp === v).length}</small></a>`).join(""); }
+function manHome(S) {
+  const k = t => `<kbd>${t}</kbd>`;
+  const parts = MAN_TABS.filter(t => t[0] !== "home").map(([v, l, e], i) => { const L = S.filter(s => s.grp === v), D = MAN_DESC[v]; return `<button type="button" class="man-part" style="--pc:${D[2]};--i:${i}" data-act="manTab" data-v="${v}"><span class="man-pe">${e}</span><span class="man-pn"><small>${String(i + 1).padStart(2, "0")} · ${L.length} ${L.length === 1 ? "capítulo" : "capítulos"}</small><b>${v === "Consulta" ? "Glossário A–Z" : v}</b><i>${D[0]}</i></span><span class="man-pd">${D[1]}</span><span class="man-pl">${L.slice(0, 4).map(x => `<em>${x.t}</em>`).join("")}${L.length > 4 ? `<em class="more">+${L.length - 4}</em>` : ""}</span><span class="man-pa">Abrir →</span></button>`; }).join("");
+  return `<header class="man-hero"><div class="man-orbit" aria-hidden="true"><i class="o1"><b></b></i><i class="o2"><b></b></i><i class="o3"><b></b></i><span class="man-sun">📘</span></div><span class="man-eyebrow">${ic("book")} Manual do Usuário</span><h1>Tudo sobre o Órbita Kanban, de A a Z</h1><p>Um guia dividido em partes, como um livro: cada aba lá em cima é uma parte e cada parte tem capítulos curtos, um por página. Comece por onde quiser.</p>
+    <div class="man-stats"><span><b>${S.length - 1}</b> capítulos</span><span><b>${MAN_TABS.length - 2}</b> partes</span><span><b>${GLOSS.length}</b> termos no glossário</span></div></header>
+    <section class="man-how"><h3>Como usar este manual</h3><div class="man-how-g"><div><span>1</span><b>Escolha uma parte</b><p>Pelas abas do topo ou pelos cartões abaixo. Cada parte junta um assunto.</p></div><div><span>2</span><b>Leia um capítulo por vez</b><p>Cada página traz o passo a passo, dicas e exemplos. Use <b>Próximo →</b> no fim para seguir.</p></div><div><span>3</span><b>Ou busque</b><p>Digite qualquer palavra na busca ao lado, como <i>prazo</i>, <i>token</i> ou <i>abas</i>, e vá direto ao capítulo.</p></div></div></section>
+    <section class="man-start"><div class="man-st-h"><h3>🚀 Comece em 3 minutos</h3><button class="btn sm man-try" data-act="manJump" data-v="comecar">Ver o capítulo completo<span aria-hidden="true">→</span></button></div><ol class="man-steps"><li><span>Clique em <b>Adicionar tarefa</b> no pé de uma coluna (ou aperte ${k("N")}), escreva o nome e aperte ${k("Enter")}.</span></li><li><span><b>Arraste</b> o cartão para a coluna do lado quando o trabalho avançar. No celular, segure o dedo no cartão e arraste.</span></li><li><span>Clique no <b>círculo</b> do cartão quando terminar: ele vai sozinho para as concluídas. Pronto, está salvo.</span></li></ol></section>
+    <h3 class="man-h3">As partes do manual</h3><div class="man-parts">${parts}</div>
+    <section class="man-newb"><h3>✦ Novidades recentes</h3><div class="man-newg">${MAN_NEW.map(([id, e, l, d], i) => `<button type="button" class="man-nw2" style="--i:${i}" data-act="manJump" data-v="${id}"><span>${e}</span><b>${l}</b><small>${d}</small></button>`).join("")}</div></section>
+    <section class="man-keys"><h3>⌨ Atalhos que valem a pena decorar</h3><div class="man-kg">${[["N", "Nova tarefa"], ["Ctrl K", "Busca e comandos"], ["Alt W", "Roda do card (segure)"], ["Alt N", "Criar no Notebook"], ["Ctrl Alt T", "Nova aba de página"], ["?", "Todos os atalhos"]].map(([a, b]) => `<div>${a.split(" ").map(k).join(" ")}<span>${b}</span></div>`).join("")}</div><p class="meta">A lista completa está em <a href="#" data-act="manJump" data-v="atalhos">Atalhos e gestos</a>.</p></section>
+    <section class="man-help"><div><b>Travou em algo?</b><p>O capítulo de problemas comuns tem solução passo a passo para os casos mais frequentes.</p></div><button class="btn main" data-act="manJump" data-v="faq">Ver soluções →</button></section>`;
+}
+function manGloss(s) {
+  const letters = [...new Set(GLOSS.map(g => g[0][0].toUpperCase()))];
+  return `<section class="man-sec in man-page" id="m-glossario" data-sec="glossario" data-grp="Consulta"><header><span class="man-num">A–Z</span><div><div class="man-grp">Consulta</div><h2>Glossário de A a Z</h2></div><span class="man-ico">${ic("book")}</span></header><p class="man-lead">${s.lead}</p><div class="man-az">${letters.map(l => `<a href="#" data-act="manLetter" data-v="${l}">${l}</a>`).join("")}</div>${GLOSS.map(([a, b]) => `<dl class="man-gl" data-l="${a[0].toUpperCase()}"><dt>${a}</dt><dd>${b}</dd></dl>`).join("")}</section>`;
+}
+function manResults(S, q) {
+  const nq = norm(q), tmp = document.createElement("div");
+  const R = S.map(s => { tmp.innerHTML = s.gl ? GLOSS.map(g => g.join(": ")).join(". ") : s.t + ". " + s.lead + " " + s.html; const txt = tmp.textContent.replace(/\s+/g, " "), n = norm(txt), at = n.indexOf(nq); return at < 0 ? null : { s, sn: (at > 40 ? "…" : "") + txt.slice(Math.max(0, at - 40), at + 120) + "…", hits: n.split(nq).length - 1 }; }).filter(Boolean).sort((a, b) => b.hits - a.hits);
+  const hl = t => esc(t).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"), m => `<mark>${m}</mark>`);
+  return `<div class="man-res"><h2>${R.length ? `${R.length} ${R.length === 1 ? "capítulo fala" : "capítulos falam"} de “${esc(q)}”` : `Nada encontrado para “${esc(q)}”`}</h2>${R.length ? "" : `<p class="meta">Tente outra palavra, como <i>prazo</i>, <i>checklist</i> ou <i>token</i>.</p>`}${R.map(({ s, sn }, i) => `<button type="button" class="man-ri" style="--i:${Math.min(i, 10)};--pc:${(MAN_DESC[s.grp] || [, , "var(--accent)"])[2]}" data-act="manJump" data-v="${s.id}"><small>${(MAN_TABS.find(x => x[0] === s.grp) || [])[2] || ""} ${s.grp}</small><b>${s.t}</b><span>${hl(sn)}</span></button>`).join("")}</div>`;
 }
 function manInk(anim) {
-  const nav = $(".man-tabs"), on = nav && $(".man-tab.on", nav), ink = nav && $(".man-ink", nav); if (!on || !ink) return;
+  const nav = $(".man-tabs"), on = nav && $(".man-tab.on", nav), ink = nav && $(".man-ink", nav); if (!ink) return; if (!on) { ink.style.opacity = 0; return; } ink.style.opacity = 1;
   const x = on.offsetLeft, w = on.offsetWidth, old = parseFloat(ink.style.getPropertyValue("--x") || x);
   ink.classList.toggle("go", !!anim && Math.abs(old - x) > 2); ink.style.setProperty("--dir", x >= old ? 1 : -1); ink.style.setProperty("--x", x + "px"); ink.style.setProperty("--w", w + "px");
   clearTimeout(manInk.t); manInk.t = setTimeout(() => ink.classList.remove("go"), 520);
   const r = on.getBoundingClientRect(), nr = nav.getBoundingClientRect(); if (r.left < nr.left + 20 || r.right > nr.right - 20) nav.scrollTo({ left: x - nr.width / 2 + w / 2, behavior: anim ? "smooth" : "auto" });
 }
-addEventListener("resize", () => { if (ui.view === "manual") manInk(false); });
-document.addEventListener("keydown", e => { const b = e.target.closest && e.target.closest(".man-tab"); if (!b || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return; e.preventDefault(); const all = $$(".man-tab"), i = all.indexOf(b), j = (i + (e.key === "ArrowRight" ? 1 : -1) + all.length) % all.length; all[j].focus(); acts.manTab(all[j]); });
-function manSpy() {
-  const v = $("#view"), man = $(".man", v); if (!man) return; man.classList.add("js");
-  if (manSpy.io) manSpy.io.disconnect();
-  const secs = $$(".man-sec", man), links = $$(".man-toc a[data-sec]", man);
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add("in"); }), { root: v, threshold: .08 });
-  secs.forEach(s => io.observe(s)); manSpy.io = io;
-  const spy = () => { let cur = secs[0], top = v.getBoundingClientRect().top + 120; secs.forEach(s => { if (!s.hidden && !s.classList.contains("man-off") && s.getBoundingClientRect().top <= top) cur = s; }); const pr = $(".man-prog i", man); if (pr) pr.style.transform = `scaleX(${Math.min(1, v.scrollTop / Math.max(1, v.scrollHeight - v.clientHeight)).toFixed(3)})`; links.forEach(a => a.classList.toggle("on", a.dataset.sec === cur.dataset.sec)); const on = $(".man-toc a.on", man); if (on && man.querySelector(".man-toc").scrollHeight > man.querySelector(".man-toc").clientHeight) { const t = man.querySelector(".man-toc"), r = on.getBoundingClientRect(), tr = t.getBoundingClientRect(); if (r.top < tr.top + 50 || r.bottom > tr.bottom - 20) t.scrollTop += r.top - tr.top - 80; } };
-  v.onscroll = () => { cancelAnimationFrame(manSpy.r); manSpy.r = requestAnimationFrame(spy); }; spy();
+function manGo(id, anim = true) {
+  const S = manRender.S || manData(), s = S.find(x => x.id === id); if (!s) return;
+  const q = $("#man_q"); if (q && q.value) q.value = "";
+  const ord = MAN_TABS.map(t => t[0]), cur = ui.manTab === "home" ? -1 : S.findIndex(x => x.id === ui.manCh), nx = S.indexOf(s);
+  const dir = ord.indexOf(s.grp) !== ord.indexOf(ui.manTab) ? Math.sign(ord.indexOf(s.grp) - ord.indexOf(ui.manTab)) || 1 : Math.sign(nx - cur) || 1;
+  ui.manTab = s.grp; ui.manCh = id; manRender(anim, dir); haptic && haptic(4);
 }
-
+addEventListener("resize", () => { if (ui.view === "manual") manInk(false); });
+document.addEventListener("keydown", e => { if (ui.view !== "manual") return; const b = e.target.closest && e.target.closest(".man-tab");
+  if (b && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); const all = $$(".man-tab"), i = all.indexOf(b), j = (i + (e.key === "ArrowRight" ? 1 : -1) + all.length) % all.length; all[j].focus(); acts.manTab(all[j]); return; }
+  if (/input|textarea|select/i.test(e.target.tagName) || e.target.isContentEditable || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const p = $(`.man-pg.${e.key === "ArrowRight" ? "next" : "prev"}`); if (p) { e.preventDefault(); p.click(); } } });
+function manSpy() { const v = $("#view"); if (v) v.onscroll = null; }
 function renderView() { ui.en = ui.enter ? " enter" : ""; ui.enter = false; document.body.dataset.view = ui.view; $("#view").onscroll = null; if (ui.view !== "orbita") ORB.lock = null; ({ quadro: renderBoard, orbita: renderOrbit, lista: renderList, agenda: renderAgenda, foco: renderFoco, relatorios: renderReports, notas: renderNotes, manual: renderManual }[ui.view])(); }
 function render() { renderChrome(); renderView(); }
 
@@ -9620,7 +9742,9 @@ document.addEventListener("keydown", e => { const t = e.target.closest && e.targ
   else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); nbtGo(i); } else if (e.key === "Delete") { e.preventDefault(); nbtClose(i); } });
 
 /* abas do Manual (o resto fica em 03) */
-acts.manTab = el => { const v = el.dataset.v; if (v === ui.manTab) return; const q = $("#man_q"); if (q && q.value) { q.value = ""; ins.manQ(q); } ui.manTab = v; manTabApply(true); const m = $(".man-tabs-w"), view = $("#view"); if (m && view) { const top = m.getBoundingClientRect().top - view.getBoundingClientRect().top + view.scrollTop - 6; if (view.scrollTop > top) view.scrollTo({ top, behavior: "smooth" }); } haptic && haptic(5); };
+acts.manTab = el => { const v = el.dataset.v, q = $("#man_q"), had = q && q.value; if (v === ui.manTab && !had && !(v !== "home" && ui.manCh && el.closest(".man-tabs") && 0)) { if (v === "home" || !el.closest(".man-tabs")) return manRender(false); } if (q) q.value = ""; const ord = MAN_TABS.map(t => t[0]), dir = Math.sign(ord.indexOf(v) - ord.indexOf(ui.manTab)) || 1; ui.manTab = v; ui.manCh = null; manRender(true, dir); haptic && haptic(5); };
+acts.manJump = el => manGo(el.dataset.v);
+ins.manQ = el => { clearTimeout(ins.manQ.t); ins.manQ.t = setTimeout(() => manRender(false), 120); };
 
 /* ================= início ================= */
 function route() { const h = location.hash.slice(1), prev = ui.view; ui.view = VIEWS.some(v => v[0] === h) ? h : "quadro"; if (route.done && prev !== ui.view) { renderChrome(); transit("flip", render); } else { if (!route.done) ui.enter = true; render(); } route.done = true; }

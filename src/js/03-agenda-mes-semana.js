@@ -459,54 +459,87 @@ const GLOSS = [["Alfinete", "Marca um campo para aparecer no cartão do quadro."
   ["Modelo", "Conjunto de campos de um tipo de cartão (Trabalho JBS, Faculdade…)."], ["Modo calmo", "Desliga animações e sons."], ["Modo cena", "Recolhe as colunas e deixa quase transparentes para ver o fundo animado (Alt+S)."], ["Órbita", "Visão em formato de sistema solar."], ["Prioridade", "Crítica, alta, média ou baixa; define cor e tamanho."],
   ["Quadro", "Espaço de trabalho com colunas e tarefas próprias."], ["Tag", "Etiqueta colorida para agrupar tarefas."], ["Token", "Código que autoriza o app a usar seu Gist no GitHub."], ["Verso", "Lado de trás do cartão, com o checklist."]];
 
-const MAN_TABS = [["all", "Tudo", "✦"], ["Começando", "Começando", "🚀"], ["O dia a dia", "Dia a dia", "☀️"], ["Visões", "Visões", "🔭"], ["Notebook", "Notebook", "📓"], ["Ajustes", "Ajustes", "⚙️"], ["Dados e segurança", "Dados", "🛡️"], ["Ajuda", "Ajuda", "🛟"], ["Consulta", "A–Z", "🔤"]];
-const MAN_NEW = [["nbabas", "🗂", "Abas de páginas"], ["rodas", "◎", "Rodas rápidas"], ["nbescrever", "1.a", "Tipos de lista"], ["nbimagens", "🖍", "Marcar imagens"], ["nbligar", "🕸", "Mapa animado"], ["notebook", "✨", "Criar no Notebook"]];
-function renderManual() {
-  const ORD = MAN_TABS.map(t => t[0]), S = MANUAL().map((s, i) => ({ ...s, o: i })).sort((a, b) => (ORD.indexOf(a.grp) - ORD.indexOf(b.grp)) || a.o - b.o), groups = [...new Set(S.map(s => s.grp))];
-  if (!ui.manTab || !MAN_TABS.some(t => t[0] === ui.manTab)) ui.manTab = "all";
-  const cnt = g => g === "all" ? S.length + 1 : g === "Consulta" ? 1 : S.filter(s => s.grp === g).length;
-  const tabs = `<div class="man-tabs-w"><nav class="man-tabs" role="tablist" aria-label="Partes do manual">${MAN_TABS.map(([v, l, e]) => `<button type="button" role="tab" class="man-tab${ui.manTab === v ? " on" : ""}" data-act="manTab" data-v="${v}" aria-selected="${ui.manTab === v}"><span class="man-te">${e}</span><span class="man-tl">${l}</span><small>${cnt(v)}</small></button>`).join("")}<span class="man-ink" aria-hidden="true"><i></i></span></nav><div class="man-prog" aria-hidden="true"><i></i></div></div>`;
-  const toc = groups.map(g => `<div class="man-tg" data-grp="${g}">${g}</div>` + S.filter(s => s.grp === g).map(s => `<a href="#" data-act="manJump" data-v="${s.id}" data-sec="${s.id}" data-grp="${g}">${ic(s.icon)}<span>${s.t}</span></a>`).join("")).join("") + `<div class="man-tg" data-grp="Consulta">Consulta</div><a href="#" data-act="manJump" data-v="glossario" data-sec="glossario" data-grp="Consulta">${ic("book")}<span>Glossário A a Z</span></a>`;
-  const body = S.map((s, i) => `<section class="man-sec" id="m-${s.id}" data-sec="${s.id}" data-grp="${s.grp}"><header><span class="man-num">${String(i + 1).padStart(2, "0")}</span><div><div class="man-grp">${s.grp}</div><h2>${s.t}</h2></div><span class="man-ico">${ic(s.icon)}</span></header><p class="man-lead">${s.lead}</p>${s.html}${s.bridge ? `<a href="#" class="man-next" data-act="manJump" data-v="${S[i + 1] ? S[i + 1].id : "glossario"}"><span>${s.bridge}</span><b>${S[i + 1] ? S[i + 1].t : "Glossário"} →</b></a>` : ""}</section>`).join("");
-  const letters = [...new Set(GLOSS.map(g => g[0][0].toUpperCase()))];
-  const gl = `<section class="man-sec" id="m-glossario" data-sec="glossario" data-grp="Consulta"><header><span class="man-num">A–Z</span><div><div class="man-grp">Consulta</div><h2>Glossário de A a Z</h2></div><span class="man-ico">${ic("book")}</span></header><p class="man-lead">Todos os termos do sistema, em ordem alfabética.</p><div class="man-az">${letters.map(l => `<a href="#" data-act="manLetter" data-v="${l}">${l}</a>`).join("")}</div>${GLOSS.map(([a, b]) => `<dl class="man-gl" data-l="${a[0].toUpperCase()}"><dt>${a}</dt><dd>${b}</dd></dl>`).join("")}</section>`;
-  const orbit = `<div class="man-orbit" aria-hidden="true"><i class="o1"><b></b></i><i class="o2"><b></b></i><i class="o3"><b></b></i><span class="man-sun">📘</span></div>`;
-  $("#view").innerHTML = `<div class="man${ui.en}" data-tab="${ui.manTab}"><aside class="man-toc" aria-label="Índice do manual"><div class="man-search">${ic("search")}<input id="man_q" data-in="manQ" placeholder="Buscar no manual…" autocomplete="off" aria-label="Buscar no manual"></div><nav>${toc}</nav></aside>
-  <article class="man-main"><header class="man-hero">${orbit}<span class="man-eyebrow">${ic("book")} Manual do Usuário</span><h1>Tudo sobre o Órbita Kanban, de A a Z</h1><p>Do primeiro cartão ao Notebook com abas. Escolha uma parte nas abas abaixo, leia na ordem ou use a busca para ir direto ao ponto.</p>
-  <div class="man-quick"><button class="man-q" data-act="manJump" data-v="comecar"><b>1</b><span>Comece em 3 minutos</span></button><button class="man-q" data-act="manJump" data-v="criar"><b>2</b><span>Criar tarefas rápido</span></button><button class="man-q" data-act="manJump" data-v="sync"><b>3</b><span>Usar em vários computadores</span></button><button class="man-q" data-act="manJump" data-v="faq"><b>?</b><span>Estou com dificuldade</span></button></div>
-  <div class="man-news"><span class="man-nl">✦ Novidades</span>${MAN_NEW.map(([id, e, l], i) => `<button type="button" class="man-nw" style="--i:${i}" data-act="manJump" data-v="${id}"><span>${e}</span>${l}</button>`).join("")}</div></header>
-  ${tabs}<div class="man-empty" hidden>Nada encontrado. Tente outra palavra, como <i>prazo</i>, <i>checklist</i> ou <i>token</i>.</div>${body}${gl}<div class="man-tabnext" id="man-tabnext"></div><footer class="man-foot">Fim do manual. Dúvida que não está aqui? Aperte ${`<kbd>?</kbd>`} para os atalhos ou volte ao <a href="#" data-act="manJump" data-v="faq">FAQ</a>.</footer></article></div>`;
-  manTabApply(false); manSpy();
+/* ---------- Manual em páginas: uma aba por parte, um capítulo por página (sem rolagem infinita) ---------- */
+const MAN_TABS = [["home", "Início", "🏠"], ["Começando", "Começando", "🚀"], ["O dia a dia", "Dia a dia", "☀️"], ["Visões", "Visões", "🔭"], ["Notebook", "Notebook", "📓"], ["Ajustes", "Ajustes", "⚙️"], ["Dados e segurança", "Dados", "🛡️"], ["Ajuda", "Ajuda", "🛟"], ["Consulta", "A–Z", "🔤"]];
+const MAN_DESC = { "Começando": ["Primeiros passos", "Crie, mova e conclua sua primeira tarefa, conheça cada pedaço da tela e organize vários quadros.", "#3aa0ff"], "O dia a dia": ["O que você usa todo dia", "Colunas, cartões, a gaveta da tarefa, checklist, modelos, rodas rápidas, cronômetro, repetição, busca e atendimento de chamados.", "#f5a524"], "Visões": ["Outros jeitos de ver", "Órbita, Lista, Agenda, Foco do dia, Relatórios, subtarefas e dependências: as mesmas tarefas, vistas de ângulos diferentes.", "#9b7bff"], "Notebook": ["Seu caderno estilo OneNote", "Cadernos, seções e páginas, abas de páginas como no Obsidian, formatação completa, imagens marcadas e o mapa de notas.", "#14b8a6"], "Ajustes": ["Do seu jeito", "Lembretes, aparência e temas, app instalado, bloqueio com senha ou biometria, ícone e configurações.", "#ec4899"], "Dados e segurança": ["Nada se perde", "Onde seus dados ficam, sincronização com o GitHub entre aparelhos, exportação, lixeira e backups automáticos.", "#22c55e"], "Ajuda": ["Quando algo não sai como esperado", "Problemas comuns com solução passo a passo e a lista completa de atalhos e gestos.", "#f97316"], "Consulta": ["Glossário de A a Z", "Todos os termos do sistema explicados em uma linha.", "#64748b"] };
+const MAN_NEW = [["nbabas", "🗂", "Abas de páginas", "Várias páginas abertas, como no Obsidian"], ["rodas", "◎", "Rodas rápidas", "Segure Alt+W e mude um card num gesto"], ["nbescrever", "1.a", "Tipos de lista", "Setas, vistos, A. B. C., 1.1 e 1.a"], ["nbimagens", "🖍", "Marcar imagens", "Setas, texto, desfoque e adesivos"], ["nbligar", "🕸", "Mapa animado", "As notas nascem uma a uma"], ["notebook", "✨", "Criar no Notebook", "Tudo num painel só, com prévia"]];
+function manData() {
+  const ORD = MAN_TABS.map(t => t[0]); const S = MANUAL().map((s, i) => ({ ...s, o: i })).sort((a, b) => (ORD.indexOf(a.grp) - ORD.indexOf(b.grp)) || a.o - b.o);
+  S.push({ grp: "Consulta", id: "glossario", icon: "book", t: "Glossário de A a Z", lead: "Todos os termos do sistema, em ordem alfabética. Toque numa letra para ir direto a ela.", html: "", gl: true });
+  return S;
 }
-/* abas do manual: filtra as partes com transição e move o “cometa” embaixo da aba */
-function manTabApply(anim) {
-  const man = $(".man"); if (!man) return; const t = ui.manTab || "all", q = $("#man_q"), searching = q && q.value.trim();
-  man.dataset.tab = t; let k = 0;
-  $$(".man-sec", man).forEach(s => { const off = !searching && t !== "all" && s.dataset.grp !== t; s.classList.toggle("man-off", off); if (!off && anim) { s.style.setProperty("--si", Math.min(k++, 8)); s.classList.remove("man-pop"); void s.offsetWidth; s.classList.add("man-pop", "in"); } });
-  $$(".man-toc [data-grp]", man).forEach(a => a.classList.toggle("man-off", !searching && t !== "all" && a.dataset.grp !== t));
-  $$(".man-tab", man).forEach(b => { const on = b.dataset.v === t; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
-  const nx = $("#man-tabnext"), i = MAN_TABS.findIndex(x => x[0] === t), n = MAN_TABS[i + 1];
-  if (nx) nx.innerHTML = t !== "all" && !searching && n ? `<button type="button" class="man-tn" data-act="manTab" data-v="${n[0]}"><small>Próxima parte</small><b>${n[2]} ${n[1]} →</b></button>` : "";
-  manInk(anim);
+function renderManual() {
+  const S = manRender.S = manData();
+  if (!MAN_TABS.some(t => t[0] === ui.manTab)) ui.manTab = "home";
+  const cnt = g => g === "home" ? "" : S.filter(s => s.grp === g).length;
+  const tabs = `<div class="man-tabs-w"><nav class="man-tabs" role="tablist" aria-label="Partes do manual">${MAN_TABS.map(([v, l, e]) => `<button type="button" role="tab" class="man-tab" data-act="manTab" data-v="${v}" style="--pc:${v === "home" ? "var(--accent)" : MAN_DESC[v][2]}"><span class="man-tk">${v === "home" ? "Manual" : String(MAN_TABS.findIndex(x => x[0] === v)).padStart(2, "0")}</span><span class="man-te">${e}</span><span class="man-tl">${l}</span>${cnt(v) ? `<small>${cnt(v)}</small>` : ""}</button>`).join("")}<span class="man-ink" aria-hidden="true"><i></i></span></nav></div>`;
+  $("#view").innerHTML = `<div class="man man-pages${ui.en}"><aside class="man-toc" aria-label="Índice do manual"><div class="man-search">${ic("search")}<input id="man_q" data-in="manQ" placeholder="Buscar no manual…" autocomplete="off" aria-label="Buscar no manual"></div><nav id="man-nav"></nav></aside>
+  <article class="man-main">${tabs}<div class="man-stage" id="man-stage"></div></article></div>`;
+  $(".man").classList.add("js"); manRender(false);
+}
+function manRender(anim, dir) {
+  const S = manRender.S || manData(), t = ui.manTab, st = $("#man-stage"), nav = $("#man-nav"); if (!st) return;
+  const q = $("#man_q") && $("#man_q").value.trim();
+  $$(".man-tab").forEach(b => { const on = b.dataset.v === t && !q; b.classList.toggle("on", on); b.setAttribute("aria-selected", on); });
+  let html = "", side = "";
+  if (q) { html = manResults(S, q); side = manSideParts(S); }
+  else if (t === "home") { html = manHome(S); side = manSideParts(S); }
+  else {
+    const L = S.filter(s => s.grp === t); if (!L.some(s => s.id === ui.manCh)) ui.manCh = L[0] && L[0].id;
+    const i = L.findIndex(s => s.id === ui.manCh), s = L[i], all = S.findIndex(x => x.id === s.id), D = MAN_DESC[t] || ["", "", "var(--accent)"];
+    side = `<div class="man-pt" style="--pc:${D[2]}"><span>${(MAN_TABS.find(x => x[0] === t) || [])[2]}</span><div><b>${t}</b><small>${L.length} ${L.length === 1 ? "capítulo" : "capítulos"}</small></div></div>` + L.map((x, k) => `<a href="#" data-act="manJump" data-v="${x.id}" class="${x.id === s.id ? "on" : ""}"><em>${String(k + 1).padStart(2, "0")}</em><span>${x.t}</span></a>`).join("") + `<a href="#" class="man-home" data-act="manTab" data-v="home">🏠 <span>Voltar ao início do manual</span></a>`;
+    const prev = S[all - 1], next = S[all + 1];
+    html = `<div class="man-crumb"><a href="#" data-act="manTab" data-v="home">Manual</a><i>›</i><a href="#" data-act="manJump" data-v="${L[0].id}">${t}</a><i>›</i><span>Capítulo ${i + 1} de ${L.length}</span></div>
+      <div class="man-dots" aria-hidden="true">${L.map((x, k) => `<i class="${k < i ? "done" : k === i ? "on" : ""}"></i>`).join("")}</div>
+      ${s.gl ? manGloss(s) : `<section class="man-sec in man-page" id="m-${s.id}" data-sec="${s.id}" data-grp="${s.grp}" style="--pc:${D[2]}"><header><span class="man-num">${String(i + 1).padStart(2, "0")}</span><div><div class="man-grp">${s.grp}</div><h2>${s.t}</h2></div><span class="man-ico">${ic(s.icon)}</span></header><p class="man-lead">${s.lead}</p>${s.html}</section>`}
+      <nav class="man-pager" aria-label="Navegar entre capítulos">${prev ? `<button type="button" class="man-pg prev" data-act="manJump" data-v="${prev.id}"><small>← Anterior${prev.grp !== t ? " · " + prev.grp : ""}</small><b>${prev.t}</b></button>` : `<span></span>`}${next ? `<button type="button" class="man-pg next" data-act="manJump" data-v="${next.id}"><small>${next.grp !== t ? next.grp + " · " : ""}Próximo →</small><b>${next.t}</b></button>` : `<button type="button" class="man-pg next" data-act="manTab" data-v="home"><small>Fim do manual</small><b>Voltar ao início 🏠</b></button>`}</nav>`;
+  }
+  nav.innerHTML = side;
+  const sw = () => { st.innerHTML = `<div class="man-page-in${anim ? " go" : ""}" style="--dir:${dir || 1}">${html}</div>`; const v = $("#view"); if (anim && v) v.scrollTo({ top: 0, behavior: "auto" }); const man = $(".man"); if (man) man.style.setProperty("--pc", t === "home" || q ? "var(--accent)" : (MAN_DESC[t] || [, , "var(--accent)"])[2]); manInk(anim); const on = $("#man-nav a.on"); on && on.scrollIntoView({ block: "nearest" }); };
+  if (anim && st.firstElementChild) { st.firstElementChild.classList.add("leave"); st.firstElementChild.style.setProperty("--dir", dir || 1); setTimeout(sw, 140); } else sw();
+}
+function manSideParts(S) { return `<div class="man-tg">Partes do manual</div>` + MAN_TABS.filter(t => t[0] !== "home").map(([v, l, e]) => `<a href="#" class="man-sp" data-act="manTab" data-v="${v}" style="--pc:${MAN_DESC[v][2]}"><em>${e}</em><span>${v === "Consulta" ? "Glossário A–Z" : v}</span><small>${S.filter(s => s.grp === v).length}</small></a>`).join(""); }
+function manHome(S) {
+  const k = t => `<kbd>${t}</kbd>`;
+  const parts = MAN_TABS.filter(t => t[0] !== "home").map(([v, l, e], i) => { const L = S.filter(s => s.grp === v), D = MAN_DESC[v]; return `<button type="button" class="man-part" style="--pc:${D[2]};--i:${i}" data-act="manTab" data-v="${v}"><span class="man-pe">${e}</span><span class="man-pn"><small>${String(i + 1).padStart(2, "0")} · ${L.length} ${L.length === 1 ? "capítulo" : "capítulos"}</small><b>${v === "Consulta" ? "Glossário A–Z" : v}</b><i>${D[0]}</i></span><span class="man-pd">${D[1]}</span><span class="man-pl">${L.slice(0, 4).map(x => `<em>${x.t}</em>`).join("")}${L.length > 4 ? `<em class="more">+${L.length - 4}</em>` : ""}</span><span class="man-pa">Abrir →</span></button>`; }).join("");
+  return `<header class="man-hero"><div class="man-orbit" aria-hidden="true"><i class="o1"><b></b></i><i class="o2"><b></b></i><i class="o3"><b></b></i><span class="man-sun">📘</span></div><span class="man-eyebrow">${ic("book")} Manual do Usuário</span><h1>Tudo sobre o Órbita Kanban, de A a Z</h1><p>Um guia dividido em partes, como um livro: cada aba lá em cima é uma parte e cada parte tem capítulos curtos, um por página. Comece por onde quiser.</p>
+    <div class="man-stats"><span><b>${S.length - 1}</b> capítulos</span><span><b>${MAN_TABS.length - 2}</b> partes</span><span><b>${GLOSS.length}</b> termos no glossário</span></div></header>
+    <section class="man-how"><h3>Como usar este manual</h3><div class="man-how-g"><div><span>1</span><b>Escolha uma parte</b><p>Pelas abas do topo ou pelos cartões abaixo. Cada parte junta um assunto.</p></div><div><span>2</span><b>Leia um capítulo por vez</b><p>Cada página traz o passo a passo, dicas e exemplos. Use <b>Próximo →</b> no fim para seguir.</p></div><div><span>3</span><b>Ou busque</b><p>Digite qualquer palavra na busca ao lado, como <i>prazo</i>, <i>token</i> ou <i>abas</i>, e vá direto ao capítulo.</p></div></div></section>
+    <section class="man-start"><div class="man-st-h"><h3>🚀 Comece em 3 minutos</h3><button class="btn sm man-try" data-act="manJump" data-v="comecar">Ver o capítulo completo<span aria-hidden="true">→</span></button></div><ol class="man-steps"><li><span>Clique em <b>Adicionar tarefa</b> no pé de uma coluna (ou aperte ${k("N")}), escreva o nome e aperte ${k("Enter")}.</span></li><li><span><b>Arraste</b> o cartão para a coluna do lado quando o trabalho avançar. No celular, segure o dedo no cartão e arraste.</span></li><li><span>Clique no <b>círculo</b> do cartão quando terminar: ele vai sozinho para as concluídas. Pronto, está salvo.</span></li></ol></section>
+    <h3 class="man-h3">As partes do manual</h3><div class="man-parts">${parts}</div>
+    <section class="man-newb"><h3>✦ Novidades recentes</h3><div class="man-newg">${MAN_NEW.map(([id, e, l, d], i) => `<button type="button" class="man-nw2" style="--i:${i}" data-act="manJump" data-v="${id}"><span>${e}</span><b>${l}</b><small>${d}</small></button>`).join("")}</div></section>
+    <section class="man-keys"><h3>⌨ Atalhos que valem a pena decorar</h3><div class="man-kg">${[["N", "Nova tarefa"], ["Ctrl K", "Busca e comandos"], ["Alt W", "Roda do card (segure)"], ["Alt N", "Criar no Notebook"], ["Ctrl Alt T", "Nova aba de página"], ["?", "Todos os atalhos"]].map(([a, b]) => `<div>${a.split(" ").map(k).join(" ")}<span>${b}</span></div>`).join("")}</div><p class="meta">A lista completa está em <a href="#" data-act="manJump" data-v="atalhos">Atalhos e gestos</a>.</p></section>
+    <section class="man-help"><div><b>Travou em algo?</b><p>O capítulo de problemas comuns tem solução passo a passo para os casos mais frequentes.</p></div><button class="btn main" data-act="manJump" data-v="faq">Ver soluções →</button></section>`;
+}
+function manGloss(s) {
+  const letters = [...new Set(GLOSS.map(g => g[0][0].toUpperCase()))];
+  return `<section class="man-sec in man-page" id="m-glossario" data-sec="glossario" data-grp="Consulta"><header><span class="man-num">A–Z</span><div><div class="man-grp">Consulta</div><h2>Glossário de A a Z</h2></div><span class="man-ico">${ic("book")}</span></header><p class="man-lead">${s.lead}</p><div class="man-az">${letters.map(l => `<a href="#" data-act="manLetter" data-v="${l}">${l}</a>`).join("")}</div>${GLOSS.map(([a, b]) => `<dl class="man-gl" data-l="${a[0].toUpperCase()}"><dt>${a}</dt><dd>${b}</dd></dl>`).join("")}</section>`;
+}
+function manResults(S, q) {
+  const nq = norm(q), tmp = document.createElement("div");
+  const R = S.map(s => { tmp.innerHTML = s.gl ? GLOSS.map(g => g.join(": ")).join(". ") : s.t + ". " + s.lead + " " + s.html; const txt = tmp.textContent.replace(/\s+/g, " "), n = norm(txt), at = n.indexOf(nq); return at < 0 ? null : { s, sn: (at > 40 ? "…" : "") + txt.slice(Math.max(0, at - 40), at + 120) + "…", hits: n.split(nq).length - 1 }; }).filter(Boolean).sort((a, b) => b.hits - a.hits);
+  const hl = t => esc(t).replace(new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "ig"), m => `<mark>${m}</mark>`);
+  return `<div class="man-res"><h2>${R.length ? `${R.length} ${R.length === 1 ? "capítulo fala" : "capítulos falam"} de “${esc(q)}”` : `Nada encontrado para “${esc(q)}”`}</h2>${R.length ? "" : `<p class="meta">Tente outra palavra, como <i>prazo</i>, <i>checklist</i> ou <i>token</i>.</p>`}${R.map(({ s, sn }, i) => `<button type="button" class="man-ri" style="--i:${Math.min(i, 10)};--pc:${(MAN_DESC[s.grp] || [, , "var(--accent)"])[2]}" data-act="manJump" data-v="${s.id}"><small>${(MAN_TABS.find(x => x[0] === s.grp) || [])[2] || ""} ${s.grp}</small><b>${s.t}</b><span>${hl(sn)}</span></button>`).join("")}</div>`;
 }
 function manInk(anim) {
-  const nav = $(".man-tabs"), on = nav && $(".man-tab.on", nav), ink = nav && $(".man-ink", nav); if (!on || !ink) return;
+  const nav = $(".man-tabs"), on = nav && $(".man-tab.on", nav), ink = nav && $(".man-ink", nav); if (!ink) return; if (!on) { ink.style.opacity = 0; return; } ink.style.opacity = 1;
   const x = on.offsetLeft, w = on.offsetWidth, old = parseFloat(ink.style.getPropertyValue("--x") || x);
   ink.classList.toggle("go", !!anim && Math.abs(old - x) > 2); ink.style.setProperty("--dir", x >= old ? 1 : -1); ink.style.setProperty("--x", x + "px"); ink.style.setProperty("--w", w + "px");
   clearTimeout(manInk.t); manInk.t = setTimeout(() => ink.classList.remove("go"), 520);
   const r = on.getBoundingClientRect(), nr = nav.getBoundingClientRect(); if (r.left < nr.left + 20 || r.right > nr.right - 20) nav.scrollTo({ left: x - nr.width / 2 + w / 2, behavior: anim ? "smooth" : "auto" });
 }
-addEventListener("resize", () => { if (ui.view === "manual") manInk(false); });
-document.addEventListener("keydown", e => { const b = e.target.closest && e.target.closest(".man-tab"); if (!b || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return; e.preventDefault(); const all = $$(".man-tab"), i = all.indexOf(b), j = (i + (e.key === "ArrowRight" ? 1 : -1) + all.length) % all.length; all[j].focus(); acts.manTab(all[j]); });
-function manSpy() {
-  const v = $("#view"), man = $(".man", v); if (!man) return; man.classList.add("js");
-  if (manSpy.io) manSpy.io.disconnect();
-  const secs = $$(".man-sec", man), links = $$(".man-toc a[data-sec]", man);
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) e.target.classList.add("in"); }), { root: v, threshold: .08 });
-  secs.forEach(s => io.observe(s)); manSpy.io = io;
-  const spy = () => { let cur = secs[0], top = v.getBoundingClientRect().top + 120; secs.forEach(s => { if (!s.hidden && !s.classList.contains("man-off") && s.getBoundingClientRect().top <= top) cur = s; }); const pr = $(".man-prog i", man); if (pr) pr.style.transform = `scaleX(${Math.min(1, v.scrollTop / Math.max(1, v.scrollHeight - v.clientHeight)).toFixed(3)})`; links.forEach(a => a.classList.toggle("on", a.dataset.sec === cur.dataset.sec)); const on = $(".man-toc a.on", man); if (on && man.querySelector(".man-toc").scrollHeight > man.querySelector(".man-toc").clientHeight) { const t = man.querySelector(".man-toc"), r = on.getBoundingClientRect(), tr = t.getBoundingClientRect(); if (r.top < tr.top + 50 || r.bottom > tr.bottom - 20) t.scrollTop += r.top - tr.top - 80; } };
-  v.onscroll = () => { cancelAnimationFrame(manSpy.r); manSpy.r = requestAnimationFrame(spy); }; spy();
+function manGo(id, anim = true) {
+  const S = manRender.S || manData(), s = S.find(x => x.id === id); if (!s) return;
+  const q = $("#man_q"); if (q && q.value) q.value = "";
+  const ord = MAN_TABS.map(t => t[0]), cur = ui.manTab === "home" ? -1 : S.findIndex(x => x.id === ui.manCh), nx = S.indexOf(s);
+  const dir = ord.indexOf(s.grp) !== ord.indexOf(ui.manTab) ? Math.sign(ord.indexOf(s.grp) - ord.indexOf(ui.manTab)) || 1 : Math.sign(nx - cur) || 1;
+  ui.manTab = s.grp; ui.manCh = id; manRender(anim, dir); haptic && haptic(4);
 }
-
+addEventListener("resize", () => { if (ui.view === "manual") manInk(false); });
+document.addEventListener("keydown", e => { if (ui.view !== "manual") return; const b = e.target.closest && e.target.closest(".man-tab");
+  if (b && (e.key === "ArrowRight" || e.key === "ArrowLeft")) { e.preventDefault(); const all = $$(".man-tab"), i = all.indexOf(b), j = (i + (e.key === "ArrowRight" ? 1 : -1) + all.length) % all.length; all[j].focus(); acts.manTab(all[j]); return; }
+  if (/input|textarea|select/i.test(e.target.tagName) || e.target.isContentEditable || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === "ArrowRight" || e.key === "ArrowLeft") { const p = $(`.man-pg.${e.key === "ArrowRight" ? "next" : "prev"}`); if (p) { e.preventDefault(); p.click(); } } });
+function manSpy() { const v = $("#view"); if (v) v.onscroll = null; }
 function renderView() { ui.en = ui.enter ? " enter" : ""; ui.enter = false; document.body.dataset.view = ui.view; $("#view").onscroll = null; if (ui.view !== "orbita") ORB.lock = null; ({ quadro: renderBoard, orbita: renderOrbit, lista: renderList, agenda: renderAgenda, foco: renderFoco, relatorios: renderReports, notas: renderNotes, manual: renderManual }[ui.view])(); }
 function render() { renderChrome(); renderView(); }

@@ -297,3 +297,92 @@ html:root .upd-bar .btn.main { background: #fff !important; color: #17304a !impo
 @media (prefers-reduced-motion: reduce) { .man-orbit i, .man-sun, .man-nw, .man-sec.man-pop, .man-sec.man-pop *, .man-ink { animation: none !important; transition: none !important; } }
 :root[data-calm="on"] .man-orbit i, :root[data-calm="on"] .man-sun, :root[data-calm="on"] .man-sec.man-pop { animation: none !important; }
 @media (max-width: 860px) { .man-tabs-w { position: relative; top: auto; background: none; } }
+/* ===== Manual em páginas ===== */
+.man-pages .man-tabs-w { margin-top: 0; }
+.man-stage { position: relative; min-height: 60vh; }
+.man-page-in.go { animation: manIn .42s cubic-bezier(.2, 1, .3, 1) both; }
+.man-page-in.leave { animation: manOut .14s ease-in both; }
+@keyframes manIn { from { opacity: 0; transform: translateX(calc(var(--dir, 1) * 46px)) rotateY(calc(var(--dir, 1) * -6deg)); filter: blur(4px); } }
+@keyframes manOut { to { opacity: 0; transform: translateX(calc(var(--dir, 1) * -30px)); filter: blur(3px); } }
+.man-page-in { perspective: 1200px; transform-origin: 50% 0; }
+.man-page-in.go .man-sec .man-card, .man-page-in.go .man-steps li, .man-page-in.go .man-note { animation: manCard .45s ease both; animation-delay: .12s; }
+.man-page-in.go .man-steps li:nth-child(2) { animation-delay: .18s; } .man-page-in.go .man-steps li:nth-child(3) { animation-delay: .24s; } .man-page-in.go .man-steps li:nth-child(n+4) { animation-delay: .3s; }
+.man-page-in.go .man-card:nth-child(2) { animation-delay: .17s; } .man-page-in.go .man-card:nth-child(3) { animation-delay: .22s; } .man-page-in.go .man-card:nth-child(n+4) { animation-delay: .27s; }
+.man-page-in.go .man-num { animation: manNum .6s cubic-bezier(.2, 1.6, .3, 1) both .1s; }
+.man-page { border-top: 4px solid var(--pc, var(--accent)); }
+.man-page .man-num { color: var(--pc, var(--accent)); }
+.man-crumb { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 12px; color: var(--ink3); margin: 2px 4px 8px; }
+.man-crumb a { color: var(--ink2); text-decoration: none; font-weight: 600; } .man-crumb a:hover { color: var(--accent); } .man-crumb i { font-style: normal; opacity: .5; }
+.man-dots { display: flex; gap: 5px; margin: 0 4px 14px; }
+.man-dots i { flex: 1; max-width: 46px; height: 4px; border-radius: 4px; background: color-mix(in oklab, var(--ink) 10%, transparent); transition: background .3s; }
+.man-dots i.done { background: color-mix(in oklab, var(--accent) 45%, transparent); } .man-dots i.on { background: var(--accent); box-shadow: 0 0 10px color-mix(in oklab, var(--accent) 60%, transparent); }
+.man-pager { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 6px 0 30px; }
+.man-pg { display: grid; gap: 3px; padding: 16px 20px; border: 1px solid var(--line); border-radius: 16px; background: var(--surface); color: var(--ink); cursor: pointer; text-align: left; transition: transform .2s, border-color .2s, box-shadow .2s; }
+.man-pg.next { text-align: right; } .man-pg small { color: var(--ink3); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; } .man-pg b { font-size: 15px; }
+.man-pg:hover { border-color: var(--accent); box-shadow: 0 8px 24px color-mix(in oklab, var(--accent) 18%, transparent); } .man-pg.prev:hover { transform: translateX(-3px); } .man-pg.next:hover { transform: translateX(3px); }
+.man-pg.next { background: linear-gradient(135deg, color-mix(in oklab, var(--accent) 10%, var(--surface)), var(--surface)); }
+/* lateral */
+.man-pt { display: flex; align-items: center; gap: 10px; padding: 10px 12px; margin: 4px 0 8px; border-radius: 12px; background: color-mix(in oklab, var(--pc) 12%, transparent); border: 1px solid color-mix(in oklab, var(--pc) 30%, transparent); }
+.man-pt > span { font-size: 22px; } .man-pt b { display: block; font-size: 14px; } .man-pt small { color: var(--ink3); font-size: 11px; }
+#man-nav a em { font-style: normal; font-size: 10.5px; font-weight: 800; opacity: .5; min-width: 18px; font-variant-numeric: tabular-nums; }
+#man-nav a small { margin-left: auto; font-size: 10.5px; opacity: .55; }
+#man-nav a.man-home { margin-top: 10px; border-top: 1px dashed var(--line); border-radius: 0; padding-top: 12px; font-size: 12px; }
+/* início */
+.man-stats { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; } .man-stats span { padding: 5px 12px; border-radius: 999px; background: color-mix(in oklab, var(--surface) 70%, transparent); border: 1px solid var(--line); font-size: 12px; color: var(--ink2); } .man-stats b { color: var(--accent); font-size: 14px; }
+.man-how, .man-start, .man-newb, .man-keys, .man-help { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; padding: 20px 24px; margin: 16px 0; }
+.man-how h3, .man-start h3, .man-newb h3, .man-keys h3, .man-h3 { margin: 0 0 12px; font: 700 17px var(--display, inherit); }
+.man-h3 { margin: 26px 4px 12px; font-size: 19px; }
+.man-how-g { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.man-how-g > div { position: relative; padding: 14px 14px 12px 50px; border-radius: 14px; background: color-mix(in oklab, var(--accent) 5%, transparent); }
+.man-how-g span { position: absolute; left: 12px; top: 12px; width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--accent); color: #fff; font-weight: 800; font-size: 13px; }
+.man-how-g b { font-size: 14px; } .man-how-g p { margin: 4px 0 0; font-size: 12.5px; color: var(--ink2); line-height: 1.45; }
+.man-st-h { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; } .man-st-h h3 { margin: 0; }
+.man-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+.man-part { position: relative; display: grid; gap: 8px; align-content: start; text-align: left; padding: 18px 18px 14px; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); color: var(--ink); cursor: pointer; overflow: hidden; isolation: isolate; animation: manCard .5s ease both; animation-delay: calc(var(--i) * 50ms); transition: transform .25s cubic-bezier(.2, 1.3, .3, 1), box-shadow .25s, border-color .25s; }
+.man-part::before { content: ""; position: absolute; z-index: -1; right: -40px; top: -40px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, color-mix(in oklab, var(--pc) 28%, transparent), transparent 70%); transition: transform .4s; }
+.man-part::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--pc); }
+.man-part:hover { transform: translateY(-4px); border-color: color-mix(in oklab, var(--pc) 55%, var(--line)); box-shadow: 0 14px 32px color-mix(in oklab, var(--pc) 22%, transparent); } .man-part:hover::before { transform: scale(1.5); }
+.man-pe { font-size: 30px; line-height: 1; transition: transform .35s cubic-bezier(.2, 1.6, .3, 1); } .man-part:hover .man-pe { transform: scale(1.15) rotate(-8deg); }
+.man-pn { display: grid; gap: 1px; } .man-pn small { font-size: 10.5px; font-weight: 700; color: var(--ink3); letter-spacing: .05em; text-transform: uppercase; } .man-pn b { font: 700 17px var(--display, inherit); } .man-pn i { font-style: normal; font-size: 12px; color: var(--pc); font-weight: 700; }
+.man-pd { font-size: 12.5px; line-height: 1.45; color: var(--ink2); }
+.man-pl { display: flex; flex-wrap: wrap; gap: 4px; } .man-pl em { font-style: normal; font-size: 11px; padding: 2px 8px; border-radius: 999px; background: color-mix(in oklab, var(--ink) 6%, transparent); color: var(--ink2); } .man-pl em.more { background: color-mix(in oklab, var(--pc) 15%, transparent); color: var(--pc); font-weight: 700; }
+.man-pa { justify-self: end; font-size: 12px; font-weight: 700; color: var(--pc); transition: transform .2s; } .man-part:hover .man-pa { transform: translateX(4px); }
+.man-newg { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.man-nw2 { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 10px; align-items: center; padding: 12px; text-align: left; border: 1px solid color-mix(in oklab, var(--accent) 30%, var(--line)); border-radius: 14px; background: color-mix(in oklab, var(--accent) 6%, var(--surface)); color: var(--ink); cursor: pointer; animation: manNw .5s cubic-bezier(.2, 1.4, .3, 1) both; animation-delay: calc(.1s + var(--i) * 60ms); transition: transform .15s, box-shadow .15s; }
+.man-nw2 span { grid-row: span 2; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--surface); color: var(--accent); font-weight: 800; font-size: 15px; } .man-nw2 b { font-size: 13.5px; } .man-nw2 small { font-size: 11.5px; color: var(--ink3); }
+.man-nw2:hover { transform: translateY(-2px); box-shadow: 0 8px 20px color-mix(in oklab, var(--accent) 22%, transparent); }
+.man-kg { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 8px; margin-bottom: 8px; } .man-kg div { display: flex; align-items: center; gap: 6px; padding: 9px 12px; border-radius: 12px; background: color-mix(in oklab, var(--ink) 4%, transparent); } .man-kg span { margin-left: auto; font-size: 12px; color: var(--ink2); }
+.man-help { display: flex; align-items: center; justify-content: space-between; gap: 16px; background: linear-gradient(135deg, color-mix(in oklab, var(--accent) 14%, var(--surface)), var(--surface)); } .man-help p { margin: 4px 0 0; font-size: 13px; color: var(--ink2); }
+/* resultados da busca */
+.man-res h2 { font: 700 20px var(--display, inherit); margin: 4px 4px 14px; }
+.man-ri { display: grid; gap: 3px; width: 100%; text-align: left; padding: 14px 18px; margin-bottom: 10px; border: 1px solid var(--line); border-left: 4px solid var(--pc); border-radius: 14px; background: var(--surface); color: var(--ink); cursor: pointer; animation: manCard .35s ease both; animation-delay: calc(var(--i) * 35ms); transition: transform .15s, box-shadow .15s; }
+.man-ri small { font-size: 11px; color: var(--ink3); font-weight: 700; } .man-ri b { font-size: 15px; } .man-ri span { font-size: 12.5px; color: var(--ink2); line-height: 1.45; } .man-ri mark { background: color-mix(in oklab, var(--accent) 25%, transparent); color: inherit; border-radius: 3px; padding: 0 2px; }
+.man-ri:hover { transform: translateX(3px); box-shadow: 0 6px 18px rgb(0 0 0 / .07); }
+@media (max-width: 860px) { .man-how-g { grid-template-columns: 1fr; } .man-pager { grid-template-columns: 1fr; } .man-pg.next { text-align: left; } .man-help { flex-direction: column; align-items: flex-start; } .man-how, .man-start, .man-newb, .man-keys, .man-help { padding: 16px; } #man-nav a.man-home, .man-pt { display: none; } }
+@media (prefers-reduced-motion: reduce) { .man-page-in.go, .man-page-in.leave, .man-part, .man-nw2, .man-ri, .man-page-in.go * { animation: none !important; } }
+/* abas coloridas do manual, como as divisórias do caderno */
+.man-pages .man-tabs-w { background: none; padding-top: 4px; }
+.man-pages .man-tabs { align-items: flex-end; gap: 4px; padding: 0 6px; border: 0; border-bottom: 4px solid var(--pc, var(--accent)); border-radius: 0; background: none; box-shadow: none; transition: border-color .35s; }
+.man-pages .man-ink { display: none; }
+.man-pages .man-tab { flex-direction: column; align-items: flex-start; gap: 0; padding: 6px 14px 7px; border-radius: 12px 12px 0 0; border: 1px solid color-mix(in oklab, var(--pc) 35%, transparent); border-bottom: 0; background: color-mix(in oklab, var(--pc) 16%, var(--surface)); color: color-mix(in oklab, var(--pc) 60%, var(--ink)); transform-origin: 50% 100%; transition: background .25s, color .25s, transform .25s cubic-bezier(.2, 1.4, .3, 1), padding .25s, box-shadow .25s; }
+.man-pages .man-tab > :not(.man-tk) { display: inline; }
+.man-pages .man-tab { display: grid; grid-template-columns: auto auto auto; column-gap: 6px; align-items: center; }
+.man-tk { grid-column: 1 / -1; font-size: 9.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; opacity: .7; line-height: 1.3; }
+.man-pages .man-tab:hover { background: color-mix(in oklab, var(--pc) 28%, var(--surface)); transform: translateY(-2px); }
+.man-pages .man-tab.on { background: var(--pc); color: #fff; border-color: var(--pc); padding-top: 10px; padding-bottom: 9px; box-shadow: 0 -6px 16px color-mix(in oklab, var(--pc) 35%, transparent); }
+.man-pages .man-tab.on .man-tk { opacity: .85; }
+.man-pages .man-tab.on small { color: #fff; opacity: .85; }
+.man-pages .man-tab.on .man-te { transform: scale(1.18) rotate(-8deg); }
+.man-pages .man-stage { border-top: 0; }
+.man-pages .man-page { border-top: 0; border-radius: 0 0 20px 20px; box-shadow: inset 0 4px 0 color-mix(in oklab, var(--pc) 25%, transparent); }
+.man-pages .man-crumb { margin-top: 12px; }
+.man-pages .man-dots i.on { background: var(--pc); box-shadow: 0 0 10px color-mix(in oklab, var(--pc) 60%, transparent); } .man-pages .man-dots i.done { background: color-mix(in oklab, var(--pc) 45%, transparent); }
+.man-pages #man-nav a.on { background: color-mix(in oklab, var(--pc) 14%, transparent); color: color-mix(in oklab, var(--pc) 75%, var(--ink)); border-left-color: var(--pc); }
+.man-pages #man-nav a.on em { color: var(--pc); opacity: 1; }
+.man-pages .man-pg:hover { border-color: var(--pc); box-shadow: 0 8px 24px color-mix(in oklab, var(--pc) 20%, transparent); }
+.man-pages .man-pg.next { background: linear-gradient(135deg, color-mix(in oklab, var(--pc) 12%, var(--surface)), var(--surface)); }
+.man-pages .man-pg.next b { color: color-mix(in oklab, var(--pc) 70%, var(--ink)); }
+@media (max-width: 860px) { .man-pages .man-tab { padding: 5px 10px 6px; } .man-pages .man-tab.on { padding-top: 8px; padding-bottom: 7px; } .man-tk { font-size: 8.5px; } }
+.man-pages #man-nav a.man-sp { border-left: 3px solid var(--pc); margin-bottom: 3px; background: color-mix(in oklab, var(--pc) 7%, transparent); }
+.man-pages #man-nav a.man-sp:hover { background: color-mix(in oklab, var(--pc) 18%, transparent); color: color-mix(in oklab, var(--pc) 70%, var(--ink)); }
+.man-pages #man-nav a.man-sp em { opacity: 1; font-size: 13px; }
