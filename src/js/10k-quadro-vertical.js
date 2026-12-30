@@ -1,6 +1,6 @@
 /* ===== Quadro na vertical (celular): colunas empilhadas, recolhíveis, e deslizar o card para trocar de coluna ===== */
 const BV_MQ = matchMedia("(max-width: 720px), (pointer: coarse) and (max-width: 1000px)");
-const bvOn = () => !!state.settings.boardVert && BV_MQ.matches;
+const bvOn = () => !!state.settings.boardVert;
 function bvApply() { document.body.classList.toggle("bvert", bvOn() && ui.view === "quadro"); }
 BV_MQ.addEventListener && BV_MQ.addEventListener("change", () => { bvApply(); if (ui.view === "quadro") render(); });
 { const _rb = renderBoard; renderBoard = function () {
@@ -17,7 +17,7 @@ BV_MQ.addEventListener && BV_MQ.addEventListener("change", () => { bvApply(); if
   $$(".col", v).forEach(c => { if (c.getBoundingClientRect().top <= top) best = c; }); best = best || $(".col", v); if (!best) return;
   let on = null; $$("button[data-c]", n).forEach(b => { const a = b.dataset.c === best.dataset.col; b.classList.toggle("on", a); if (a) on = b; });
   if (on && n.dataset.act !== best.dataset.col) { n.dataset.act = best.dataset.col; n.scrollTo({ left: on.offsetLeft - (n.clientWidth - on.offsetWidth) / 2, behavior: "smooth" }); } }; }
-acts.bvOrient = () => { state.settings.boardVert = !state.settings.boardVert; save(); const n = $("#colnav"); if (n) n.dataset.key = ""; ui.enter = true; render(); $("#view").scrollTo(0, 0); toast(state.settings.boardVert ? "⇅ Quadro na vertical: as colunas ficam uma embaixo da outra. Deslize o card: direita = próxima fase, esquerda = ações rápidas." : "⇆ Quadro na horizontal de volta"); haptic(10); };
+acts.bvOrient = () => { state.settings.boardVert = !state.settings.boardVert; save(); const n = $("#colnav"); if (n) n.dataset.key = ""; ui.enter = true; render(); $("#view").scrollTo(0, 0); toast(state.settings.boardVert ? (BV_MQ.matches ? "⇅ Quadro na vertical: as colunas ficam uma embaixo da outra. Deslize o card: direita = próxima fase, esquerda = ações rápidas." : "⇅ Quadro na vertical: colunas empilhadas e cards em grade. Arraste os cards entre as colunas; ▾ recolhe uma coluna.") : "⇆ Quadro na horizontal de volta"); haptic(10); };
 acts.bvColl = el => { const id = el.dataset.v, m = state.settings.vColl = state.settings.vColl || {}; m[id] = !m[id]; save(); const c = $(`.col[data-col="${id}"]`); if (c) { c.classList.toggle("vcoll", m[id]); el.setAttribute("aria-expanded", !m[id]); } haptic(6); };
 { const _gc = acts.goCol; acts.goCol = el => { if (!bvOn()) return _gc(el); const id = el.dataset.v, c = $(`.col[data-col="${id}"]`); if (!c) return; const m = state.settings.vColl || {}; if (m[id]) { m[id] = false; save(); c.classList.remove("vcoll"); } const v = $("#view"); v.scrollTo({ top: v.scrollTop + c.getBoundingClientRect().top - v.getBoundingClientRect().top - 6, behavior: "smooth" }); }; }
 /* arrastar com o dedo (toque longo): rola para cima/baixo perto das bordas */
@@ -87,3 +87,11 @@ function bvSheet(k, t) {
 }
 document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#bv-sheet")) { e.stopPropagation(); $("#bv-sheet").remove(); } }, true);
 addEventListener("hashchange", () => setTimeout(bvApply, 0));
+
+/* computador: botão ⇅/⇆ na faixa de filtros */
+{ const _rc = renderChrome; renderChrome = function () { _rc.apply(this, arguments); const ch = $("#strip .chips"); if (ch && !$(".bv-or2", ch)) ch.insertAdjacentHTML("afterbegin", `<button class="chip bv-or2${bvOn() ? " on" : ""}" data-act="bvOrient" title="Trocar entre colunas lado a lado (horizontal) e empilhadas (vertical)">${bvOn() ? "⇆ Horizontal" : "⇅ Vertical"}</button>`); }; }
+{ const _o = acts.bvOrient; acts.bvOrient = () => { _o(); renderChrome(); }; }
+/* na vertical do computador os cards ficam em grade: coloca o espaço do card pelo x e pelo y */
+{ const _dp2 = dragPlace; dragPlace = function (x, y, touch) { _dp2.apply(this, arguments); const d = drag; if (!bvOn() || !d || !d.started || !d.ph) return;
+  const c = document.elementFromPoint(x, y), colEl = c && c.closest(".col"); if (!colEl) return; const list = $(".col-list", colEl), ks = $$(".card:not(.lifted)", list).filter(k => k !== d.ph);
+  const before = ks.find(k => { const r = k.getBoundingClientRect(); return y < r.top || (y <= r.bottom && x < r.left + r.width / 2); }); if (before) { if (d.ph.nextSibling !== before) list.insertBefore(d.ph, before); } else if (list.lastElementChild !== d.ph) list.append(d.ph); }; }
