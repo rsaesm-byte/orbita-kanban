@@ -337,3 +337,37 @@ i.pd.p0 { background: var(--p0); } i.pd.p1 { background: var(--p1); } i.pd.p2 { 
 html:not([data-calm="on"]) :is(.logo, .ic-opt) svg .a-spin { animation: aSpin 6s linear infinite; transform-origin: 50% 100%; } html:not([data-calm="on"]) :is(.logo, .ic-opt) svg .a-tip { animation: aTip 5s ease-in-out infinite; }
 @keyframes aRing { 0%, 70%, 100% { transform: rotate(0) } 74% { transform: rotate(-7deg) } 78% { transform: rotate(7deg) } 82% { transform: rotate(-5deg) } 86% { transform: rotate(5deg) } 90% { transform: rotate(0) } }
 html:not([data-calm="on"]) :is(.logo, .ic-opt) svg .a-ring { animation: aRing 3s ease-in-out infinite; }
+/* ===== Foco do dia: deslizar ===== */
+.fo-hint { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 4px; padding: 8px 12px; border-radius: 12px; font-size: 12px; color: var(--ink2); background: color-mix(in oklab, var(--accent) 7%, transparent); border: 1px dashed color-mix(in oklab, var(--accent) 35%, var(--line)); }
+.fo-hint .fo-hi { animation: foHint 1.8s ease-in-out infinite; display: inline-block; } @keyframes foHint { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+.fo-card.fo-sw { position: relative; display: block; padding: 0; border: 0; background: none; overflow: hidden; border-radius: 12px; touch-action: pan-y; user-select: none; margin-bottom: 8px; }
+.fo-card.fo-sw > .fo-fg { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-left: inherit; border-left: 4px solid var(--pc, var(--line)); border-radius: 12px; padding: 10px 12px; cursor: grab; will-change: transform; }
+.fo-card.p0 { --pc: var(--p0); } .fo-card.p1 { --pc: var(--p1); } .fo-card.p2 { --pc: var(--p2); } .fo-card.p3 { --pc: var(--p3); }
+.fo-card.dragging > .fo-fg { cursor: grabbing; box-shadow: 0 10px 28px rgb(0 0 0 / .18); }
+.fo-bg { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 20px; border-radius: 12px; color: #fff; font-size: 14px; opacity: 0; transition: background .2s, opacity .12s; }
+.fo-bg span { display: inline-flex; align-items: center; gap: 6px; transform: scale(calc(.8 + var(--sw, 0) * .25)); transition: transform .15s; }
+.fo-bg .fo-a2 { display: none; }
+.fo-bg.r { justify-content: flex-start; background: linear-gradient(90deg, #3b82f6, #6366f1); }
+.fo-bg.l { justify-content: flex-end; background: linear-gradient(270deg, #f59e0b, #f97316); }
+.fo-card.dr .fo-bg.r, .fo-card.dl .fo-bg.l { opacity: calc(.35 + var(--sw, 0) * .65); }
+.fo-card.arm2.dr .fo-bg.r { background: linear-gradient(90deg, #16a34a, #22c55e); } .fo-card.arm2.dl .fo-bg.l { background: linear-gradient(270deg, #8b5cf6, #ec4899); }
+.fo-card.arm2 .fo-bg .fo-a1 { display: none; } .fo-card.arm2 .fo-bg .fo-a2 { display: inline-flex; animation: foPop .3s cubic-bezier(.2, 1.6, .3, 1); }
+.fo-card.arm1 .fo-bg .fo-a1 { animation: foPop .3s cubic-bezier(.2, 1.6, .3, 1); }
+@keyframes foPop { from { transform: scale(.6); } }
+.fo-card.fo-shrink { transition: max-height .22s ease, margin .22s ease, opacity .22s; max-height: 0 !important; margin-bottom: 0; opacity: 0; }
+.fo-card.fo-fly { max-height: var(--fh, 200px); }
+.fo-stage { border: 0; padding: 1px 7px; border-radius: 999px; background: color-mix(in oklab, var(--accent) 12%, transparent); color: var(--accent); font: 700 11px inherit; cursor: pointer; }
+.fo-stage:hover { background: color-mix(in oklab, var(--accent) 22%, transparent); }
+/* folha de prazo */
+.fo-sheet { position: fixed; z-index: 3600; width: min(360px, calc(100vw - 20px)); padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 24px 60px -12px rgb(0 0 0 / .35); opacity: 0; transform: translateY(-8px) scale(.96); transform-origin: 80% 0; transition: opacity .18s, transform .25s cubic-bezier(.2, 1.3, .3, 1); }
+.fo-sheet.in { opacity: 1; transform: none; } .fo-sheet.out { opacity: 0; transform: scale(.96); }
+.fo-sheet.mob { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); width: auto; transform: translateY(40px); } .fo-sheet.mob.in { transform: none; }
+.fo-sh-h { display: grid; gap: 2px; margin: 0 2px 10px; } .fo-sh-h small { color: var(--ink3); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fo-sh-g { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.fo-sh-g > * { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left; padding: 9px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2, transparent); color: var(--ink); cursor: pointer; animation: foIn .3s both; animation-delay: calc(var(--i) * 30ms); transition: border-color .12s, transform .12s; }
+.fo-sh-g > *:hover { border-color: var(--accent); transform: translateY(-1px); }
+.fo-sh-g span { grid-row: span 2; font-size: 18px; } .fo-sh-g b { font-size: 13px; } .fo-sh-g small { font-size: 11px; color: var(--ink3); text-transform: capitalize; } .fo-sh-g small.nc { text-transform: none; }
+.fo-sh-pick input { grid-column: 2; width: 100%; font-size: 12px; padding: 2px 4px; border-radius: 6px; }
+.fo-sh-x { color: #e5484d !important; }
+@keyframes foIn { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .fo-hint span, .fo-sh-g > * { animation: none; } }

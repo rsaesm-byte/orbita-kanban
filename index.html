@@ -1473,6 +1473,40 @@ i.pd.p0 { background: var(--p0); } i.pd.p1 { background: var(--p1); } i.pd.p2 { 
 html:not([data-calm="on"]) :is(.logo, .ic-opt) svg .a-spin { animation: aSpin 6s linear infinite; transform-origin: 50% 100%; } html:not([data-calm="on"]) :is(.logo, .ic-opt) svg .a-tip { animation: aTip 5s ease-in-out infinite; }
 @keyframes aRing { 0%, 70%, 100% { transform: rotate(0) } 74% { transform: rotate(-7deg) } 78% { transform: rotate(7deg) } 82% { transform: rotate(-5deg) } 86% { transform: rotate(5deg) } 90% { transform: rotate(0) } }
 html:not([data-calm="on"]) :is(.logo, .ic-opt) svg .a-ring { animation: aRing 3s ease-in-out infinite; }
+/* ===== Foco do dia: deslizar ===== */
+.fo-hint { display: flex; gap: 8px; align-items: flex-start; margin: 10px 0 4px; padding: 8px 12px; border-radius: 12px; font-size: 12px; color: var(--ink2); background: color-mix(in oklab, var(--accent) 7%, transparent); border: 1px dashed color-mix(in oklab, var(--accent) 35%, var(--line)); }
+.fo-hint .fo-hi { animation: foHint 1.8s ease-in-out infinite; display: inline-block; } @keyframes foHint { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(6px); } }
+.fo-card.fo-sw { position: relative; display: block; padding: 0; border: 0; background: none; overflow: hidden; border-radius: 12px; touch-action: pan-y; user-select: none; margin-bottom: 8px; }
+.fo-card.fo-sw > .fo-fg { position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-left: inherit; border-left: 4px solid var(--pc, var(--line)); border-radius: 12px; padding: 10px 12px; cursor: grab; will-change: transform; }
+.fo-card.p0 { --pc: var(--p0); } .fo-card.p1 { --pc: var(--p1); } .fo-card.p2 { --pc: var(--p2); } .fo-card.p3 { --pc: var(--p3); }
+.fo-card.dragging > .fo-fg { cursor: grabbing; box-shadow: 0 10px 28px rgb(0 0 0 / .18); }
+.fo-bg { position: absolute; inset: 0; display: flex; align-items: center; padding: 0 20px; border-radius: 12px; color: #fff; font-size: 14px; opacity: 0; transition: background .2s, opacity .12s; }
+.fo-bg span { display: inline-flex; align-items: center; gap: 6px; transform: scale(calc(.8 + var(--sw, 0) * .25)); transition: transform .15s; }
+.fo-bg .fo-a2 { display: none; }
+.fo-bg.r { justify-content: flex-start; background: linear-gradient(90deg, #3b82f6, #6366f1); }
+.fo-bg.l { justify-content: flex-end; background: linear-gradient(270deg, #f59e0b, #f97316); }
+.fo-card.dr .fo-bg.r, .fo-card.dl .fo-bg.l { opacity: calc(.35 + var(--sw, 0) * .65); }
+.fo-card.arm2.dr .fo-bg.r { background: linear-gradient(90deg, #16a34a, #22c55e); } .fo-card.arm2.dl .fo-bg.l { background: linear-gradient(270deg, #8b5cf6, #ec4899); }
+.fo-card.arm2 .fo-bg .fo-a1 { display: none; } .fo-card.arm2 .fo-bg .fo-a2 { display: inline-flex; animation: foPop .3s cubic-bezier(.2, 1.6, .3, 1); }
+.fo-card.arm1 .fo-bg .fo-a1 { animation: foPop .3s cubic-bezier(.2, 1.6, .3, 1); }
+@keyframes foPop { from { transform: scale(.6); } }
+.fo-card.fo-shrink { transition: max-height .22s ease, margin .22s ease, opacity .22s; max-height: 0 !important; margin-bottom: 0; opacity: 0; }
+.fo-card.fo-fly { max-height: var(--fh, 200px); }
+.fo-stage { border: 0; padding: 1px 7px; border-radius: 999px; background: color-mix(in oklab, var(--accent) 12%, transparent); color: var(--accent); font: 700 11px inherit; cursor: pointer; }
+.fo-stage:hover { background: color-mix(in oklab, var(--accent) 22%, transparent); }
+/* folha de prazo */
+.fo-sheet { position: fixed; z-index: 3600; width: min(360px, calc(100vw - 20px)); padding: 12px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 24px 60px -12px rgb(0 0 0 / .35); opacity: 0; transform: translateY(-8px) scale(.96); transform-origin: 80% 0; transition: opacity .18s, transform .25s cubic-bezier(.2, 1.3, .3, 1); }
+.fo-sheet.in { opacity: 1; transform: none; } .fo-sheet.out { opacity: 0; transform: scale(.96); }
+.fo-sheet.mob { left: 8px; right: 8px; bottom: calc(8px + env(safe-area-inset-bottom)); width: auto; transform: translateY(40px); } .fo-sheet.mob.in { transform: none; }
+.fo-sh-h { display: grid; gap: 2px; margin: 0 2px 10px; } .fo-sh-h small { color: var(--ink3); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fo-sh-g { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.fo-sh-g > * { display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 8px; align-items: center; text-align: left; padding: 9px 10px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg2, transparent); color: var(--ink); cursor: pointer; animation: foIn .3s both; animation-delay: calc(var(--i) * 30ms); transition: border-color .12s, transform .12s; }
+.fo-sh-g > *:hover { border-color: var(--accent); transform: translateY(-1px); }
+.fo-sh-g span { grid-row: span 2; font-size: 18px; } .fo-sh-g b { font-size: 13px; } .fo-sh-g small { font-size: 11px; color: var(--ink3); text-transform: capitalize; } .fo-sh-g small.nc { text-transform: none; }
+.fo-sh-pick input { grid-column: 2; width: 100%; font-size: 12px; padding: 2px 4px; border-radius: 6px; }
+.fo-sh-x { color: #e5484d !important; }
+@keyframes foIn { from { opacity: 0; transform: translateY(6px); } }
+@media (prefers-reduced-motion: reduce) { .fo-hint span, .fo-sh-g > * { animation: none; } }
 
 /* ===== tema claro: limpo e nítido (superfícies sólidas, bordas finas, sombras curtas) ===== */
 html:root[data-theme="light"]{
@@ -3640,7 +3674,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261230.1733";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261230.1814";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -5110,7 +5144,8 @@ const MANUAL = () => {
     "Para decidir o que fazer agora, use o Foco do dia.");
 
   add("Visões", "foco", "check", "Foco do dia", "Uma tela só com o que importa hoje, sem distração.",
-    grid(["Atrasadas e Para hoje", "Listas ordenadas por urgência. Cada tarefa tem <b>Concluir</b> (move para a coluna de concluídas) e cronômetro."], ["Sugestão para adiantar", "Até 3 tarefas abertas que valem adiantar se sobrar tempo."], ["Progresso", "O contador mostra quantas tarefas você concluiu hoje, com uma barra de progresso."], ["Quadro atual", "A tela mostra o quadro que está aberto. Troque de quadro para ver o foco dos outros."])
+    step(`<b>Deslize o card para a direita</b>: ao passar do primeiro ponto aparece a próxima etapa (ex.: ➜ Em andamento); solte e ele vai para lá.`, `<b>Deslize até o fim para a direita</b>: o fundo fica verde com ✓ Concluir; solte e a tarefa é concluída.`, `<b>Deslize para a esquerda</b>: solte no primeiro ponto para abrir a escolha de prazo (Hoje, Amanhã, Depois de amanhã, Próxima segunda, 1 semana, escolher um dia ou tirar o prazo). <b>Até o fim para a esquerda</b> adia direto para amanhã.`)
+    + grid(["Atrasadas e Para hoje", "Listas ordenadas por urgência. Cada tarefa tem <b>Concluir</b> (move para a coluna de concluídas), cronômetro e a <b>etapa atual</b> (▸ Em andamento): toque nela para escolher qualquer outra etapa numa roda. Funciona com o dedo no celular e arrastando com o mouse no computador; toda mudança tem Desfazer."], ["Sugestão para adiantar", "Até 3 tarefas abertas que valem adiantar se sobrar tempo."], ["Progresso", "O contador mostra quantas tarefas você concluiu hoje, com uma barra de progresso."], ["Quadro atual", "A tela mostra o quadro que está aberto. Troque de quadro para ver o foco dos outros."])
     + tip("Se tudo estiver em dia, a tela mostra 🎉. Atalho: aperte a tecla <b>5</b> para abri-la.")
     + `<p class="man-try-row">${go("Ir para o Foco do dia", "view:foco")}</p>`,
     "Agora um assunto importante: onde seus dados ficam guardados.");
@@ -9745,6 +9780,78 @@ document.addEventListener("keydown", e => { const t = e.target.closest && e.targ
 acts.manTab = el => { const v = el.dataset.v, q = $("#man_q"), had = q && q.value; if (v === ui.manTab && !had && !(v !== "home" && ui.manCh && el.closest(".man-tabs") && 0)) { if (v === "home" || !el.closest(".man-tabs")) return manRender(false); } if (q) q.value = ""; const ord = MAN_TABS.map(t => t[0]), dir = Math.sign(ord.indexOf(v) - ord.indexOf(ui.manTab)) || 1; ui.manTab = v; ui.manCh = null; manRender(true, dir); haptic && haptic(5); };
 acts.manJump = el => manGo(el.dataset.v);
 ins.manQ = el => { clearTimeout(ins.manQ.t); ins.manQ.t = setTimeout(() => manRender(false), 120); };
+
+/* ===== Foco do dia: deslizar o card — direita muda a etapa (longe = concluir), esquerda muda o prazo (longe = amanhã) ===== */
+function foNext(t) { const cs = cols(boardOf(t)), i = cs.findIndex(c => c.id === t.col); return cs.slice(i + 1).find(() => true) || null; }
+{ const _rf = renderFoco; renderFoco = function () {
+  _rf.apply(this, arguments);
+  const w = $(".fo-wrap"); if (!w) return;
+  const h = $(".fo-head", w); if (h && !$(".fo-hint", w)) h.insertAdjacentHTML("afterend", `<p class="fo-hint"><span class="fo-hi">👉</span><span>Deslize o card para a <b>direita</b> para a próxima etapa (até o fim = concluir) · para a <b>esquerda</b> para mudar o prazo (até o fim = amanhã). Toque na etapa ▸ para escolher outra.</span></p>`);
+  $$(".fo-card", w).forEach(c => { const m = $(".fo-main", c), id = m && m.dataset.id, t = id && task(id); if (!t) return; c.dataset.id = id;
+    const cl = col(t.col), nx = foNext(t), meta = $(".meta", m);
+    if (meta && cl) meta.insertAdjacentHTML("afterbegin", `<button type="button" class="fo-stage" data-act="foStage" data-id="${id}" title="Mudar a etapa">▸ ${esc(cl.name)}</button> `);
+    const fg = document.createElement("div"); fg.className = "fo-fg"; while (c.firstChild) fg.appendChild(c.firstChild);
+    c.innerHTML = `<div class="fo-bg r"><span class="fo-a1">${nx && !nx.done ? `➜ <b>${esc(nx.name)}</b>` : `✓ <b>Concluir</b>`}</span><span class="fo-a2">✓ <b>Concluir</b></span></div><div class="fo-bg l"><span class="fo-a1">📅 <b>Mudar prazo</b></span><span class="fo-a2">🌅 <b>Amanhã</b></span></div>`; c.appendChild(fg); c.classList.add("fo-sw");
+  });
+}; }
+const FOS = { el: null };
+function foAct(c, kind) {
+  const id = c.dataset.id, t = task(id); if (!t) return;
+  const fly = (dir, fn) => { const fg = $(".fo-fg", c); c.classList.add("fo-fly"); fg.style.transition = "transform .28s cubic-bezier(.4,0,.6,1), opacity .28s"; fg.style.transform = `translateX(${dir * 110}%)`; fg.style.opacity = "0"; c.style.setProperty("--fh", c.offsetHeight + "px"); setTimeout(() => { c.classList.add("fo-shrink"); }, 200); setTimeout(fn, 430); };
+  if (kind === "next") { const nx = foNext(t); if (!nx || nx.done) return foAct(c, "done"); fly(1, () => { snapshotUndo("Movido para " + nx.name); moveTask(id, nx.id); t.updated = Date.now(); save(); render(); }); }
+  else if (kind === "done") fly(1, () => acts.foDone({ dataset: { id } }));
+  else if (kind === "tomorrow") fly(-1, () => foDue(t, 1, "Prazo: amanhã"));
+  else if (kind === "pick") { foSnap(c); foSheet(c, t); }
+  haptic && haptic(14);
+}
+function foDue(t, days, lab, exact) {
+  const tm = (t.due || "").slice(11) || ""; snapshotUndo(lab);
+  t.due = days == null && !exact ? "" : (exact || dkey(sod(Date.now()) + days * DAY)) + (tm ? "T" + tm : "");
+  t.updated = Date.now(); save(); render(); if (lab) toast("📅 " + lab);
+}
+function foSnap(c) { const fg = $(".fo-fg", c); if (!fg) return; fg.style.transition = "transform .35s cubic-bezier(.2,1.4,.3,1)"; fg.style.transform = ""; c.classList.remove("arm1", "arm2", "dl", "dr"); }
+function foSheetClose() { const s = $("#fo-sheet"); if (s) { s.classList.add("out"); setTimeout(() => s.remove(), 180); } }
+function foSheet(c, t) {
+  foSheetClose(); const nextMon = (() => { const d = new Date(sod(Date.now())); d.setDate(d.getDate() + ((8 - d.getDay()) % 7 || 7)); return Math.round((d - sod(Date.now())) / DAY); })();
+  const di = dueInfo(t), opts = [["📅", "Hoje", 0], ["🌅", "Amanhã", 1], ["📆", "Depois de amanhã", 2], ["🗓️", "Próxima segunda", nextMon], ["⏭️", "Daqui a 1 semana", 7]];
+  const s = document.createElement("div"); s.id = "fo-sheet"; s.className = "fo-sheet"; s.setAttribute("role", "dialog"); s.setAttribute("aria-label", "Mudar prazo");
+  s.innerHTML = `<div class="fo-sh-h"><b>📅 Novo prazo</b><small>${esc(t.title)}${di ? ` · agora: ${esc(di.label)}` : " · sem prazo"}</small></div>
+    <div class="fo-sh-g">${opts.map(([e, l, d], i) => { const dd = new Date(sod(Date.now()) + d * DAY); return `<button type="button" style="--i:${i}" data-d="${d}" data-l="${l}"><span>${e}</span><b>${l}</b><small>${dd.toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit" })}</small></button>`; }).join("")}
+    <label class="fo-sh-pick" style="--i:5"><span>🔎</span><b>Escolher dia</b><input type="date" value="${(t.due || "").slice(0, 10)}" aria-label="Escolher dia do prazo"></label>
+    ${t.due ? `<button type="button" class="fo-sh-x" style="--i:6" data-d="x"><span>✖️</span><b>Tirar o prazo</b><small class="nc">fica sem data</small></button>` : ""}</div>`;
+  document.body.appendChild(s);
+  const r = c.getBoundingClientRect(), mob = innerWidth < 640;
+  if (!mob) { s.style.left = Math.max(10, Math.min(innerWidth - s.offsetWidth - 10, r.left + r.width - s.offsetWidth)) + "px"; const below = r.bottom + 8 + s.offsetHeight < innerHeight; s.style.top = (below ? r.bottom + 8 : Math.max(10, r.top - s.offsetHeight - 8)) + "px"; } else s.classList.add("mob");
+  requestAnimationFrame(() => s.classList.add("in"));
+  s.addEventListener("click", e => { const b = e.target.closest("button[data-d]"); if (!b) return; foSheetClose(); if (b.dataset.d === "x") foDue(t, null, "Prazo removido"); else foDue(t, +b.dataset.d, "Prazo: " + b.dataset.l.toLowerCase()); });
+  $("input", s).addEventListener("change", e => { const v = e.target.value; if (!v) return; foSheetClose(); foDue(t, 0, "Prazo: " + new Date(v + "T12:00").toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }), v); });
+  setTimeout(() => { const off = e => { if (!s.contains(e.target)) { foSheetClose(); document.removeEventListener("pointerdown", off, true); } }; document.addEventListener("pointerdown", off, true); }, 0);
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#fo-sheet")) { e.stopPropagation(); foSheetClose(); } }, true);
+acts.foStage = el => { const t = task(el.dataset.id); if (!t) return; if (typeof rwCardSub === "function" && typeof radOpen === "function") { const cs = cols(boardOf(t)); radOpen(rwCardSub(t.id, "Mudar a etapa", cs.map((c, i) => ({ ic: c.done ? "✅" : i === 0 ? "📥" : "📋", n: c.name, cur: c.id === t.col, d: c.done ? "Conclui a tarefa" : `Etapa ${i + 1} de ${cs.length}`, fn: () => { snapshotUndo("Movido para " + c.name); moveTask(t.id, c.id); t.updated = Date.now(); save(); render(); } })), cs.findIndex(c => c.id === t.col))); RW.cfg.back = null; } };
+/* o gesto */
+document.addEventListener("pointerdown", e => {
+  if (ui.view !== "foco" || e.button > 0) return; const c = e.target.closest && e.target.closest(".fo-card.fo-sw"); if (!c || e.target.closest("button:not(.fo-main),input,a")) return;
+  FOS.el = c; FOS.x = e.clientX; FOS.y = e.clientY; FOS.dx = 0; FOS.on = false; FOS.id = e.pointerId; FOS.w = c.offsetWidth; FOS.lvl = 0;
+});
+document.addEventListener("pointermove", e => {
+  const c = FOS.el; if (!c || e.pointerId !== FOS.id) return; const dx = e.clientX - FOS.x, dy = e.clientY - FOS.y;
+  if (!FOS.on) { if (Math.abs(dy) > 10 && Math.abs(dy) > Math.abs(dx)) { FOS.el = null; return; } if (Math.abs(dx) < 10) return; FOS.on = true; try { c.setPointerCapture(e.pointerId); } catch {} c.classList.add("dragging"); }
+  e.preventDefault(); const fg = $(".fo-fg", c), max = FOS.w * .92, ease = Math.sign(dx) * Math.min(Math.abs(dx), max) ; FOS.dx = dx;
+  fg.style.transition = "none"; fg.style.transform = `translateX(${ease}px) rotate(${(ease / FOS.w * 2).toFixed(2)}deg)`;
+  const t1 = Math.min(90, FOS.w * .22), t2 = Math.max(t1 + 60, FOS.w * .55), a = Math.abs(dx), lvl = a > t2 ? 2 : a > t1 ? 1 : 0;
+  c.classList.toggle("dr", dx > 0); c.classList.toggle("dl", dx < 0); c.classList.toggle("arm1", lvl === 1); c.classList.toggle("arm2", lvl === 2);
+  c.style.setProperty("--sw", Math.min(1, a / t2).toFixed(3));
+  if (lvl !== FOS.lvl) { FOS.lvl = lvl; if (lvl) haptic && haptic(lvl === 2 ? 18 : 8); }
+}, { passive: false });
+const foEnd = e => {
+  const c = FOS.el; if (!c || (e && e.pointerId !== FOS.id)) return; FOS.el = null; c.classList.remove("dragging");
+  if (!FOS.on) return; suppressClick = true; setTimeout(() => { suppressClick = false; }, 60);
+  const lvl = FOS.lvl, dir = Math.sign(FOS.dx);
+  if (!lvl || (e && e.type === "pointercancel")) return foSnap(c);
+  if (dir > 0) foAct(c, lvl === 2 ? "done" : "next"); else foAct(c, lvl === 2 ? "tomorrow" : "pick");
+};
+document.addEventListener("pointerup", foEnd); document.addEventListener("pointercancel", foEnd);
 
 /* ================= início ================= */
 function route() { const h = location.hash.slice(1), prev = ui.view; ui.view = VIEWS.some(v => v[0] === h) ? h : "quadro"; if (route.done && prev !== ui.view) { renderChrome(); transit("flip", render); } else { if (!route.done) ui.enter = true; render(); } route.done = true; }
