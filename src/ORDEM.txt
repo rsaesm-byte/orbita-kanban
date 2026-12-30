@@ -29,5 +29,6 @@ js/10e-roda-de-cadernos.js
 js/10f-criar-no-notebook.js
 js/10g-rodas-do-card-e-quadros.js
 js/10h-estilos-de-lista.js
+js/10i-abas-de-paginas.js
 js/11-inicio.js
 3-fim.html
