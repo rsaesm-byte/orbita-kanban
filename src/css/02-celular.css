@@ -536,7 +536,6 @@ body.bvert .card:not(.ghost) .card-in { transform-style: preserve-3d !important;
 html:root .card .face.back {
   --bk: color-mix(in oklab, var(--pc, var(--accent)) 55%, #6d5bd0);
   background:
-    radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--bk) 28%, transparent) 1px, transparent 1.6px) 0 0 / 12px 12px,
     linear-gradient(160deg, color-mix(in oklab, var(--bk) 24%, var(--surface)), color-mix(in oklab, var(--bk) 11%, var(--surface))) !important;
   border-color: color-mix(in oklab, var(--bk) 45%, var(--line)) !important;
   border-left-color: var(--pc, var(--bk)) !important;
