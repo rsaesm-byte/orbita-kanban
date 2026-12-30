@@ -2325,6 +2325,21 @@ html[data-dmode="center"] #layer .drawer.d-task.enter:not(.sp-in) { animation: n
 @keyframes ucShine { 0%, 55% { left: -60%; } 100% { left: 130%; } } @keyframes ucIn { to { opacity: 1; transform: none; } }
 @media (max-width: 720px) { .upd-card { top: auto; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translate(-50%, 140%) scale(.92); } .upd-card.in { transform: translate(-50%, 0) scale(1); } .upd-card.out { transform: translate(-50%, 130%) scale(.95); } }
 html[data-calm="on"] .upd-card *, html[data-perf="lite"] .uc-glow { animation: none !important; }
+/* porcentagem da atualização */
+.uc-track { stroke: rgb(255 255 255 / 0); transition: stroke .3s; }
+.upd-card.prog .uc-track { stroke: rgb(255 255 255 / .14); }
+.upd-card.prog .uc-ring { animation: none; transform: rotate(-90deg); transition: stroke-dasharray .12s linear; }
+.uc-pr { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.uc-pr .uc-bar { flex: 1; margin-top: 0; height: 8px; position: relative; }
+.upd-card.prog .uc-bar span { transition: none; width: 0; box-shadow: 0 0 12px #a78bfa; }
+.uc-bar span { position: relative; } .upd-card.prog .uc-bar span::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .55), transparent); background-size: 60px 100%; background-repeat: no-repeat; animation: ucShine 1.1s linear infinite; }
+@keyframes ucShine { from { background-position: -60px 0; } to { background-position: calc(100% + 60px) 0; } }
+.uc-pct { min-width: 64px; text-align: right; font: 800 26px/1 var(--display, system-ui); color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -.02em; text-shadow: 0 0 18px rgb(167 139 250 / .7); }
+.uc-pct b { font-weight: 800; } .uc-pct { font-size: 26px; } .uc-pct::after { content: ""; }
+.uc-now { margin-top: 6px; font-size: 11.5px; color: rgb(235 240 255 / .75); min-height: 1em; }
+.upd-card.done .uc-pct { color: #86efac; text-shadow: 0 0 18px rgb(134 239 172 / .7); animation: ucDone .5s cubic-bezier(.2, 1.6, .3, 1); }
+@keyframes ucDone { 40% { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .upd-card.prog .uc-bar span::after { animation: none; } }
 
 /* ===== Notebook: faixa com abas ===== */
 .nb-rib.v2 { display: grid; gap: 4px; padding: 4px 6px 6px; }
@@ -3536,7 +3551,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261230.1717";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261230.1729";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -5179,7 +5194,7 @@ const MANUAL = () => {
     "");
   const more = (id, html) => { const x = S.find(s => s.id === id); if (x) x.html += html; };
   more("cartao", grid(["Card no centro (Spotlight)", "Ao tocar num card, ele “sai” do lugar onde estava e cresce até o centro da tela num painel de vidro grande (ocupa boa parte da tela e acompanha o tamanho do monitor), com um reflexo de luz que passa pelo vidro e o fundo desfocado. Para fechar, toque fora, aperte Esc ou ✕: o painel encolhe e volta para dentro do card, que dá um leve brilho ao “receber” de volta. Prefere o painel na lateral? Configurações → Aparência → <b>Abrir cards</b> → Na lateral."]));
-  more("app", grid(["Aviso de nova versão", "Quando sai uma versão nova, aparece um cartão de vidro com um foguetinho animado (no celular, embaixo; no computador, no topo) mostrando a data da sua versão e da nova. <b>Atualizar agora</b> mostra o passo a passo ao vivo — salvando, arquivo, GitHub, baixando — com barra de progresso, e reinicia sozinho no fim. Ou escolha <b>Lembrar em 1 h, 4 h ou amanhã</b>."], ["Atualizar = sincronizar tudo", "O botão <b>Atualizar</b> (↻ no topo), <b>puxar a tela para baixo</b> no celular, <b>Ctrl+Alt+R</b> e o botão <b>⟳ Sincronizar e atualizar tudo</b> das Configurações fazem a mesma coisa, nesta ordem: salvam tudo neste aparelho, sincronizam com o <b>GitHub</b> (puxam o que mudou em outro aparelho, juntam e enviam) e com o <b>arquivo de dados</b>, e só então baixam a versão mais nova do app e recarregam. Para sincronizar sem recarregar, use <b>☁️ Só sincronizar agora</b> nas Configurações ou digite <i>sincronizar</i> no Ctrl+K. Ao voltar para o app depois de um tempo, ele também sincroniza sozinho em silêncio."]));
+  more("app", grid(["Aviso de nova versão", "Ao tocar em <b>Atualizar agora</b>, a janelinha mostra a <b>porcentagem concluída</b> (número grande, barra e o anel em volta do foguete) e o que está fazendo em cada momento: salvando, sincronizando com o GitHub e baixando a versão nova (esta parte mede o download de verdade). Se você fechou o aviso, o botão ↻ do topo abre a mesma janelinha. Quando sai uma versão nova, aparece um cartão de vidro com um foguetinho animado (no celular, embaixo; no computador, no topo) mostrando a data da sua versão e da nova. <b>Atualizar agora</b> mostra o passo a passo ao vivo — salvando, arquivo, GitHub, baixando — com barra de progresso, e reinicia sozinho no fim. Ou escolha <b>Lembrar em 1 h, 4 h ou amanhã</b>."], ["Atualizar = sincronizar tudo", "O botão <b>Atualizar</b> (↻ no topo), <b>puxar a tela para baixo</b> no celular, <b>Ctrl+Alt+R</b> e o botão <b>⟳ Sincronizar e atualizar tudo</b> das Configurações fazem a mesma coisa, nesta ordem: salvam tudo neste aparelho, sincronizam com o <b>GitHub</b> (puxam o que mudou em outro aparelho, juntam e enviam) e com o <b>arquivo de dados</b>, e só então baixam a versão mais nova do app e recarregam. Para sincronizar sem recarregar, use <b>☁️ Só sincronizar agora</b> nas Configurações ou digite <i>sincronizar</i> no Ctrl+K. Ao voltar para o app depois de um tempo, ele também sincroniza sozinho em silêncio."]));
   more("aparencia", grid(["Desempenho", "Em <b>Configurações → Aparência → Desempenho</b>: <b>Automático</b> (padrão: fica leve sozinho em celulares e computadores mais simples), <b>Mais leve</b> (tira o efeito de vidro desfocado e deixa os fundos animados com menos quadros por segundo) ou <b>Mais bonito</b> (tudo no máximo). Os fundos animados e a Órbita já se ajustam sozinhos: se o aparelho começar a pesar, eles baixam a resolução sem você perceber. As aberturas da Órbita (cerca de 2 s) e do Quadro (cerca de 1 s) ficaram mais curtas; nas próximas visitas a da Órbita é ainda mais rápida."], ["Animação do diário", "Ao entrar no Notebook, a tela inteira vira uma mesa com um diário de capa azul-marinho e detalhes dourados: ele abre, as folhas viram, no alto da página da direita aparece o nome do caderno que você usou por último e uma caneta esferográfica escreve a data de hoje à mão e só então o Notebook aparece (cerca de 1,7 segundo; um toque pula a animação). No celular em pé, a capa vai para a esquerda e fica aberta em pé (uns 90°), e a página da direita ocupa a tela enquanto a caneta escreve. Em <b>Configurações → Aparência</b> você escolhe o <b>título</b> e uma <b>frase</b> para a capa (ou deixa em branco), testa com <b>▶ Ver</b> ou desliga a animação. Ela não aparece no <b>modo calmo</b> nem quando o sistema pede menos movimento."]));
   return S;
 };
@@ -8273,7 +8288,7 @@ async function syncAll(opts = {}) {
   return res;
 }
 function syncMsg(r) { const p = []; if (r.gist === true) p.push("GitHub ✓"); if (r.gist === false) p.push("GitHub ✗ (sem conexão ou token)"); if (r.file === true) p.push("arquivo ✓"); if (r.file === false) p.push("arquivo ✗"); return "Tudo salvo neste aparelho" + (p.length ? " · " + p.join(" · ") : ""); }
-{ const _au = acts.appUpdate; acts.appUpdateRaw = _au; acts.appUpdate = async function (el) { if (el && el.classList) el.classList.add("busy"); const r = await syncAll(); toast(syncMsg(r) + " · atualizando o app…"); await new Promise(z => setTimeout(z, 500)); return _au.call(this, el); }; }
+{ const _au = acts.appUpdate; acts.appUpdateRaw = _au; acts.appUpdate = async function (el) { return acts.updNow(); }; }
 Object.assign(acts, {
   syncAllNow: async el => { if (el && el.classList) el.classList.add("busy"); const r = await syncAll(); if (el && el.classList) el.classList.remove("busy"); try { await updCheck(true); } catch {} toast(syncMsg(r)); },
   syncAndUpdate: el => { closeLayer(); acts.appUpdate($("#btn-upd")); }
@@ -8439,11 +8454,11 @@ updShow = function (v) {
   UPD.v = v; const b = $("#btn-upd"); if (b) b.classList.add("has-upd"); if ($("#upd-bar")) return;
   const el = document.createElement("div"); el.id = "upd-bar"; el.className = "upd-card"; el.setAttribute("role", "alertdialog"); el.setAttribute("aria-label", "Nova versão disponível");
   el.innerHTML = `<div class="uc-glow" aria-hidden="true"></div>
-    <div class="uc-top"><div class="uc-ic" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="ucg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cf"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><circle class="uc-ring" cx="32" cy="32" r="28" fill="none" stroke="url(#ucg)" stroke-width="3" stroke-linecap="round" stroke-dasharray="120 56"/><g class="uc-rk"><path d="M32 12c7 5 10 13 9 22l-4 6h-10l-4-6c-1-9 2-17 9-22z" fill="#fff"/><circle cx="32" cy="27" r="4" fill="#7c5cff"/><path d="M23 34l-5 7 7-1M41 34l5 7-7-1" fill="#c7d2fe"/><path class="uc-fl" d="M28 41q4 10 8 0" fill="#fb923c"/></g></svg></div>
+    <div class="uc-top"><div class="uc-ic" aria-hidden="true"><svg viewBox="0 0 64 64"><defs><linearGradient id="ucg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7cf"/><stop offset=".5" stop-color="#a78bfa"/><stop offset="1" stop-color="#f472b6"/></linearGradient></defs><circle class="uc-track" cx="32" cy="32" r="28" fill="none" stroke-width="3"/><circle class="uc-ring" cx="32" cy="32" r="28" fill="none" stroke="url(#ucg)" stroke-width="3" stroke-linecap="round" stroke-dasharray="120 56"/><g class="uc-rk"><path d="M32 12c7 5 10 13 9 22l-4 6h-10l-4-6c-1-9 2-17 9-22z" fill="#fff"/><circle cx="32" cy="27" r="4" fill="#7c5cff"/><path d="M23 34l-5 7 7-1M41 34l5 7-7-1" fill="#c7d2fe"/><path class="uc-fl" d="M28 41q4 10 8 0" fill="#fb923c"/></g></svg></div>
       <div class="uc-t"><b>Nova versão pronta ✨</b><small>Você está na versão de <b>${updFmt(APP_BUILD)}</b>; a nova é de <b>${updFmt(v)}</b>.</small></div>
       <button type="button" class="uc-x" data-act="updLater" data-h="4" aria-label="Fechar e lembrar depois">✕</button></div>
     <ul class="uc-list"><li>🛟 Seus cards, notas e configurações <b>não são apagados</b></li><li>☁️ Antes de atualizar, tudo é salvo e sincronizado</li><li>⚡ Leva só alguns segundos</li></ul>
-    <div class="uc-steps" hidden><div class="uc-st" data-s="local"><i></i>Salvando neste aparelho</div><div class="uc-st" data-s="file"><i></i>Arquivo de dados</div><div class="uc-st" data-s="gist"><i></i>Sincronizando com o GitHub</div><div class="uc-st" data-s="dl"><i></i>Baixando a versão nova</div><div class="uc-bar"><span></span></div></div>
+    <div class="uc-steps" hidden><div class="uc-st" data-s="local"><i></i>Salvando neste aparelho</div><div class="uc-st" data-s="file"><i></i>Arquivo de dados</div><div class="uc-st" data-s="gist"><i></i>Sincronizando com o GitHub</div><div class="uc-st" data-s="dl"><i></i>Baixando a versão nova</div><div class="uc-pr"><div class="uc-bar"><span></span></div><div class="uc-pct" aria-live="polite"><b>0</b>%</div></div><div class="uc-now"></div></div>
     <div class="uc-act"><button type="button" class="uc-go" data-act="updNow"><span>Atualizar agora</span></button><div class="uc-later"><span>Lembrar em</span><button type="button" data-act="updLater" data-h="1">1 h</button><button type="button" data-act="updLater" data-h="4">4 h</button><button type="button" data-act="updLater" data-h="tm">amanhã</button></div></div>`;
   document.body.append(el); requestAnimationFrame(() => el.classList.add("in")); haptic(12);
   try { if (document.hidden && "Notification" in window && Notification.permission === "granted" && localStorage.getItem("orbita_upd_notified") !== v) { localStorage.setItem("orbita_upd_notified", v); new Notification("Órbita Kanban", { body: "Nova versão disponível. Abra o app para atualizar." }); } } catch {}
@@ -8453,13 +8468,28 @@ Object.assign(acts, {
   updLater: el => { const h = el && el.dataset && el.dataset.h || "4"; let until; if (h === "tm") { const d = new Date(); d.setDate(d.getDate() + 1); d.setHours(8, 0, 0, 0); until = +d; } else until = Date.now() + +h * 36e5;
     try { localStorage.setItem("orbita_upd_snooze", JSON.stringify({ v: UPD.v, until })); } catch {} const e = $("#upd-bar"); if (e) { e.classList.remove("in"); e.classList.add("out"); setTimeout(() => e.remove(), 320); }
     toast(h === "tm" ? "Vou lembrar amanhã cedo. O botão ↻ no topo continua marcado." : `Vou lembrar em ${h} h. O botão ↻ no topo continua marcado.`); },
-  updNow: async () => { const e = $("#upd-bar"); if (!e) return acts.appUpdate($("#btn-upd"));
+  updNow: async () => { let e = $("#upd-bar"); if (!e) { updShow(UPD.v || ""); e = $("#upd-bar"); if (!e) return acts.appUpdateRaw($("#btn-upd")); if (!UPD.v) $(".uc-t small", e).innerHTML = "Salvando, sincronizando e recarregando o app na versão mais recente."; }
+    if (e.classList.contains("busy")) return;
     e.classList.add("busy"); $(".uc-list", e).hidden = true; $(".uc-act", e).hidden = true; $(".uc-steps", e).hidden = false; $(".uc-t b", e).textContent = "Atualizando…"; $(".uc-x", e).hidden = true;
-    const set = (k, s2) => { const x = $(`.uc-st[data-s="${k}"]`, e); if (!x) return; x.className = "uc-st " + s2; };
-    const total = 4; let done = 0; const bar = $(".uc-bar span", e), prog = () => { bar.style.width = Math.min(100, ++done / total * 100) + "%"; };
-    await syncAll({ quiet: true, onStep: (k, s2) => { set(k, s2); if (s2 !== "run") prog(); } });
-    set("dl", "run"); await new Promise(r => setTimeout(r, 450)); prog(); set("dl", "ok"); $(".uc-t b", e).textContent = "Pronto! Reiniciando…"; e.classList.add("done"); haptic(15);
-    setTimeout(() => acts.appUpdateRaw($("#btn-upd")), 550); }
+    /* porcentagem: cada etapa vale um pedaço; enquanto roda, o número avança suave até perto do fim da etapa */
+    const W = { local: 10, file: 15, gist: 35, dl: 40 }, NM = { local: "Salvando neste aparelho", file: "Gravando no arquivo de dados", gist: "Sincronizando com o GitHub", dl: "Baixando a versão nova" };
+    const bar = $(".uc-bar span", e), pct = $(".uc-pct b", e), now = $(".uc-now", e), ring = $(".uc-ring", e), C = 2 * Math.PI * 28;
+    let base = 0, run = null, t0 = 0, frac = null, shown = 0, goal = 0, live = true; e.classList.add("prog");
+    const tick = () => { if (!live) return; if (run) { const w = W[run], f = frac != null ? frac : 1 - Math.exp(-(performance.now() - t0) / 1400); goal = Math.max(goal, base + w * Math.min(.95, f)); }
+      shown += (goal - shown) * .14; if (goal - shown < .05) shown = goal; const v = Math.min(100, shown);
+      bar.style.width = v + "%"; pct.textContent = Math.min(100, Math.floor(v + (goal >= 100 ? .99 : 0))); ring.style.strokeDasharray = `${(C * v / 100).toFixed(1)} ${C.toFixed(1)}`; e.style.setProperty("--uc-p", v / 100); if (e.scrollTop) e.scrollTop = 0; requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+    const set = (k, s2) => { const x = $(`.uc-st[data-s="${k}"]`, e); if (x) x.className = "uc-st " + s2;
+      if (s2 === "run") { run = k; t0 = performance.now(); frac = null; now.textContent = NM[k] + "…"; } else if (W[k] != null && run === k) { base += W[k]; goal = Math.max(goal, base); run = null; } else if (W[k] != null) { base += W[k]; goal = Math.max(goal, base); } };
+    await syncAll({ quiet: true, onStep: set });
+    set("dl", "run");
+    try { /* baixa a página nova de verdade e mostra o quanto já chegou */
+      const r = await fetch(location.pathname + "?upd=" + Date.now(), { cache: "no-store" }), len = +r.headers.get("content-length") || 0, enc = r.headers.get("content-encoding"), exp = Math.max(!enc && len ? len : 0, document.documentElement.outerHTML.length * .9, 1);
+      if (r.body && r.body.getReader) { const rd = r.body.getReader(); let got = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; got += value.length; frac = Math.min(.97, got / exp); } } else await r.text();
+    } catch {} 
+    frac = 1; await new Promise(r => setTimeout(r, 250)); set("dl", "ok"); goal = 100;
+    $(".uc-t b", e).textContent = "Pronto! Reiniciando…"; now.textContent = "100% concluído ✓"; e.classList.add("done"); haptic(15);
+    setTimeout(() => { live = false; acts.appUpdateRaw($("#btn-upd")); }, 750); }
 });
 
 /* ===================== Notebook: mais formatação, faixa com abas, ferramentas de imagem e marcação de fotos ===================== */

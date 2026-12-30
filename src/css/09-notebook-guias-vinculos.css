@@ -461,3 +461,18 @@ html[data-dmode="center"] #layer .drawer.d-task.enter:not(.sp-in) { animation: n
 @keyframes ucShine { 0%, 55% { left: -60%; } 100% { left: 130%; } } @keyframes ucIn { to { opacity: 1; transform: none; } }
 @media (max-width: 720px) { .upd-card { top: auto; bottom: calc(86px + env(safe-area-inset-bottom)); transform: translate(-50%, 140%) scale(.92); } .upd-card.in { transform: translate(-50%, 0) scale(1); } .upd-card.out { transform: translate(-50%, 130%) scale(.95); } }
 html[data-calm="on"] .upd-card *, html[data-perf="lite"] .uc-glow { animation: none !important; }
+/* porcentagem da atualização */
+.uc-track { stroke: rgb(255 255 255 / 0); transition: stroke .3s; }
+.upd-card.prog .uc-track { stroke: rgb(255 255 255 / .14); }
+.upd-card.prog .uc-ring { animation: none; transform: rotate(-90deg); transition: stroke-dasharray .12s linear; }
+.uc-pr { display: flex; align-items: center; gap: 12px; margin-top: 4px; }
+.uc-pr .uc-bar { flex: 1; margin-top: 0; height: 8px; position: relative; }
+.upd-card.prog .uc-bar span { transition: none; width: 0; box-shadow: 0 0 12px #a78bfa; }
+.uc-bar span { position: relative; } .upd-card.prog .uc-bar span::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgb(255 255 255 / .55), transparent); background-size: 60px 100%; background-repeat: no-repeat; animation: ucShine 1.1s linear infinite; }
+@keyframes ucShine { from { background-position: -60px 0; } to { background-position: calc(100% + 60px) 0; } }
+.uc-pct { min-width: 64px; text-align: right; font: 800 26px/1 var(--display, system-ui); color: #fff; font-variant-numeric: tabular-nums; letter-spacing: -.02em; text-shadow: 0 0 18px rgb(167 139 250 / .7); }
+.uc-pct b { font-weight: 800; } .uc-pct { font-size: 26px; } .uc-pct::after { content: ""; }
+.uc-now { margin-top: 6px; font-size: 11.5px; color: rgb(235 240 255 / .75); min-height: 1em; }
+.upd-card.done .uc-pct { color: #86efac; text-shadow: 0 0 18px rgb(134 239 172 / .7); animation: ucDone .5s cubic-bezier(.2, 1.6, .3, 1); }
+@keyframes ucDone { 40% { transform: scale(1.25); } }
+@media (prefers-reduced-motion: reduce) { .upd-card.prog .uc-bar span::after { animation: none; } }
