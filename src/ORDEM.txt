@@ -33,5 +33,6 @@ js/10i-abas-de-paginas.js
 js/10j-foco-deslizar.js
 js/10k-quadro-vertical.js
 js/10l-roda-do-card-personalizada.js
+js/10m-segurar-para-roda.js
 js/11-inicio.js
 3-fim.html

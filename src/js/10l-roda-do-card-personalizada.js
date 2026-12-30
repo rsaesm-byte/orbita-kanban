@@ -52,12 +52,12 @@ $("#view").addEventListener("pointerdown", e => {
   if (!bvOn() || e.pointerType !== "touch" || ui.view !== "quadro" || e.button > 0) return; const k = e.target.closest(".card[data-id]"); if (!k || k.classList.contains("mini") || e.target.closest("button,input,label,a")) return;
   e.stopPropagation(); /* não deixa o “levantar para arrastar” começar: aqui segurar abre a roda */
   clearTimeout(BVH.t); BVH.id = k.dataset.id; BVH.pid = e.pointerId; BVH.x = e.clientX; BVH.y = e.clientY; BVH.moved = false; BVH.card = k;
-  BVH.t = setTimeout(() => { if (BVS.on) return; BVH.active = true; RW.ncu = Infinity; k.classList.add("bv-hold"); haptic(18); rwCardOpen(BVH.id, true); RW.hold = true; RW.touch = true; const tp = $("#nbrad .nbr-tip"); if (tp) tp.textContent = "Sem tirar o dedo, deslize até a opção e solte · soltou no meio? A roda fica aberta para tocar com calma · ⚙ personaliza"; setTimeout(() => k.classList.remove("bv-hold"), 400); }, 420);
+  hrRing(e.clientX, e.clientY, 450); BVH.t = setTimeout(() => { hrRingOff(); if (BVS.on) return; BVH.active = true; RW.ncu = Infinity; k.classList.add("bv-hold"); haptic(18); rwCardOpen(BVH.id, true); RW.hold = true; RW.touch = true; const tp = $("#nbrad .nbr-tip"); if (tp) tp.textContent = "Sem tirar o dedo, deslize até a opção e solte · soltou no meio? A roda fica aberta para tocar com calma · ⚙ personaliza"; setTimeout(() => k.classList.remove("bv-hold"), 400); }, 450);
 });
 /* antes de abrir: mexeu o dedo = cancela (é rolagem ou deslize) */
-window.addEventListener("pointermove", e => { if (e.pointerId !== BVH.pid || BVH.active) return; if (BVH.t && Math.hypot(e.clientX - BVH.x, e.clientY - BVH.y) > 10) { clearTimeout(BVH.t); BVH.t = 0; } }, true);
-window.addEventListener("pointerup", e => { if (e.pointerId === BVH.pid && !BVH.active) { clearTimeout(BVH.t); BVH.t = 0; } }, true);
-window.addEventListener("pointercancel", e => { if (e.pointerId === BVH.pid && !BVH.active) { clearTimeout(BVH.t); BVH.t = 0; } }, true);
+window.addEventListener("pointermove", e => { if (e.pointerId !== BVH.pid || BVH.active) return; if (BVH.t && Math.hypot(e.clientX - BVH.x, e.clientY - BVH.y) > 10) { clearTimeout(BVH.t); BVH.t = 0; hrRingOff(); } }, true);
+window.addEventListener("pointerup", e => { if (e.pointerId === BVH.pid && !BVH.active && BVH.t) { clearTimeout(BVH.t); BVH.t = 0; hrRingOff(); } }, true);
+window.addEventListener("pointercancel", e => { if (e.pointerId === BVH.pid && !BVH.active && BVH.t) { clearTimeout(BVH.t); BVH.t = 0; hrRingOff(); } }, true);
 /* depois de abrir: segue o dedo pelos eventos de toque (continuam chegando mesmo se o navegador cancelar o ponteiro) */
 function bvhAim(x, y) { const w = $("#nbrad .nbr-win"); if (!w || !RW.open) return; const r = w.getBoundingClientRect(), dx = x - r.left - r.width / 2, dy = y - r.top - r.height / 2, dist = Math.hypot(dx, dy) / (r.width / 400);
   if (dist < 50) return; let a = Math.atan2(dy, dx) * 180 / Math.PI + 90; a = ((a % 360) + 360) % 360; const n = RW.items.length, i = Math.round(a / (360 / n)) % n; BVH.moved = true; if (i !== RW.idx) radSel(i); }
@@ -67,4 +67,5 @@ window.addEventListener("touchend", e => { if (!BVH.active) return; if (e.touche
   RW.ncu = Date.now() + 500; suppressClick = true; setTimeout(() => { suppressClick = false; }, 500); e.preventDefault();
   if (!RW.open) return; RW.hold = false; if (BVH.moved) radPick(); else { const tp = $("#nbrad .nbr-tip"); if (tp) tp.textContent = "Toque numa opção · gire com o dedo pela roda · toque fora ou Esc para fechar"; } }, { passive: false, capture: true });
 window.addEventListener("touchcancel", () => { if (BVH.active) { BVH.active = false; RW.ncu = Date.now() + 500; if (RW.open) RW.hold = false; } }, true);
-document.addEventListener("contextmenu", e => { if (bvOn() && e.target.closest && e.target.closest("#view .card[data-id]")) { e.preventDefault(); e.stopPropagation(); } }, true);
+/* só bloqueia o menu do toque longo (dedo); o botão direito do mouse continua abrindo o menu do card */
+document.addEventListener("contextmenu", e => { const touch = e.pointerType === "touch" || (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) || BVH.active || BVH.t || (typeof HR !== "undefined" && (HR.t || HR.active)); if (touch && e.target.closest && e.target.closest("#view .card[data-id]")) { e.preventDefault(); e.stopPropagation(); } }, true);

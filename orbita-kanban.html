@@ -2989,6 +2989,20 @@ ol.nbl-h ol, ol.nbl-ha ol { padding-left: 2.6em; }
 .rwc-r .rwc-x:hover:not(:disabled) { border-color: #e5484d; color: #e5484d; } .rwc-r .rwc-add { color: var(--accent); font-weight: 800; }
 .rwc-win > footer { display: flex; align-items: center; gap: 8px; padding: 12px 18px; border-top: 1px solid var(--line); }
 @media (max-width: 720px) { .rwc { padding: 0; place-items: end stretch; } .rwc-win { max-height: 92vh; border-radius: 20px 20px 0 0; } .rwc-body { grid-template-columns: 1fr; } .rwc-pv { position: static; } .rwc-svg { max-width: 190px; } }
+/* anel de "segure para abrir a roda" */
+.hr-ring { position: fixed; z-index: 3940; width: 74px; height: 74px; margin: -37px 0 0 -37px; pointer-events: none; display: grid; place-items: center; opacity: 0; transform: scale(.6); }
+.hr-ring.go { animation: hrIn .25s ease forwards; animation-delay: calc(min(var(--d), 2000ms) * .12); }
+@keyframes hrIn { to { opacity: 1; transform: scale(1); } }
+.hr-ring svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); filter: drop-shadow(0 0 8px color-mix(in oklab, var(--accent) 60%, transparent)); }
+.hr-tr { fill: rgb(10 14 24 / .55); stroke: rgb(255 255 255 / .25); stroke-width: 5; }
+.hr-pr { fill: none; stroke: var(--accent); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 163.4; stroke-dashoffset: 163.4; }
+.hr-ring.go .hr-pr { animation: hrFill var(--d) linear forwards; }
+@keyframes hrFill { to { stroke-dashoffset: 0; } }
+.hr-ring span { position: relative; color: #fff; font-size: 22px; text-shadow: 0 1px 4px #000; animation: hrSpin 1.2s linear infinite; }
+@keyframes hrSpin { to { transform: rotate(360deg); } }
+.hr-ring.out { opacity: 0 !important; transition: opacity .15s; animation: none; }
+.hr-ring.done { animation: hrDone .3s ease forwards; } @keyframes hrDone { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(1.8); } }
+@media (prefers-reduced-motion: reduce) { .hr-ring span { animation: none; } }
 
 </style>
 <style id="skin-live"></style><template id="skin-css"><style data-sk="oceano">html:root[data-skin="oceano"][data-theme] { --bg: #0b0f17; --bg2: #0f1520; --surface: #151c2a; --surface2: #1b2434; --ink: #e8edf6; --ink2: #a7b3c6; --ink3: #74829a; --line: #26324a; --edge: #05070c;
@@ -3780,7 +3794,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261230.1838";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261214.1830";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -5424,7 +5438,7 @@ const MANUAL = () => {
     "");
   const more = (id, html) => { const x = S.find(s => s.id === id); if (x) x.html += html; };
   more("mover", grid(["⇅ Quadro na vertical (celular e computador)", "<b>No computador</b>, o botão <b>⇅ Vertical</b> fica no começo da faixa de filtros: as colunas ficam empilhadas e os cards de cada coluna aparecem em <b>grade</b>, aproveitando a largura da tela; arraste os cards com o mouse entre as colunas, a setinha ▾ recolhe uma coluna e o nome dela fica preso no topo ao rolar. <b>No celular</b>, o botão <b>⇅ Vertical</b> no começo da faixa de colunas (acima do quadro) empilha as colunas uma embaixo da outra, com os cards na largura toda; <b>⇆ Horizontal</b> volta ao jeito de antes. A escolha fica salva. Na vertical: o nome da coluna fica preso no topo enquanto você rola; a setinha <b>▾</b> recolhe ou abre a coluna; tocar numa coluna da faixa rola até ela; <b>deslize o card para a direita</b> para levá-lo à próxima fase (até o fim = <b>concluir</b>); <b>para a esquerda</b> abre as <b>ações rápidas</b> (prioridade, prazo, fase anterior/próxima, concluir, cronômetro, abrir) e, até o fim, volta para a <b>fase anterior</b>. O fundo mostra o que vai acontecer e muda de cor em cada ponto, como no Foco do dia. Segurar o card e arrastar continua funcionando, e a tela rola sozinha perto das bordas. Tudo tem Desfazer."]));
-  more("rodas", step(`<b>No celular, com o quadro na vertical</b>: segure o dedo em cima de um card por meio segundo. A roda aparece no meio da tela.`, `<b>Sem tirar o dedo</b>, deslize até a opção (a fatia acende e o centro diz o que vai acontecer) e solte. Se soltar no meio, a roda fica aberta e você toca com calma.`, `Toque em <b>⚙</b> no topo da roda (ou procure “Personalizar a roda do card” no Ctrl+K) para escolher o que aparece e a ordem.`) + grid(["⚙ Personalizar a roda do card", "Até <b>10 opções</b>, na ordem que você quiser: a primeira fica no topo e as outras seguem no sentido do relógio (e viram os atalhos 1–9 no teclado). Opções: <b>Próxima fase</b> e <b>Fase anterior</b> (direto, com o nome da coluna), Mover (escolher a coluna), Concluir/Reabrir, Prioridade, Prazo, Status, Cronômetro, Abrir, <b>Para o topo</b>, Duplicar, Outro quadro, Arquivar e Lixeira. No painel: ＋ põe, − tira, ↑ ↓ (ou arrastar ⋮⋮ no computador) mudam a ordem, com prévia da roda ao vivo. <b>↺ Padrão</b> volta ao começo. Vale para a roda do card em todo lugar (Alt+W também)."]));
+  more("rodas", grid(["⏳ Segurar parado 2 segundos", "Em qualquer quadro (horizontal ou vertical), no computador ou no celular: <b>clique (ou toque) num card e segure parado</b>. Um anel vai enchendo em volta do cursor; em 2 segundos a roda abre. Sem soltar, leve o mouse ou o dedo até a opção e solte. Se soltar no meio, a roda fica aberta para escolher com calma. Mexeu antes de completar? O anel some e vale o arrastar normal. Um clique rápido continua abrindo o card e o <b>botão direito</b> continua abrindo o menu do card. No quadro vertical do celular a roda abre mais rápido (meio segundo)."])) + step(`<b>No celular, com o quadro na vertical</b>: segure o dedo em cima de um card por meio segundo. A roda aparece no meio da tela.`, `<b>Sem tirar o dedo</b>, deslize até a opção (a fatia acende e o centro diz o que vai acontecer) e solte. Se soltar no meio, a roda fica aberta e você toca com calma.`, `Toque em <b>⚙</b> no topo da roda (ou procure “Personalizar a roda do card” no Ctrl+K) para escolher o que aparece e a ordem.`) + grid(["⚙ Personalizar a roda do card", "Até <b>10 opções</b>, na ordem que você quiser: a primeira fica no topo e as outras seguem no sentido do relógio (e viram os atalhos 1–9 no teclado). Opções: <b>Próxima fase</b> e <b>Fase anterior</b> (direto, com o nome da coluna), Mover (escolher a coluna), Concluir/Reabrir, Prioridade, Prazo, Status, Cronômetro, Abrir, <b>Para o topo</b>, Duplicar, Outro quadro, Arquivar e Lixeira. No painel: ＋ põe, − tira, ↑ ↓ (ou arrastar ⋮⋮ no computador) mudam a ordem, com prévia da roda ao vivo. <b>↺ Padrão</b> volta ao começo. Vale para a roda do card em todo lugar (Alt+W também)."]));
   more("cartao", grid(["Card no centro (Spotlight)", "Ao tocar num card, ele “sai” do lugar onde estava e cresce até o centro da tela num painel de vidro grande (ocupa boa parte da tela e acompanha o tamanho do monitor), com um reflexo de luz que passa pelo vidro e o fundo desfocado. Para fechar, toque fora, aperte Esc ou ✕: o painel encolhe e volta para dentro do card, que dá um leve brilho ao “receber” de volta. Prefere o painel na lateral? Configurações → Aparência → <b>Abrir cards</b> → Na lateral."]));
   more("app", grid(["Aviso de nova versão", "Ao tocar em <b>Atualizar agora</b>, a janelinha mostra a <b>porcentagem concluída</b> (número grande, barra e o anel em volta do foguete) e o que está fazendo em cada momento: salvando, sincronizando com o GitHub e baixando a versão nova (esta parte mede o download de verdade). Se você fechou o aviso, o botão ↻ do topo abre a mesma janelinha. Quando sai uma versão nova, aparece um cartão de vidro com um foguetinho animado (no celular, embaixo; no computador, no topo) mostrando a data da sua versão e da nova. <b>Atualizar agora</b> mostra o passo a passo ao vivo — salvando, arquivo, GitHub, baixando — com barra de progresso, e reinicia sozinho no fim. Ou escolha <b>Lembrar em 1 h, 4 h ou amanhã</b>."], ["Atualizar = sincronizar tudo", "O botão <b>Atualizar</b> (↻ no topo), <b>puxar a tela para baixo</b> no celular, <b>Ctrl+Alt+R</b> e o botão <b>⟳ Sincronizar e atualizar tudo</b> das Configurações fazem a mesma coisa, nesta ordem: salvam tudo neste aparelho, sincronizam com o <b>GitHub</b> (puxam o que mudou em outro aparelho, juntam e enviam) e com o <b>arquivo de dados</b>, e só então baixam a versão mais nova do app e recarregam. Para sincronizar sem recarregar, use <b>☁️ Só sincronizar agora</b> nas Configurações ou digite <i>sincronizar</i> no Ctrl+K. Ao voltar para o app depois de um tempo, ele também sincroniza sozinho em silêncio."]));
   more("aparencia", grid(["Desempenho", "Em <b>Configurações → Aparência → Desempenho</b>: <b>Automático</b> (padrão: fica leve sozinho em celulares e computadores mais simples), <b>Mais leve</b> (tira o efeito de vidro desfocado e deixa os fundos animados com menos quadros por segundo) ou <b>Mais bonito</b> (tudo no máximo). Os fundos animados e a Órbita já se ajustam sozinhos: se o aparelho começar a pesar, eles baixam a resolução sem você perceber. As aberturas da Órbita (cerca de 2 s) e do Quadro (cerca de 1 s) ficaram mais curtas; nas próximas visitas a da Órbita é ainda mais rápida."], ["Animação do diário", "Ao entrar no Notebook, a tela inteira vira uma mesa com um diário de capa azul-marinho e detalhes dourados: ele abre, as folhas viram, no alto da página da direita aparece o nome do caderno que você usou por último e uma caneta esferográfica escreve a data de hoje à mão e só então o Notebook aparece (cerca de 1,7 segundo; um toque pula a animação). No celular em pé, a capa vai para a esquerda e fica aberta em pé (uns 90°), e a página da direita ocupa a tela enquanto a caneta escreve. Em <b>Configurações → Aparência</b> você escolhe o <b>título</b> e uma <b>frase</b> para a capa (ou deixa em branco), testa com <b>▶ Ver</b> ou desliga a animação. Ela não aparece no <b>modo calmo</b> nem quando o sistema pede menos movimento."]));
@@ -10114,12 +10128,12 @@ $("#view").addEventListener("pointerdown", e => {
   if (!bvOn() || e.pointerType !== "touch" || ui.view !== "quadro" || e.button > 0) return; const k = e.target.closest(".card[data-id]"); if (!k || k.classList.contains("mini") || e.target.closest("button,input,label,a")) return;
   e.stopPropagation(); /* não deixa o “levantar para arrastar” começar: aqui segurar abre a roda */
   clearTimeout(BVH.t); BVH.id = k.dataset.id; BVH.pid = e.pointerId; BVH.x = e.clientX; BVH.y = e.clientY; BVH.moved = false; BVH.card = k;
-  BVH.t = setTimeout(() => { if (BVS.on) return; BVH.active = true; RW.ncu = Infinity; k.classList.add("bv-hold"); haptic(18); rwCardOpen(BVH.id, true); RW.hold = true; RW.touch = true; const tp = $("#nbrad .nbr-tip"); if (tp) tp.textContent = "Sem tirar o dedo, deslize até a opção e solte · soltou no meio? A roda fica aberta para tocar com calma · ⚙ personaliza"; setTimeout(() => k.classList.remove("bv-hold"), 400); }, 420);
+  hrRing(e.clientX, e.clientY, 450); BVH.t = setTimeout(() => { hrRingOff(); if (BVS.on) return; BVH.active = true; RW.ncu = Infinity; k.classList.add("bv-hold"); haptic(18); rwCardOpen(BVH.id, true); RW.hold = true; RW.touch = true; const tp = $("#nbrad .nbr-tip"); if (tp) tp.textContent = "Sem tirar o dedo, deslize até a opção e solte · soltou no meio? A roda fica aberta para tocar com calma · ⚙ personaliza"; setTimeout(() => k.classList.remove("bv-hold"), 400); }, 450);
 });
 /* antes de abrir: mexeu o dedo = cancela (é rolagem ou deslize) */
-window.addEventListener("pointermove", e => { if (e.pointerId !== BVH.pid || BVH.active) return; if (BVH.t && Math.hypot(e.clientX - BVH.x, e.clientY - BVH.y) > 10) { clearTimeout(BVH.t); BVH.t = 0; } }, true);
-window.addEventListener("pointerup", e => { if (e.pointerId === BVH.pid && !BVH.active) { clearTimeout(BVH.t); BVH.t = 0; } }, true);
-window.addEventListener("pointercancel", e => { if (e.pointerId === BVH.pid && !BVH.active) { clearTimeout(BVH.t); BVH.t = 0; } }, true);
+window.addEventListener("pointermove", e => { if (e.pointerId !== BVH.pid || BVH.active) return; if (BVH.t && Math.hypot(e.clientX - BVH.x, e.clientY - BVH.y) > 10) { clearTimeout(BVH.t); BVH.t = 0; hrRingOff(); } }, true);
+window.addEventListener("pointerup", e => { if (e.pointerId === BVH.pid && !BVH.active && BVH.t) { clearTimeout(BVH.t); BVH.t = 0; hrRingOff(); } }, true);
+window.addEventListener("pointercancel", e => { if (e.pointerId === BVH.pid && !BVH.active && BVH.t) { clearTimeout(BVH.t); BVH.t = 0; hrRingOff(); } }, true);
 /* depois de abrir: segue o dedo pelos eventos de toque (continuam chegando mesmo se o navegador cancelar o ponteiro) */
 function bvhAim(x, y) { const w = $("#nbrad .nbr-win"); if (!w || !RW.open) return; const r = w.getBoundingClientRect(), dx = x - r.left - r.width / 2, dy = y - r.top - r.height / 2, dist = Math.hypot(dx, dy) / (r.width / 400);
   if (dist < 50) return; let a = Math.atan2(dy, dx) * 180 / Math.PI + 90; a = ((a % 360) + 360) % 360; const n = RW.items.length, i = Math.round(a / (360 / n)) % n; BVH.moved = true; if (i !== RW.idx) radSel(i); }
@@ -10129,7 +10143,47 @@ window.addEventListener("touchend", e => { if (!BVH.active) return; if (e.touche
   RW.ncu = Date.now() + 500; suppressClick = true; setTimeout(() => { suppressClick = false; }, 500); e.preventDefault();
   if (!RW.open) return; RW.hold = false; if (BVH.moved) radPick(); else { const tp = $("#nbrad .nbr-tip"); if (tp) tp.textContent = "Toque numa opção · gire com o dedo pela roda · toque fora ou Esc para fechar"; } }, { passive: false, capture: true });
 window.addEventListener("touchcancel", () => { if (BVH.active) { BVH.active = false; RW.ncu = Date.now() + 500; if (RW.open) RW.hold = false; } }, true);
-document.addEventListener("contextmenu", e => { if (bvOn() && e.target.closest && e.target.closest("#view .card[data-id]")) { e.preventDefault(); e.stopPropagation(); } }, true);
+/* só bloqueia o menu do toque longo (dedo); o botão direito do mouse continua abrindo o menu do card */
+document.addEventListener("contextmenu", e => { const touch = e.pointerType === "touch" || (e.sourceCapabilities && e.sourceCapabilities.firesTouchEvents) || BVH.active || BVH.t || (typeof HR !== "undefined" && (HR.t || HR.active)); if (touch && e.target.closest && e.target.closest("#view .card[data-id]")) { e.preventDefault(); e.stopPropagation(); } }, true);
+
+/* ===== Segurar parado 2 s em cima do card (mouse ou dedo, horizontal ou vertical): anel carregando e depois a roda ===== */
+const HR = { t: 0, active: false };
+function hrRing(x, y, ms) {
+  hrRingOff(); const r = document.createElement("div"); r.id = "hr-ring"; r.className = "hr-ring"; r.style.left = x + "px"; r.style.top = y + "px"; r.style.setProperty("--d", ms + "ms");
+  r.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true"><circle class="hr-tr" cx="32" cy="32" r="26"/><circle class="hr-pr" cx="32" cy="32" r="26"/></svg><span>◎</span>`;
+  document.body.appendChild(r); requestAnimationFrame(() => r.classList.add("go"));
+}
+function hrRingOff(done) { const r = $("#hr-ring"); if (!r) return; r.removeAttribute("id"); r.classList.add(done ? "done" : "out"); setTimeout(() => r.remove(), done ? 320 : 160); }
+function hrCancel() { if (HR.t) { clearTimeout(HR.t); HR.t = 0; hrRingOff(); } }
+document.getElementById("view").addEventListener("pointerdown", e => {
+  if (ui.view !== "quadro" || e.button !== 0 || HR.active) return; const k = e.target.closest(".card[data-id]"); if (!k || k.classList.contains("ghost") || e.target.closest("button,input,label,a,textarea")) return;
+  if (e.pointerType === "touch" && bvOn()) return; /* na vertical o dedo já tem a roda rápida (meio segundo) */
+  hrCancel(); HR.id = k.dataset.id; HR.pid = e.pointerId; HR.x = e.clientX; HR.y = e.clientY; HR.type = e.pointerType; HR.moved = false;
+  const ms = 2000; hrRing(e.clientX, e.clientY, ms);
+  HR.t = setTimeout(() => { HR.t = 0; if (!task(HR.id)) return hrRingOff();
+    /* cancela o arrastar e o menu do toque longo, que começaram no mesmo toque */
+    try { if (hold) { clearTimeout(hold.t); if (hold.card) hold.card.classList.remove("holding"); } } catch {} hold = null; touchDrag = false;
+    if (drag) { try { if (drag.card) drag.card.classList.remove("holding", "lifted"); } catch {} drag = null; }
+    suppressClick = true; hrRingOff(true); HR.active = true; BVH.moved = false; RW.ncu = Infinity; haptic(20);
+    rwCardOpen(HR.id, true); RW.hold = true;
+    const tp = $("#nbrad .nbr-tip"); if (tp) tp.textContent = HR.type === "touch" ? "Sem tirar o dedo, deslize até a opção e solte · soltou no meio? A roda fica aberta" : "Sem soltar o botão, leve o mouse até a opção e solte · soltou no meio? A roda fica aberta · roda do mouse gira";
+    if (HR.type === "touch") { BVH.active = true; BVH.pid = HR.pid; BVH.moved = false; HR.active = false; } /* o toque é seguido pelo mesmo código da vertical */
+  }, ms);
+}, true);
+window.addEventListener("pointermove", e => {
+  if (e.pointerId !== HR.pid) return;
+  if (HR.t && Math.hypot(e.clientX - HR.x, e.clientY - HR.y) > 8) { hrCancel(); return; }
+  if (HR.active && HR.type !== "touch") { bvhAim(e.clientX, e.clientY); }
+}, true);
+window.addEventListener("pointerup", e => {
+  if (e.pointerId !== HR.pid) return; if (HR.t) return hrCancel(); if (!HR.active) return;
+  HR.active = false; RW.ncu = Date.now() + 400; setTimeout(() => { suppressClick = false; }, 400);
+  if (!RW.open) return; RW.hold = false; if (BVH.moved) { BVH.moved = false; radPick(); } else { const tp = $("#nbrad .nbr-tip"); if (tp) tp.textContent = "Clique numa opção · roda do mouse ou setas giram · Esc fecha"; }
+}, true);
+window.addEventListener("pointercancel", e => { if (e.pointerId === HR.pid && HR.t) hrCancel(); }, true);
+/* se o arrastar de verdade começar, o anel some */
+window.addEventListener("dragstart", hrCancel, true);
+document.addEventListener("scroll", () => { if (HR.t && HR.type === "touch") hrCancel(); }, true);
 
 /* ================= início ================= */
 function route() { const h = location.hash.slice(1), prev = ui.view; ui.view = VIEWS.some(v => v[0] === h) ? h : "quadro"; if (route.done && prev !== ui.view) { renderChrome(); transit("flip", render); } else { if (!route.done) ui.enter = true; render(); } route.done = true; }
