@@ -11,7 +11,7 @@ document.getElementById("view").addEventListener("pointerdown", e => {
   if (ui.view !== "quadro" || e.button !== 0 || HR.active) return; const k = e.target.closest(".card[data-id]"); if (!k || k.classList.contains("ghost") || e.target.closest("button,input,label,a,textarea")) return;
   if (e.pointerType === "touch" && bvOn()) return; /* na vertical o dedo já tem a roda rápida (meio segundo) */
   hrCancel(); HR.id = k.dataset.id; HR.pid = e.pointerId; HR.x = e.clientX; HR.y = e.clientY; HR.type = e.pointerType; HR.moved = false;
-  const ms = 2000; hrRing(e.clientX, e.clientY, ms);
+  const ms = 1200; hrRing(e.clientX, e.clientY, ms);
   HR.t = setTimeout(() => { HR.t = 0; if (!task(HR.id)) return hrRingOff();
     /* cancela o arrastar e o menu do toque longo, que começaram no mesmo toque */
     try { if (hold) { clearTimeout(hold.t); if (hold.card) hold.card.classList.remove("holding"); } } catch {} hold = null; touchDrag = false;

@@ -462,3 +462,8 @@ body.bvert .col-add { width: auto; padding: 14px; }
 }
 body.bvert .col-h { background: var(--surface); box-shadow: 0 6px 12px -10px rgb(var(--shadow) / .35); }
 body.bvert .col.vcoll .col-h { box-shadow: none; }
+/* quadro vertical: sem profundidade 3D nos cards (o efeito de “levantar” deslocava o card na grade) */
+body.bvert .col, body.bvert .col-list, body.bvert .card { transform-style: flat !important; perspective: none !important; }
+body.bvert .card:not(.ghost), body.bvert .card:not(.ghost) .card-in { transform: none !important; translate: none !important; rotate: none !important; }
+body.bvert .card:not(.ghost):hover .card-in { box-shadow: 0 10px 24px -12px rgb(var(--shadow) / .45); }
+body.bvert .card { transition: box-shadow .2s; }
