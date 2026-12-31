@@ -2300,7 +2300,7 @@ html[data-calm="on"] html:root[data-skin="fichariovivoesc"][data-theme] *, html[
 @keyframes nboaBg { 0%, 82% { opacity: 1; } 100% { opacity: 0; } }
 /* caneta escrevendo a data */
 .nboa-write { position: absolute; left: 9%; top: calc(var(--bh) * .16 + var(--bh) * .068 * 1 - var(--bh) * .062); white-space: nowrap; }
-.nboa-hand { display: inline-block; font: 700 calc(var(--bh) * .05)/1.1 Caveat, "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; color: #1d3fa8; transform: rotate(-1.5deg); clip-path: inset(-20% 100% -20% 0); animation: nboaHand .55s cubic-bezier(.45, .1, .55, .9) .7s forwards; text-shadow: 0 0 .5px rgb(29 63 168 / .6); }
+.nboa-hand { display: inline-block; font: 700 calc(var(--bh) * .044)/1.1 Caveat, "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; color: #1d3fa8; transform: rotate(-1.5deg); clip-path: inset(-20% 100% -20% 0); animation: nboaHand .55s cubic-bezier(.45, .1, .55, .9) .7s forwards; text-shadow: 0 0 .5px rgb(29 63 168 / .6); }
 .nboa-pen { position: absolute; left: 0; bottom: 6%; width: 0; height: 0; animation: nboaPenX .55s cubic-bezier(.45, .1, .55, .9) .7s forwards, nboaPenOut .22s ease 1.27s forwards; opacity: 0; }
 .nboa-penw { position: absolute; left: 0; bottom: 0; width: calc(var(--bh) * .5); transform-origin: 0 50%; transform: translate(-1%, 50%) rotate(-38deg); animation: nboaPenY .08s ease-in-out .7s 7 alternate; filter: drop-shadow(-6px 10px 6px rgb(0 0 0 / .28)); }
 .nboa-penw svg { display: block; width: 100%; height: auto; }
@@ -3914,7 +3914,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261230.2122";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261231.0643";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -8280,7 +8280,7 @@ function nbBookAnim() {
   const old = $(".nb-open-anim"); if (old) old.remove();
   const o = document.createElement("div"); o.className = "nb-open-anim"; o.setAttribute("aria-hidden", "true");
   const d = new Date(), dt = d.toLocaleDateString("pt-BR", { day: "2-digit", month: "long", year: "numeric" }), wd = d.toLocaleDateString("pt-BR", { weekday: "long" }).replace(/-feira$/, "");
-  const bk = nbLastBook(), hand = wd.charAt(0).toUpperCase() + wd.slice(1) + ", " + d.getDate() + " de " + d.toLocaleDateString("pt-BR", { month: "long" });
+  const bk = nbLastBook(), hand = wd.charAt(0).toUpperCase() + wd.slice(1) + ", " + d.getDate() + " de " + d.toLocaleDateString("pt-BR", { month: "long" }) + " de " + d.getFullYear();
   o.innerHTML = `<div class="nboa-book"><div class="nboa-back"></div><div class="nboa-pages"><b>${bk ? esc(bk.icon + " " + bk.name) : "Notebook"}</b><div class="nboa-write"><span class="nboa-hand">${esc(hand)}</span><span class="nboa-pen"><span class="nboa-penw">${NB_PEN}</span></span></div></div><div class="nboa-flip"></div><div class="nboa-flip f2"></div><div class="nboa-flip f3"></div><div class="nboa-cover"><div class="nboa-front"><span class="nboa-emb">📓</span><b>${esc((state.settings.nbCoverT ?? "Notebook").trim())}</b>${(state.settings.nbCoverS || "").trim() ? `<small>${esc(state.settings.nbCoverS.trim())}</small>` : ""}<span class="nboa-strap"></span><span class="nboa-rib"></span></div><div class="nboa-in"></div></div></div>`;
   document.body.appendChild(o); o.addEventListener("click", () => o.remove()); setTimeout(() => o.remove(), 1760);
 }

@@ -117,7 +117,7 @@
 @keyframes nboaBg { 0%, 82% { opacity: 1; } 100% { opacity: 0; } }
 /* caneta escrevendo a data */
 .nboa-write { position: absolute; left: 9%; top: calc(var(--bh) * .16 + var(--bh) * .068 * 1 - var(--bh) * .062); white-space: nowrap; }
-.nboa-hand { display: inline-block; font: 700 calc(var(--bh) * .05)/1.1 Caveat, "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; color: #1d3fa8; transform: rotate(-1.5deg); clip-path: inset(-20% 100% -20% 0); animation: nboaHand .55s cubic-bezier(.45, .1, .55, .9) .7s forwards; text-shadow: 0 0 .5px rgb(29 63 168 / .6); }
+.nboa-hand { display: inline-block; font: 700 calc(var(--bh) * .044)/1.1 Caveat, "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive; color: #1d3fa8; transform: rotate(-1.5deg); clip-path: inset(-20% 100% -20% 0); animation: nboaHand .55s cubic-bezier(.45, .1, .55, .9) .7s forwards; text-shadow: 0 0 .5px rgb(29 63 168 / .6); }
 .nboa-pen { position: absolute; left: 0; bottom: 6%; width: 0; height: 0; animation: nboaPenX .55s cubic-bezier(.45, .1, .55, .9) .7s forwards, nboaPenOut .22s ease 1.27s forwards; opacity: 0; }
 .nboa-penw { position: absolute; left: 0; bottom: 0; width: calc(var(--bh) * .5); transform-origin: 0 50%; transform: translate(-1%, 50%) rotate(-38deg); animation: nboaPenY .08s ease-in-out .7s 7 alternate; filter: drop-shadow(-6px 10px 6px rgb(0 0 0 / .28)); }
 .nboa-penw svg { display: block; width: 100%; height: auto; }
