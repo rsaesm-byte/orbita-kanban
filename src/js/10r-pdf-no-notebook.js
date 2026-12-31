@@ -63,7 +63,9 @@ async function nbPdfStore(file) {
   if (L) try { const d = await pdfTimeout(L.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise, 20000); nbPdfDocs.set(id, d); for (let i = 1; i <= Math.min(d.numPages, 60) && text.length < 150000; i++) { const tc = await (await d.getPage(i)).getTextContent(); const s = tc.items.map(x => x.str + (x.hasEOL ? "\n" : " ")).join("").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim(); if (s) text += (text ? "\n\n" : "") + `Página ${i}: ` + s; } } catch {}
   return { id, name: nbPdfName(file.name), text };
 }
-function nbPdfBody(r) { const t = r.text ? "\n\n> [!info]- Texto do PDF (para a busca)\n" + r.text.slice(0, 150000).split("\n").map(l => "> " + l.replace(/[<>]/g, "")).join("\n") : ""; return `![${r.name}](nbpdf:${r.id})${t}`; }
+/* senhas escritas no PDF não vão para o texto de busca (ele sincroniza com o GitHub) */
+function nbRedact(t) { return String(t || "").replace(/(senha|password|passwd|pwd|pin|puk)([ \t]*(?:atual|nova|do \w+|de \w+)?[ \t]*[:=][ \t]*)\S+/gi, "$1$2••••").replace(/<(\w*password)>[^<]*<\/\1>/gi, "<$1>••••</$1>"); }
+function nbPdfBody(r) { r = { ...r, text: nbRedact(r.text) }; const t = r.text ? "\n\n> [!info]- Texto do PDF (para a busca)\n" + r.text.slice(0, 150000).split("\n").map(l => "> " + l.replace(/[<>]/g, "")).join("\n") : ""; return `![${r.name}](nbpdf:${r.id})${t}`; }
 async function nbPdfImport(files, here) {
   files = [...files].filter(f => f.type === "application/pdf" || /\.pdf$/i.test(f.name)); if (!files.length) return toast("Escolha um arquivo PDF");
   toast(`📕 Importando ${files.length} PDF${files.length > 1 ? "s" : ""}…`); let last = null;

@@ -74,8 +74,8 @@ async function impRun(p, nbId, secName) {
       const base = it.name.replace(/\.[^.]+$/, ""); let body = "", icon = "📄";
       try {
         if (it.kind === "pdf") { const r = await nbPdfStore(it.f); if (!r) continue; try { const d = nbPdfDocs.get(r.id); nbPdfDocs.delete(r.id); d && d.destroy && d.destroy(); } catch { } r.text = (r.text || "").slice(0, 3000); body = nbPdfBody(r); icon = "📕"; }
-        else if (it.kind === "md") { body = await impDataImgs(await it.f.text()); icon = "📝"; }
-        else if (it.kind === "txt") { body = (await it.f.text()).replace(/\r\n/g, "\n").trim(); icon = "🧾"; }
+        else if (it.kind === "md") { body = nbRedact(await impDataImgs(await it.f.text())); icon = "📝"; }
+        else if (it.kind === "txt") { body = nbRedact((await it.f.text()).replace(/\r\n/g, "\n").trim()); icon = "🧾"; }
         else if (it.kind === "code") { const lang = { ps1: "powershell", bat: "bat", cmd: "bat", sh: "bash", py: "python", sql: "sql", vbs: "vb", reg: "ini" }[it.name.split(".").pop().toLowerCase()] || ""; body = "```" + lang + "\n" + (await it.f.text()).replace(/\r\n/g, "\n").trim() + "\n```"; icon = "⚙️"; }
       } catch { continue; }
       state.notes.push({ id: "nt_" + uid(), title: base, body: body || "_(arquivo vazio)_", nb: nbId, sec: sec.id, tags: [], icon, cover: null, fav: false, pin: false, created: Date.now(), updated: Date.now(), lvl, ord: ord++, src }); made++; have.add(src);
