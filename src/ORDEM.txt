@@ -36,5 +36,6 @@ js/10l-roda-do-card-personalizada.js
 js/10m-segurar-para-roda.js
 js/10n-quadro-horizontal.js
 js/10o-virar-no-celular.js
+js/10p-copia-json.js
 js/11-inicio.js
 3-fim.html

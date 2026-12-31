@@ -159,10 +159,7 @@ function importar(texto) {
   snapshotUndo("Backup restaurado"); state = normalize(d); overwriteNext = true; save(); closeLayer(); refresh();
 }
 function baixarAuto(nome, txt) { try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "application/json" })); a.download = nome; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); meta.dlRev = rev; saveMeta(); setSaveStatus(); } catch {} }
-if (SAVE_CFG.AUTO_DOWNLOAD_SEM_API) setInterval(async () => {   // sem arquivo conectado: cópia automática a cada 10 min com alterações
-  if (handle || gravando) return;
-  if (rev > Math.max(revAoAbrir, meta.dlRev || 0, meta.exportRev || 0)) baixarAuto(`${SAVE_CFG.appId}-autobackup-${Date.now()}.json`, await wrapJSON());
-}, 600000);
+setInterval(() => { if (typeof jsonTick === "function") jsonTick(); }, 60000);   // cópia .json automática: frequência escolhida no menu ⋯ (ver 10p)
 
 /* indicador na tela */
 function saveInfo() {

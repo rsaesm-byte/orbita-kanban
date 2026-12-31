@@ -1316,6 +1316,12 @@ html:root .card .face.back a { color: #c4b8ff; }
   html:root .card.flk-pre:not(.ghost):not(.flipped) .card-in { transform: rotateX(calc(var(--flkp, 0) * 14deg)) !important; transition: transform .08s !important; }
   html:root .card.flk-pre.flipped:not(.ghost) .card-in { transform: rotateY(180deg) rotateX(calc(var(--flkp, 0) * -14deg)) !important; transition: transform .08s !important; }
 }
+/* menu ⋯: cópia .json automática */
+.tm-json { display: grid; gap: 6px; padding: 4px 6px 6px; min-width: 250px; }
+.tm-json-l { font-size: 12px; font-weight: 700; color: var(--ink2); }
+.tm-json-s { width: 100%; font-size: 13px; padding: 7px 8px; border-radius: 9px; }
+.tm-json-h { font-size: 11px; line-height: 1.4; color: var(--ink3); max-width: 280px; }
+.tm-json-now { justify-self: start; }
 
 /* ===== Notebook ===== */
 body[data-view="notas"] main { overflow: hidden; }
@@ -3901,7 +3907,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261230.2017";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261230.2109";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -4263,10 +4269,7 @@ function importar(texto) {
   snapshotUndo("Backup restaurado"); state = normalize(d); overwriteNext = true; save(); closeLayer(); refresh();
 }
 function baixarAuto(nome, txt) { try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "application/json" })); a.download = nome; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); meta.dlRev = rev; saveMeta(); setSaveStatus(); } catch {} }
-if (SAVE_CFG.AUTO_DOWNLOAD_SEM_API) setInterval(async () => {   // sem arquivo conectado: cópia automática a cada 10 min com alterações
-  if (handle || gravando) return;
-  if (rev > Math.max(revAoAbrir, meta.dlRev || 0, meta.exportRev || 0)) baixarAuto(`${SAVE_CFG.appId}-autobackup-${Date.now()}.json`, await wrapJSON());
-}, 600000);
+setInterval(() => { if (typeof jsonTick === "function") jsonTick(); }, 60000);   // cópia .json automática: frequência escolhida no menu ⋯ (ver 10p)
 
 /* indicador na tela */
 function saveInfo() {
@@ -5545,6 +5548,7 @@ const MANUAL = () => {
     "");
   const more = (id, html) => { const x = S.find(s => s.id === id); if (x) x.html += html; };
   more("colunas", grid(["🗺️ Visão geral e minimapa", "Acima do quadro horizontal: quantas tarefas estão <b>abertas</b>, <b>atrasadas</b>, <b>para hoje</b> e <b>concluídas hoje</b>, um <b>minimapa</b> com uma faixa por coluna (largura = quantidade de tarefas, pontinho vermelho = tem atrasada) e o anel com o <b>% concluído</b> do quadro. O retângulo no minimapa mostra a parte do quadro que está na tela; toque numa coluna do minimapa para ir até ela."], ["📊 Termômetro da coluna", "Embaixo do nome de cada coluna, uma barrinha mostra a proporção de tarefas <b>atrasadas</b> (vermelho), <b>para hoje</b> (amarelo) e o resto (na cor da coluna). Se a coluna tem limite (WIP), um tracinho marca o limite e fica vermelho quando passa. Os avisos ⚠ atrasadas e 📅 hoje aparecem logo abaixo."], ["🧽 Apagar coluna", "No menu ⋯ da coluna, <b>Apagar coluna</b> pede um segundo clique para confirmar. Aí um <b>apagador de lousa</b> passa por cima da coluna em zigue-zague, soltando pó de giz, ela vai sumindo de cima para baixo e o espaço se fecha. As tarefas dela vão para a primeira coluna e o aviso tem <b>Desfazer</b>."], ["▾ Recolher coluna", "A setinha <b>▾</b> no começo do nome recolhe a coluna numa <b>faixa estreita</b> com o nome em pé, a quantidade e as atrasadas. Toque na faixa (ou no minimapa) para abrir de novo. No computador, o nome da coluna fica preso no topo ao rolar e a <b>roda do mouse no fundo do quadro</b> rola para os lados."]));
+  more("salvar", grid(["💾 Cópia .json automática (menu ⋯)", "No menu <b>⋯</b> do topo, escolha de quanto em quanto tempo o app baixa sozinho uma cópia <b>.json</b> dos seus dados: a cada 10 min, 30 min, 1 hora, 3 horas, 1 vez por dia, <b>só quando o GitHub der erro</b> ou nunca. Ela só é baixada se houve alteração desde a última cópia. No modo <b>só quando o GitHub der erro</b> (precisa do token do GitHub conectado), o app baixa uma cópia na hora em que a sincronização falhar, no máximo a cada 15 minutos, e avisa. Com o arquivo de dados conectado, a cópia não é necessária. O botão <b>⬇ Baixar uma cópia agora</b> baixa na hora."]));
   more("mover", grid(["⇅ Quadro na vertical (celular e computador)", "<b>No computador</b>, o botão <b>⇅ Vertical</b> fica no começo da faixa de filtros: as colunas ficam empilhadas e os cards de cada coluna aparecem em <b>grade</b>, aproveitando a largura da tela; arraste os cards com o mouse entre as colunas, a setinha ▾ recolhe uma coluna e o nome dela fica preso no topo ao rolar. <b>No celular</b>, o botão <b>⇅ Vertical</b> no começo da faixa de colunas (acima do quadro) empilha as colunas uma embaixo da outra, com os cards na largura toda; <b>⇆ Horizontal</b> volta ao jeito de antes. A escolha fica salva. Na vertical: o nome da coluna fica preso no topo enquanto você rola; a setinha <b>▾</b> recolhe ou abre a coluna; tocar numa coluna da faixa rola até ela; <b>deslize o card para a direita</b> para levá-lo à próxima fase (até o fim = <b>concluir</b>); <b>para a esquerda</b> abre as <b>ações rápidas</b> (prioridade, prazo, fase anterior/próxima, concluir, cronômetro, abrir) e, até o fim, volta para a <b>fase anterior</b>. O fundo mostra o que vai acontecer e muda de cor em cada ponto, como no Foco do dia. Segurar o card e arrastar continua funcionando, e a tela rola sozinha perto das bordas. Tudo tem Desfazer."]));
   more("rodas", grid(["⏳ Segurar parado 1,2 segundo", "Em qualquer quadro (horizontal ou vertical), no computador ou no celular: <b>clique (ou toque) num card e segure parado</b>. Um anel vai enchendo em volta do cursor; em 1,2 segundo a roda abre. Sem soltar, leve o mouse ou o dedo até a opção e solte. Se soltar no meio, a roda fica aberta para escolher com calma. Mexeu antes de completar? O anel some e vale o arrastar normal. Um clique rápido continua abrindo o card e o <b>botão direito</b> continua abrindo o menu do card. No quadro vertical do celular a roda abre mais rápido (meio segundo)."]) + step(`<b>No celular, com o quadro na vertical</b>: segure o dedo em cima de um card por meio segundo. A roda aparece no meio da tela.`, `<b>Sem tirar o dedo</b>, deslize até a opção (a fatia acende e o centro diz o que vai acontecer) e solte. Se soltar no meio, a roda fica aberta e você toca com calma.`, `Toque em <b>⚙</b> no topo da roda (ou procure “Personalizar a roda do card” no Ctrl+K) para escolher o que aparece e a ordem.`) + grid(["⚙ Personalizar a roda do card", "Até <b>10 opções</b>, na ordem que você quiser: a primeira fica no topo e as outras seguem no sentido do relógio (e viram os atalhos 1–9 no teclado). Opções: <b>Próxima fase</b> e <b>Fase anterior</b> (direto, com o nome da coluna), Mover (escolher a coluna), Concluir/Reabrir, Prioridade, Prazo, Status, Cronômetro, Abrir, <b>Para o topo</b>, Duplicar, Outro quadro, Arquivar e Lixeira. No painel: ＋ põe, − tira, ↑ ↓ (ou arrastar ⋮⋮ no computador) mudam a ordem, com prévia da roda ao vivo. <b>↺ Padrão</b> volta ao começo. Vale para a roda do card em todo lugar (Alt+W também)."]));
   more("cartao", grid(["↺ Verso do cartão", "O botão de virar (↻) mostra o <b>verso</b> com o checklist e os detalhes. O verso é o <b>lado noturno</b> do cartão: fundo índigo escuro com um brilho que passa quando ele vira, texto claro, a borda na cor da prioridade, um cantinho dobrado e a etiqueta <b>☾ VERSO</b>, para você saber na hora se está vendo a frente ou o verso. <b>No celular</b>: ponha <b>dois dedos</b> em cima do card e <b>deslize para cima</b>: o card inclina acompanhando os dedos e vira. Faça de novo para voltar à frente. Com um dedo só, tudo continua como antes (rolar, deslizar para os lados, segurar para a roda)."]));
@@ -10368,6 +10372,33 @@ function flkFlip() {
   ui.flipped.has(id) ? ui.flipped.delete(id) : ui.flipped.add(id); k.classList.remove("flk-pre", "flk"); void k.offsetWidth; k.classList.toggle("flipped"); k.classList.add("flk"); haptic(14);
   try { if (!localStorage.getItem("orbita_flk2_tip")) { localStorage.setItem("orbita_flk2_tip", "1"); toast("↺ Card virado. Deslize dois dedos para cima de novo para voltar à frente."); } } catch {}
 }
+
+/* ===== Cópia .json automática: frequência escolhida no menu ⋯ (ou só quando a sincronização com o GitHub falhar) ===== */
+const JSON_OPTS = [["10", "A cada 10 min (com alterações)"], ["30", "A cada 30 min"], ["60", "A cada 1 hora"], ["180", "A cada 3 horas"], ["1440", "1 vez por dia"], ["erro", "Só quando o GitHub der erro"], ["off", "Nunca (desligado)"]];
+const JSON_T0 = Date.now();
+function jsonMode() { const m = state.settings.autoJson; return JSON_OPTS.some(x => x[0] === m) ? m : (SAVE_CFG.AUTO_DOWNLOAD_SEM_API ? "10" : "off"); }
+const jsonHasToken = () => !!(GIST.cfg && GIST.cfg.token);
+const jsonChanged = () => rev > Math.max(revAoAbrir, meta.dlRev || 0, meta.exportRev || 0);
+async function jsonMake(why) { baixarAuto(`${SAVE_CFG.appId}-${why === "erro" ? "copia-erro-github" : "autobackup"}-${dkey(Date.now())}-${new Date().toTimeString().slice(0, 5).replace(":", "h")}.json`, await wrapJSON()); meta.dlAt = Date.now(); saveMeta(); if (why === "erro") toast("💾 O GitHub não sincronizou: baixei uma cópia .json dos seus dados por segurança"); }
+async function jsonTick() {
+  const m = jsonMode(); if (m === "off" || m === "erro" || handle || gravando || EMBED) return;
+  const last = meta.dlAt || JSON_T0; if (Date.now() - last < +m * 60000 || !jsonChanged()) return;
+  await jsonMake("tempo");
+}
+/* modo “só no erro”: quando a sincronização com o GitHub falha (com token conectado) */
+{ const _ss = setSync; setSync = function (s) { const was = ui.sync; _ss.apply(this, arguments); if (s === "err" && was !== "err" && jsonMode() === "erro" && jsonHasToken() && !handle && Date.now() - (meta.dlErrAt || 0) > 15 * 60000 && jsonChanged()) { meta.dlErrAt = Date.now(); saveMeta(); jsonMake("erro"); } }; }
+/* no menu ⋯ do topo */
+function jsonMenuHtml() {
+  const m = jsonMode(), tk = jsonHasToken();
+  return `<label class="tm-json-l" for="tm-json-s">💾 Cópia .json automática</label><select id="tm-json-s" class="inp tm-json-s" aria-label="Frequência da cópia .json automática">${JSON_OPTS.map(([v, l]) => `<option value="${v}"${v === m ? " selected" : ""}>${l}</option>`).join("")}</select>
+    <small class="tm-json-h">${handle ? "Com arquivo de dados conectado a cópia não é necessária: o arquivo já é salvo direto." : m === "erro" ? (tk ? "Baixa uma cópia só quando a sincronização com o GitHub falhar (no máximo a cada 15 min)." : "⚠ Nenhum token do GitHub conectado: neste modo nada será baixado.") : m === "off" ? "Nenhuma cópia automática. Use Exportar em Configurações quando quiser." : "Baixa um .json só se houve alteração desde a última cópia."}${meta.dlAt ? ` Última: ${new Date(meta.dlAt).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })}.` : ""}</small>
+    <button type="button" class="btn sm tm-json-now" data-act="jsonNow">⬇ Baixar uma cópia agora</button>`;
+}
+function jsonMenu() { const body = $("#top-more .tm-body"); if (!body) return; let el = $("#tm-json", body); if (!el) { body.insertAdjacentHTML("beforeend", `<hr><div class="tm-json" id="tm-json"></div>`); el = $("#tm-json", body); } el.innerHTML = jsonMenuHtml(); }
+document.addEventListener("toggle", e => { if (e.target.id === "top-more" && e.target.open) jsonMenu(); }, true);
+document.addEventListener("change", e => { if (e.target.id !== "tm-json-s") return; state.settings.autoJson = e.target.value; save(); jsonMenu(); const l = (JSON_OPTS.find(x => x[0] === e.target.value) || [])[1]; toast("💾 Cópia .json: " + l.toLowerCase()); });
+acts.jsonNow = async () => { await jsonMake("agora"); toast("💾 Cópia .json baixada"); jsonMenu(); };
+setTimeout(jsonMenu, 0);
 
 /* ================= início ================= */
 function route() { const h = location.hash.slice(1), prev = ui.view; ui.view = VIEWS.some(v => v[0] === h) ? h : "quadro"; if (route.done && prev !== ui.view) { renderChrome(); transit("flip", render); } else { if (!route.done) ui.enter = true; render(); } route.done = true; }

@@ -569,3 +569,9 @@ html:root .card .face.back a { color: #c4b8ff; }
   html:root .card.flk-pre:not(.ghost):not(.flipped) .card-in { transform: rotateX(calc(var(--flkp, 0) * 14deg)) !important; transition: transform .08s !important; }
   html:root .card.flk-pre.flipped:not(.ghost) .card-in { transform: rotateY(180deg) rotateX(calc(var(--flkp, 0) * -14deg)) !important; transition: transform .08s !important; }
 }
+/* menu ⋯: cópia .json automática */
+.tm-json { display: grid; gap: 6px; padding: 4px 6px 6px; min-width: 250px; }
+.tm-json-l { font-size: 12px; font-weight: 700; color: var(--ink2); }
+.tm-json-s { width: 100%; font-size: 13px; padding: 7px 8px; border-radius: 9px; }
+.tm-json-h { font-size: 11px; line-height: 1.4; color: var(--ink3); max-width: 280px; }
+.tm-json-now { justify-self: start; }
