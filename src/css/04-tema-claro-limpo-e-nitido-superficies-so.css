@@ -230,3 +230,6 @@ body:has(.top details.menu[open]) .toasts { opacity: 0; pointer-events: none; }
 .ck-icons { display: grid !important; gap: 6px; } .ck-ih { display: flex; gap: 6px; align-items: center; } .ck-ih .inp { flex: 1; min-width: 0; padding: 6px 10px; }
 .ck-scroll { max-height: 190px; overflow-y: auto; display: grid; gap: 4px; padding-right: 2px; overscroll-behavior: contain; }
 .ck-gl { font: 700 10.5px var(--body); letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); margin-top: 4px; } .ck-gi { display: flex; flex-wrap: wrap; gap: 5px; }
+
+/* o fundo que se move fica numa camada própria: anima sem recalcular a página */
+html:root body::before { will-change: transform; backface-visibility: hidden; }
