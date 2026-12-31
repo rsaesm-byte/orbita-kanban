@@ -121,7 +121,7 @@ function nbHtmlMd(root) {
 function nbAutoLink(md, self) {
   if (state.settings.nbAuto === false || !md) return md;
   const linked = new Set(nbLinkNames({ body: md }).map(x => norm(x)));
-  const cands = nbLive().filter(x => x.id !== self.id && (x.title || "").trim().length >= 4 && !linked.has(norm(x.title.trim()))).sort((a, b) => b.title.trim().length - a.title.trim().length);
+  const low = norm(md), cands = nbLive().filter(x => x.id !== self.id && (x.title || "").trim().length >= 4 && !linked.has(norm(x.title.trim())) && low.includes(norm(x.title.trim()))).sort((a, b) => b.title.trim().length - a.title.trim().length);
   if (!cands.length) return md;
   const prot = [], P = s => "\u0003" + (prot.push(s) - 1) + "\u0004";
   let s = md.replace(/```[\s\S]*?```|`[^`\n]*`|\[\[[^\]\n]*\]\]|!?\[[^\]\n]*\]\([^)\n]*\)|https?:\/\/\S+|\[\/?(?:cor|fundo|tam|fonte|sup|sub|tecla|centro|direita|justificar)(?:=[a-zà-ú]+)?\]|\{\{[^}\n]*\}\}/gi, P);

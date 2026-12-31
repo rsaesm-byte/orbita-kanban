@@ -15,10 +15,11 @@ function nbItemHtml(n, h) {
 function nbItems() {
   const a = nbList(), hier = nbHier();
   const none = NB.q || NB.tag || NB.nb === "trash" || !nbBook(NB.nb) ? `<div class="nb-none">${NB.q || NB.tag ? "Nenhuma página encontrada." : NB.nb === "trash" ? "Lixeira vazia." : "Nenhuma nota aqui ainda."}${NB.nb !== "trash" ? `<br><button class="btn sm" data-act="nbNew">${ic("plus")}Criar nota</button>` : ""}</div>` : nbEmptyHere();
-  if (!hier) return a.map(n => nbItemHtml(n)).join("") || none;
+  const L = moreLim("nb");
+  if (!hier) return a.slice(0, L).map(n => nbItemHtml(n)).join("") + moreBtn("nb", a.length, `<div class="more-row">`, `</div>`) || none;
   let hide = 99; const out = [];
   a.forEach((n, i) => { if (n.lvl > hide) return; hide = 99; let kids = 0; for (let j = i + 1; j < a.length && a[j].lvl > n.lvl; j++) kids++; const fold = kids > 0 && nbIsFold(n.id); if (fold) hide = n.lvl; out.push(nbItemHtml(n, { lv: n.lvl, kids, fold })); });
-  return out.join("") || none;
+  return out.slice(0, L).join("") + moreBtn("nb", out.length, `<div class="more-row">`, `</div>`) || none;
 }
 function nbCal() {
   const base = new Date(NB.cal || Date.now()); base.setDate(1); const y = base.getFullYear(), mo = base.getMonth(), first = (base.getDay() + 6) % 7, days = new Date(y, mo + 1, 0).getDate(), has = {}, dn = {}, tk = dkey(Date.now());
@@ -198,9 +199,11 @@ function nbBind() {
 }
 function nbFit() { const ta = $("#nb-ta"); if (ta) { ta.style.height = "auto"; ta.style.height = Math.max(ta.scrollHeight + 4, 220) + "px"; } }
 function nbStats(n) { const w = nbWords(n.body), tk = (n.body.match(/^\s*[-*+]\s+\[[ xX]\]/gm) || []).length, dn = (n.body.match(/^\s*[-*+]\s+\[[xX]\]/gm) || []).length, el = $("#nb-stats"); if (el) el.textContent = `${w} palavra${w === 1 ? "" : "s"} · ${Math.max(1, Math.ceil(w / 200))} min de leitura${tk ? ` · ☑ ${dn}/${tk}` : ""}`; }
+/* a lista lateral só é refeita quando a pessoa para de digitar (evita travar com centenas de páginas) */
+const nbListSoon = (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => { const go = () => { const l = $("#nb-items"), fo = document.activeElement; if (l && !(fo && l.contains(fo))) l.innerHTML = nbItems(); }; window.requestIdleCallback ? requestIdleCallback(go, { timeout: 1500 }) : go(); }, 1200); }; })();
 function nbPaint(full) {
   const n = nbGet(NB.sel); if (!n) return; const pv = $("#nb-pv"); if (pv && NB.mode !== "edit") pv.innerHTML = nbMd(n.body);
-  nbImgFill(pv); nbStats(n); nbFit(); const f = $("#nb-foot"); if (f) f.innerHTML = nbFoot(n); if (!full) { const l = $("#nb-items"), fo = document.activeElement; if (l && !(fo && l.contains(fo))) l.innerHTML = nbItems(); }
+  nbImgFill(pv); nbStats(n); nbFit(); const f = $("#nb-foot"); if (f) f.innerHTML = nbFoot(n); if (!full) nbListSoon();
 }
 const nbSoon = (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => { nbPaint(); save(); }, 220); }; })();
 function nbOnInput() { const n = nbGet(NB.sel), ta = $("#nb-ta"); if (!n || !ta || n.trashed) return; n.body = ta.value; n.updated = Date.now(); nbFit(); nbMenuCheck(ta); nbSoon(); }

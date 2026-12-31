@@ -298,9 +298,12 @@ function infoLine(t) {
 const CKL = { n: 0, t: null };
 function cklShow(el, k) { const its = [...el.querySelectorAll(".ckl-i")], dots = [...el.querySelectorAll(".ckl-dots i")], prev = its.findIndex(x => x.classList.contains("on")); its.forEach((x, i) => { x.classList.toggle("on", i === k); x.classList.toggle("out", i === prev && prev !== k); }); dots.forEach((d, i) => d.classList.toggle("on", i === k)); el._k = k; }
 function cklInit() {
-  $$(".ckl").forEach(el => { const its = el.querySelectorAll(".ckl-i"), p = [...its].findIndex(x => !x.classList.contains("d")); cklShow(el, p < 0 ? 0 : p); });
+  /* só os checklists que estão na tela giram e piscam (com centenas de cards o resto fica parado) */
+  if (!CKL.io && window.IntersectionObserver) { CKL.vis = new Set(); CKL.io = new IntersectionObserver(es => es.forEach(e => { e.target.classList.toggle("vis", e.isIntersecting); e.isIntersecting ? CKL.vis.add(e.target) : CKL.vis.delete(e.target); })); }
+  $$(".ckl").forEach(el => { const its = el.querySelectorAll(".ckl-i"), p = [...its].findIndex(x => !x.classList.contains("d")); cklShow(el, p < 0 ? 0 : p); if (CKL.io) CKL.io.observe(el); else el.classList.add("vis"); });
+  if (CKL.vis) CKL.vis.forEach(el => { if (!el.isConnected) { CKL.vis.delete(el); CKL.io.unobserve(el); } });
   if (CKL.t || !fxOn()) return;
-  CKL.t = setInterval(() => { if (document.hidden || !fxOn()) return; CKL.n++; $$(".ckl").forEach((el, ci) => { const n = el.querySelectorAll(".ckl-i").length; if (n > 1 && (CKL.n + ci) % 3 === 0 && !(el._hold > Date.now())) cklShow(el, ((el._k || 0) + 1) % n); }); }, 750);
+  CKL.t = setInterval(() => { if (document.hidden || !fxOn()) return; CKL.n++; (CKL.vis ? [...CKL.vis] : $$(".ckl")).forEach((el, ci) => { if (!el.isConnected) return; const n = el.querySelectorAll(".ckl-i").length; if (n > 1 && (CKL.n + ci) % 3 === 0 && !(el._hold > Date.now())) cklShow(el, ((el._k || 0) + 1) % n); }); }, 750);
 }
 /* ---- abertura do Quadro ---- */
 const BD = { seen: false, until: 0, endT: 0, live: false };
@@ -381,7 +384,7 @@ function renderOrbit() {
   let base = "", spin = "", n = 0;
   for (let i = 4; i >= 0; i--) base += `<div class="ring r${i}" style="--r:${R(i)}px;--rc:${RING_COL[i]};--ri:${i}"></div><div class="bb" style="--x:0px;--y:${R(i)}px;--rc:${RING_COL[i]};--ri:${i}"><span class="ring-l">${RING_NAMES[i]}${rings[i].length ? " · " + rings[i].length : ""}</span></div>`;
   base += `<div class="sun-glow"></div><div class="sun-rays"></div><div class="sun-ping"></div><div class="bb" style="--x:0px;--y:0px"><div class="sun" title="Tarefas atrasadas ou para hoje"><span class="cnt" data-to="${rings[0].length}">${rings[0].length}</span><small>agora</small></div></div>`;
-  rings.forEach((list, i) => { const fit = Math.max(2, Math.floor(2 * Math.PI * R(i) / 210));
+  rings.forEach((list, i) => { if (list.length > 40) list = list.slice().sort((a, b) => score(b) - score(a)).slice(0, 40); /* no máximo 40 planetas por anel: o número do anel mostra o total */ const fit = Math.max(2, Math.floor(2 * Math.PI * R(i) / 210));
     list.forEach((t, j) => { const a = (j / list.length) * Math.PI * 2 + i * 1.1 + 0.5, x = Math.cos(a) * R(i), y = Math.sin(a) * R(i), di = dueInfo(t), ck = t.check.length, pct = ck ? Math.round(t.check.filter(c => c.d).length / ck * 100) : 0, k = n++, late = i === 0 && di && di.ms < 0;
       spin += `<button class="bb planet p${t.priority} t${k % 4}${list.length > fit ? " nolabel" : ""}${ck ? " ck" : ""}${late ? " late" : ""}" data-r="${i}" data-p="${t.priority}" style="--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;--ux:${Math.cos(a).toFixed(3)};--uy:${Math.sin(a).toFixed(3)};--o0:${(k * 67) % 300}px;--d:${sizes[t.priority]}px;--k:${k}" data-act="open" data-id="${t.id}" data-tip="${esc(t.title + " · " + PRI[t.priority] + " · " + (di ? di.label : "sem prazo") + " · " + col(t.col).name + (ck ? " · checklist " + pct + "%" : ""))}"><span>${esc(t.title)}</span>${t.ticket ? `<em>#${esc(t.ticket)}</em>` : ""}<i style="--pct:${pct}%"><canvas class="pcv" aria-hidden="true"></canvas><u class="sph"></u></i></button>`; }); });
   const total = open.length, byPri = [0, 1, 2, 3].map(p => open.filter(t => t.priority === p).length);
@@ -667,11 +670,15 @@ function orbStars(cv, cs, cine) {
   };
   frame(performance.now());
 }
+/* listas longas: mostra um pedaço e um botão “Mostrar mais” (evita travar com centenas de itens) */
+const MORE_STEP = { list: 150, foco: 20, nb: 120 };
+const moreLim = k => (ui.more && ui.more[k]) || MORE_STEP[k];
+function moreBtn(k, total, pre = "", pos = "") { const l = moreLim(k); return total > l ? `${pre}<button type="button" class="btn sm more-btn" data-act="moreRows" data-v="${k}">Mostrar mais ${Math.min(MORE_STEP[k], total - l)} <span class="meta">(${total - l} restantes)</span></button>${pos}` : ""; }
 function renderList() {
   const { k, dir } = ui.sort, ci = t => state.columns.indexOf(col(t.col));
   const val = { ticket: t => t.ticket || "~", title: t => norm(t.title), col: ci, priority: t => t.priority, due: t => { const d = dueInfo(t); return d ? +d.d : Infinity; }, time: t => spent(t) };
   const rows = live().filter(passes).sort((a, b) => { const x = val[k](a), y = val[k](b); return (x < y ? -1 : x > y ? 1 : 0) * dir; });
   const th = (key, l) => `<th><button data-act="sort" data-v="${key}">${l}${k === key ? (dir > 0 ? " ↑" : " ↓") : ""}</button></th>`;
   $("#view").innerHTML = `<div class="pad${ui.en}"><div class="tbl-wrap"><table><thead><tr>${th("ticket", "Chamado")}${th("title", "Tarefa")}${th("col", "Coluna")}${th("priority", "Prioridade")}${th("due", "Prazo")}<th>Tags</th><th>Checklist</th>${th("time", "Tempo")}</tr></thead><tbody>` +
-    (rows.map((t, n) => { const di = dueInfo(t), dn = isDone(t); return `<tr data-act="open" data-id="${t.id}" class="p${t.priority}" style="--n:${Math.min(n, 24)}"><td class="mono">${t.ticket ? "#" + esc(t.ticket) : ""}</td><td class="wrap">${esc(t.title)}</td><td>${esc(col(t.col).name)}</td><td><span class="pri">${PRI[t.priority]}</span></td><td class="due ${dn || !di ? "" : di.cls}">${di ? (dn ? dm(di.d) : di.label) : ""}</td><td><div class="tags">${t.tags.map(tag).filter(Boolean).map(g => `<span class="tag" style="--h:${g.hue}">${esc(g.name)}</span>`).join("")}</div></td><td class="num">${t.check.length ? t.check.filter(c => c.d).length + "/" + t.check.length : ""}</td><td class="num">${spent(t) >= 6e4 ? fmtDur(spent(t)) : ""}</td></tr>`; }).join("") || `<tr><td colspan="8">Nenhuma tarefa com esses filtros.</td></tr>`) + `</tbody></table></div></div>`;
+    (rows.slice(0, moreLim("list")).map((t, n) => { const di = dueInfo(t), dn = isDone(t); return `<tr data-act="open" data-id="${t.id}" class="p${t.priority}" style="--n:${Math.min(n, 24)}"><td class="mono">${t.ticket ? "#" + esc(t.ticket) : ""}</td><td class="wrap">${esc(t.title)}</td><td>${esc(col(t.col).name)}</td><td><span class="pri">${PRI[t.priority]}</span></td><td class="due ${dn || !di ? "" : di.cls}">${di ? (dn ? dm(di.d) : di.label) : ""}</td><td><div class="tags">${t.tags.map(tag).filter(Boolean).map(g => `<span class="tag" style="--h:${g.hue}">${esc(g.name)}</span>`).join("")}</div></td><td class="num">${t.check.length ? t.check.filter(c => c.d).length + "/" + t.check.length : ""}</td><td class="num">${spent(t) >= 6e4 ? fmtDur(spent(t)) : ""}</td></tr>`; }).join("") + moreBtn("list", rows.length, `<tr class="more-row"><td colspan="9">`, `</td></tr>`) || `<tr><td colspan="8">Nenhuma tarefa com esses filtros.</td></tr>`) + `</tbody></table></div></div>`;
 }

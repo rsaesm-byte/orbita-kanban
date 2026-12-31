@@ -93,7 +93,7 @@
 .ckl-i b svg { width: 9px; height: 9px; }
 .ckl-i.d b { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .ckl-i.d.on b { animation: ckPop .55s cubic-bezier(.2,1.7,.4,1); }
-.ckl-i:not(.d).on b { animation: ckWait 1.6s ease-in-out infinite; }
+.ckl.vis .ckl-i:not(.d).on b { animation: ckWait 1.6s ease-in-out infinite; }
 .ckl-i span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .ckl-i.d span { color: var(--ink3); text-decoration: line-through; }
 .ckl-i em { margin-left: auto; padding-left: 6px; flex: none; font-style: normal; font-size: 10px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink3); }

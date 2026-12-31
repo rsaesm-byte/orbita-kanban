@@ -672,7 +672,7 @@ main { transition: transform .5s cubic-bezier(.2,.8,.2,1); transform-origin: 0 5
 @keyframes growY { from { transform: scaleY(0); } }
 .enter .hbar i { transform-origin: 0 50%; animation: growX .75s cubic-bezier(.2,.8,.2,1) backwards .55s; }
 @keyframes growX { from { transform: scaleX(0); } }
-.enter tbody tr { animation: rowIn .45s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(var(--n, 0) * 28ms); }
+.enter tbody tr:nth-child(-n+25) { animation: rowIn .45s cubic-bezier(.2,.8,.2,1) backwards; animation-delay: calc(var(--n, 0) * 28ms); }
 @keyframes rowIn { from { transform: perspective(900px) rotateX(-50deg) translateY(-8px); opacity: 0; } }
 /* lupa (como o Dock do Mac) e holofote que segue o cursor */
 /* vidro e luz: superfícies translúcidas sobre um fundo de cor, com uma luz que segue o cursor e acende a borda dos cartões */
@@ -744,7 +744,9 @@ main { transition: transform .5s cubic-bezier(.2,.8,.2,1); transform-origin: 0 5
 .info-row .grip:hover { opacity: 1; background: color-mix(in oklab, var(--accent) 12%, transparent); }
 .info-row.dragging { z-index: 5; position: relative; box-shadow: 0 10px 28px rgba(0,0,0,.22); border-radius: 12px; background: var(--surface, #fff); transform: scale(1.02); transition: none; } .info-row.dragging .grip { cursor: grabbing; }
 .c-meta a.tel:hover { background: color-mix(in oklab, var(--accent) 26%, transparent); } .c-meta .pct { font-variant-numeric: tabular-nums; } .c-meta .pct.all { color: var(--accent); font-weight: 600; }
-.card .bar i { transition: width .4s cubic-bezier(.2,.8,.2,1); }
+.card .bar i { transition: width .4s cubic-bezier(.2,.8,.2,1); }/* “Mostrar mais” nas listas longas */
+.more-row { text-align: center; padding: 10px 0 14px; } tr.more-row td { text-align: center; padding: 12px; } .more-btn { gap: 6px; } .more-btn .meta { font-size: 11px; }
+
 /* ===== Celular ===== */
 /* ---- cartões do celular ---- */
 .c-head { display: contents; } .c-done { display: none; }
@@ -840,7 +842,7 @@ main { transition: transform .5s cubic-bezier(.2,.8,.2,1); transform-origin: 0 5
 .ckl-i b svg { width: 9px; height: 9px; }
 .ckl-i.d b { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .ckl-i.d.on b { animation: ckPop .55s cubic-bezier(.2,1.7,.4,1); }
-.ckl-i:not(.d).on b { animation: ckWait 1.6s ease-in-out infinite; }
+.ckl.vis .ckl-i:not(.d).on b { animation: ckWait 1.6s ease-in-out infinite; }
 .ckl-i span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .ckl-i.d span { color: var(--ink3); text-decoration: line-through; }
 .ckl-i em { margin-left: auto; padding-left: 6px; flex: none; font-style: normal; font-size: 10px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--ink3); }
@@ -3985,7 +3987,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261231.1102";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261231.1116";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -4236,15 +4238,15 @@ const persistFlush = () => { if (persistT) { clearTimeout(persistT); persistT = 
 function save() { state.updatedAt = Date.now(); rev++; clearTimeout(persistT); persistT = setTimeout(() => { persistT = 0; persistir(); }, 350); localSalvoEm = new Date().toISOString(); agendar(); queueRemote(); }   // chamada após toda alteração
 async function persistir() {
   const salvoEm = new Date().toISOString(); localSalvoEm = salvoEm; const rec = { salvoEm, rev, dados: state };
-  try { const j = JSON.stringify(rec); j.length < 4.5e6 ? localStorage.setItem(SAVE_CFG.lsKey, j) : localStorage.removeItem(SAVE_CFG.lsKey); } catch {}
+  let j = ""; try { j = JSON.stringify(rec); j.length < 4.5e6 ? localStorage.setItem(SAVE_CFG.lsKey, j) : localStorage.removeItem(SAVE_CFG.lsKey); } catch {}
   lastBrowserSave = new Date(); setSaveStatus();
-  try { await kvSet("dados", JSON.parse(JSON.stringify(rec))); } catch {}
+  try { if (j) await kvSet("dados", j); } catch {}   // guarda o texto pronto: evita copiar o estado inteiro de novo
 }
 function persistirSync() { if (!rev) return; try { const j = JSON.stringify({ salvoEm: new Date().toISOString(), rev, dados: state }); if (j.length < 4.5e6) localStorage.setItem(SAVE_CFG.lsKey, j); } catch {} }
 async function carregar() {
   let ls = null, ix = null;
   try { const raw = localStorage.getItem(SAVE_CFG.lsKey); if (raw) ls = JSON.parse(raw); } catch {}
-  try { ix = await esperar(kvGet("dados"), 2000); } catch {}
+  try { ix = await esperar(kvGet("dados"), 2000); if (typeof ix === "string") ix = JSON.parse(ix); } catch {}
   const best = [ls, ix].filter(x => x && valido(x.dados)).sort((a, b) => String(b.salvoEm || "").localeCompare(String(a.salvoEm || "")))[0];
   if (!best) return false;
   state = normalize(best.dados); rev = best.rev || 1; localSalvoEm = best.salvoEm || ""; lastBrowserSave = best.salvoEm ? new Date(best.salvoEm) : null; return true;
@@ -4797,9 +4799,12 @@ function infoLine(t) {
 const CKL = { n: 0, t: null };
 function cklShow(el, k) { const its = [...el.querySelectorAll(".ckl-i")], dots = [...el.querySelectorAll(".ckl-dots i")], prev = its.findIndex(x => x.classList.contains("on")); its.forEach((x, i) => { x.classList.toggle("on", i === k); x.classList.toggle("out", i === prev && prev !== k); }); dots.forEach((d, i) => d.classList.toggle("on", i === k)); el._k = k; }
 function cklInit() {
-  $$(".ckl").forEach(el => { const its = el.querySelectorAll(".ckl-i"), p = [...its].findIndex(x => !x.classList.contains("d")); cklShow(el, p < 0 ? 0 : p); });
+  /* só os checklists que estão na tela giram e piscam (com centenas de cards o resto fica parado) */
+  if (!CKL.io && window.IntersectionObserver) { CKL.vis = new Set(); CKL.io = new IntersectionObserver(es => es.forEach(e => { e.target.classList.toggle("vis", e.isIntersecting); e.isIntersecting ? CKL.vis.add(e.target) : CKL.vis.delete(e.target); })); }
+  $$(".ckl").forEach(el => { const its = el.querySelectorAll(".ckl-i"), p = [...its].findIndex(x => !x.classList.contains("d")); cklShow(el, p < 0 ? 0 : p); if (CKL.io) CKL.io.observe(el); else el.classList.add("vis"); });
+  if (CKL.vis) CKL.vis.forEach(el => { if (!el.isConnected) { CKL.vis.delete(el); CKL.io.unobserve(el); } });
   if (CKL.t || !fxOn()) return;
-  CKL.t = setInterval(() => { if (document.hidden || !fxOn()) return; CKL.n++; $$(".ckl").forEach((el, ci) => { const n = el.querySelectorAll(".ckl-i").length; if (n > 1 && (CKL.n + ci) % 3 === 0 && !(el._hold > Date.now())) cklShow(el, ((el._k || 0) + 1) % n); }); }, 750);
+  CKL.t = setInterval(() => { if (document.hidden || !fxOn()) return; CKL.n++; (CKL.vis ? [...CKL.vis] : $$(".ckl")).forEach((el, ci) => { if (!el.isConnected) return; const n = el.querySelectorAll(".ckl-i").length; if (n > 1 && (CKL.n + ci) % 3 === 0 && !(el._hold > Date.now())) cklShow(el, ((el._k || 0) + 1) % n); }); }, 750);
 }
 /* ---- abertura do Quadro ---- */
 const BD = { seen: false, until: 0, endT: 0, live: false };
@@ -4880,7 +4885,7 @@ function renderOrbit() {
   let base = "", spin = "", n = 0;
   for (let i = 4; i >= 0; i--) base += `<div class="ring r${i}" style="--r:${R(i)}px;--rc:${RING_COL[i]};--ri:${i}"></div><div class="bb" style="--x:0px;--y:${R(i)}px;--rc:${RING_COL[i]};--ri:${i}"><span class="ring-l">${RING_NAMES[i]}${rings[i].length ? " · " + rings[i].length : ""}</span></div>`;
   base += `<div class="sun-glow"></div><div class="sun-rays"></div><div class="sun-ping"></div><div class="bb" style="--x:0px;--y:0px"><div class="sun" title="Tarefas atrasadas ou para hoje"><span class="cnt" data-to="${rings[0].length}">${rings[0].length}</span><small>agora</small></div></div>`;
-  rings.forEach((list, i) => { const fit = Math.max(2, Math.floor(2 * Math.PI * R(i) / 210));
+  rings.forEach((list, i) => { if (list.length > 40) list = list.slice().sort((a, b) => score(b) - score(a)).slice(0, 40); /* no máximo 40 planetas por anel: o número do anel mostra o total */ const fit = Math.max(2, Math.floor(2 * Math.PI * R(i) / 210));
     list.forEach((t, j) => { const a = (j / list.length) * Math.PI * 2 + i * 1.1 + 0.5, x = Math.cos(a) * R(i), y = Math.sin(a) * R(i), di = dueInfo(t), ck = t.check.length, pct = ck ? Math.round(t.check.filter(c => c.d).length / ck * 100) : 0, k = n++, late = i === 0 && di && di.ms < 0;
       spin += `<button class="bb planet p${t.priority} t${k % 4}${list.length > fit ? " nolabel" : ""}${ck ? " ck" : ""}${late ? " late" : ""}" data-r="${i}" data-p="${t.priority}" style="--x:${x.toFixed(1)}px;--y:${y.toFixed(1)}px;--ux:${Math.cos(a).toFixed(3)};--uy:${Math.sin(a).toFixed(3)};--o0:${(k * 67) % 300}px;--d:${sizes[t.priority]}px;--k:${k}" data-act="open" data-id="${t.id}" data-tip="${esc(t.title + " · " + PRI[t.priority] + " · " + (di ? di.label : "sem prazo") + " · " + col(t.col).name + (ck ? " · checklist " + pct + "%" : ""))}"><span>${esc(t.title)}</span>${t.ticket ? `<em>#${esc(t.ticket)}</em>` : ""}<i style="--pct:${pct}%"><canvas class="pcv" aria-hidden="true"></canvas><u class="sph"></u></i></button>`; }); });
   const total = open.length, byPri = [0, 1, 2, 3].map(p => open.filter(t => t.priority === p).length);
@@ -5166,13 +5171,17 @@ function orbStars(cv, cs, cine) {
   };
   frame(performance.now());
 }
+/* listas longas: mostra um pedaço e um botão “Mostrar mais” (evita travar com centenas de itens) */
+const MORE_STEP = { list: 150, foco: 20, nb: 120 };
+const moreLim = k => (ui.more && ui.more[k]) || MORE_STEP[k];
+function moreBtn(k, total, pre = "", pos = "") { const l = moreLim(k); return total > l ? `${pre}<button type="button" class="btn sm more-btn" data-act="moreRows" data-v="${k}">Mostrar mais ${Math.min(MORE_STEP[k], total - l)} <span class="meta">(${total - l} restantes)</span></button>${pos}` : ""; }
 function renderList() {
   const { k, dir } = ui.sort, ci = t => state.columns.indexOf(col(t.col));
   const val = { ticket: t => t.ticket || "~", title: t => norm(t.title), col: ci, priority: t => t.priority, due: t => { const d = dueInfo(t); return d ? +d.d : Infinity; }, time: t => spent(t) };
   const rows = live().filter(passes).sort((a, b) => { const x = val[k](a), y = val[k](b); return (x < y ? -1 : x > y ? 1 : 0) * dir; });
   const th = (key, l) => `<th><button data-act="sort" data-v="${key}">${l}${k === key ? (dir > 0 ? " ↑" : " ↓") : ""}</button></th>`;
   $("#view").innerHTML = `<div class="pad${ui.en}"><div class="tbl-wrap"><table><thead><tr>${th("ticket", "Chamado")}${th("title", "Tarefa")}${th("col", "Coluna")}${th("priority", "Prioridade")}${th("due", "Prazo")}<th>Tags</th><th>Checklist</th>${th("time", "Tempo")}</tr></thead><tbody>` +
-    (rows.map((t, n) => { const di = dueInfo(t), dn = isDone(t); return `<tr data-act="open" data-id="${t.id}" class="p${t.priority}" style="--n:${Math.min(n, 24)}"><td class="mono">${t.ticket ? "#" + esc(t.ticket) : ""}</td><td class="wrap">${esc(t.title)}</td><td>${esc(col(t.col).name)}</td><td><span class="pri">${PRI[t.priority]}</span></td><td class="due ${dn || !di ? "" : di.cls}">${di ? (dn ? dm(di.d) : di.label) : ""}</td><td><div class="tags">${t.tags.map(tag).filter(Boolean).map(g => `<span class="tag" style="--h:${g.hue}">${esc(g.name)}</span>`).join("")}</div></td><td class="num">${t.check.length ? t.check.filter(c => c.d).length + "/" + t.check.length : ""}</td><td class="num">${spent(t) >= 6e4 ? fmtDur(spent(t)) : ""}</td></tr>`; }).join("") || `<tr><td colspan="8">Nenhuma tarefa com esses filtros.</td></tr>`) + `</tbody></table></div></div>`;
+    (rows.slice(0, moreLim("list")).map((t, n) => { const di = dueInfo(t), dn = isDone(t); return `<tr data-act="open" data-id="${t.id}" class="p${t.priority}" style="--n:${Math.min(n, 24)}"><td class="mono">${t.ticket ? "#" + esc(t.ticket) : ""}</td><td class="wrap">${esc(t.title)}</td><td>${esc(col(t.col).name)}</td><td><span class="pri">${PRI[t.priority]}</span></td><td class="due ${dn || !di ? "" : di.cls}">${di ? (dn ? dm(di.d) : di.label) : ""}</td><td><div class="tags">${t.tags.map(tag).filter(Boolean).map(g => `<span class="tag" style="--h:${g.hue}">${esc(g.name)}</span>`).join("")}</div></td><td class="num">${t.check.length ? t.check.filter(c => c.d).length + "/" + t.check.length : ""}</td><td class="num">${spent(t) >= 6e4 ? fmtDur(spent(t)) : ""}</td></tr>`; }).join("") + moreBtn("list", rows.length, `<tr class="more-row"><td colspan="9">`, `</td></tr>`) || `<tr><td colspan="8">Nenhuma tarefa com esses filtros.</td></tr>`) + `</tbody></table></div></div>`;
 }
 /* ===== Agenda (mês/semana) ===== */
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"], DSEM = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
@@ -5216,10 +5225,10 @@ function renderFoco() {
   const all = live(), open = all.filter(t => !isDone(t)), nowD = new Date(), start = sod(Date.now());
   const over = open.filter(t => { const di = dueInfo(t); return di && di.ms < 0; }).sort((a, b) => score(b) - score(a));
   const tod = open.filter(t => { const di = dueInfo(t); return di && di.ms >= 0 && di.day === 0; }).sort((a, b) => score(b) - score(a));
-  const rest = open.filter(t => !over.includes(t) && !tod.includes(t)).sort((a, b) => score(b) - score(a)).slice(0, 3);
+  const inOT = new Set([...over, ...tod]), rest = open.filter(t => !inOT.has(t)).sort((a, b) => score(b) - score(a)).slice(0, 3);
   const doneToday = all.filter(t => t.doneAt && t.doneAt >= start).length, total = doneToday + over.length + tod.length;
   const card = t => { const di = dueInfo(t), run = state.timer && state.timer.id === t.id; return `<div class="fo-card p${t.priority}"><div class="fo-main" data-act="open" data-id="${t.id}" role="button" tabindex="0"><b>${esc(t.title)}</b><span class="meta">${t.ticket ? "#" + esc(t.ticket) + " · " : ""}${PRI[t.priority]}${t.check.length ? " · checklist " + t.check.filter(c => c.d).length + "/" + t.check.length : ""}</span></div>${di ? `<span class="due ${di.cls}">${di.label}</span>` : ""}<button class="btn sm ${run ? "on" : ""}" data-act="timer" data-id="${t.id}" aria-label="Cronômetro" title="Cronômetro">${ic("clock")}</button><button class="btn sm main" data-act="foDone" data-id="${t.id}" title="Concluir">${ic("check")}Concluir</button></div>`; };
-  const sec = (h, l, e) => l.length ? `<section class="fo-sec"><h3>${h} <span class="meta">${l.length}</span></h3>${l.map(card).join("")}</section>` : "";
+  const sec = (h, l, e) => l.length ? `<section class="fo-sec"><h3>${h} <span class="meta">${l.length}</span></h3>${l.slice(0, moreLim("foco")).map(card).join("")}${moreBtn("foco", l.length, `<div class="more-row">`, `</div>`)}</section>` : "";
   const pct = total ? Math.round(doneToday / total * 100) : 100;
   $("#view").innerHTML = `<div class="pad${ui.en}"><div class="fo-wrap"><div class="fo-head"><div><h2 style="margin:0">Foco do dia</h2><span class="meta">${(x => x[0].toUpperCase() + x.slice(1))(nowD.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" }))}</span></div><div class="fo-prog" title="Concluídas hoje"><b>${doneToday}</b><span class="meta">concluída(s) hoje</span><i><u style="width:${pct}%"></u></i></div></div>
   ${over.length || tod.length ? "" : `<p class="fo-empty">Nada atrasado nem para hoje. 🎉</p>`}${sec("⚠ Atrasadas", over)}${sec("📅 Para hoje", tod)}${sec("➡ Sugestão para adiantar", rest)}</div></div>`;
@@ -5629,6 +5638,7 @@ const MANUAL = () => {
   more("nbimagens", grid(["📕 PDFs no Notebook", "Toque no botão <b>📕</b> ao lado de “＋ Criar” (ou arraste PDFs do computador para o Notebook): cada PDF vira uma <b>página</b> com o nome do arquivo. Para pôr um PDF <b>dentro da página aberta</b>, use <b>📕 PDF</b> na aba Inserir da faixa (ou solte o arquivo em cima do texto). A página mostra a <b>primeira folha</b> do PDF, o número de páginas e os botões <b>⛶ Ler</b> (leitor na tela toda, com zoom e contador de páginas), <b>↗</b> (abre no leitor do navegador) e <b>⬇</b> (baixa). O texto do PDF entra numa caixa recolhida “Texto do PDF”, para a <b>busca</b> achar o conteúdo. Como as imagens, o arquivo fica guardado <b>neste navegador</b> (não vai para o GitHub), até 60 MB por PDF; em outro aparelho a página aparece, mas o PDF precisa ser adicionado lá também."]));
   more("nbimagens", grid(["📁 Importar uma pasta inteira", "O botão <b>📁</b> ao lado do 📕 (ou arrastar uma pasta para o Notebook) traz uma pasta do computador de uma vez. A pasta vira uma <b>seção</b>; as pastas de dentro viram <b>divisórias</b> e <b>subdivisórias</b>; pastas mais fundas viram <b>páginas com subpáginas</b>. Antes de começar, escolha o caderno (ex.: Trabalho) e veja quantos PDFs, documentos e imagens vão entrar."], ["O que entra e o que fica de fora", "Entram <b>PDFs</b>, documentos <b>.md</b> (com as imagens), <b>.txt</b>, scripts (.ps1, .bat) e <b>imagens</b> (uma página “Imagens” por pasta). Ficam de fora instaladores (.iso, .msu, .exe), compactados, vídeos, planilhas, certificados (.pfx), arquivos do OneNote e qualquer arquivo com <b>senha</b> no nome. Senhas escritas dentro dos PDFs e textos (ex.: “Senha: …”) aparecem como •••• no texto de busca, porque ele sincroniza com o GitHub; o PDF original continua inteiro no seu navegador."], ["Importar de novo", "Pode importar a mesma pasta outra vez depois de juntar arquivos novos: o que já foi importado é pulado, só o novo entra. Uma barra mostra a porcentagem e o arquivo atual; o botão <b>Parar</b> interrompe."]));
   more("modelos", step(`Toque em <b>Nova tarefa</b> (ou aperte N): abre a janela <b>✨ Novo card</b> com os modelos do quadro aberto.`, `Escolha um modelo (clique ou números 1–9). O card nasce com as <b>tags</b>, os <b>campos</b>, o <b>checklist</b>, o <b>status</b>, a <b>prioridade</b> e o <b>prazo</b> do modelo, e o título já fica selecionado para você digitar.`, `Quer só o título? Escolha <b>Em branco</b>. Para não ser perguntado, desmarque <b>Perguntar sempre ao criar</b>.`) + grid(["✨ Modelos por quadro", "Cada modelo (antes “tipo de serviço”) pode aparecer só em alguns quadros: em <b>⚙ Gerenciar modelos</b> (ou Configurações → Modelos de card), na parte <b>⚡ Ao criar um card com este modelo</b>, marque os quadros, escolha o ícone, as tags (toque para ligar/desligar ou crie uma nova), o status, a prioridade e o prazo. Nenhum quadro marcado = aparece em todos. Assim Faculdade, Pessoal e Trabalho têm cada um os seus modelos."], ["Modelos sugeridos", "Num quadro sem modelos próprios, a janela de Novo card oferece <b>✨ Criar modelos sugeridos</b>, pensados pelo nome do quadro: <b>Faculdade</b> (Atividade da matéria, Prova, Trabalho em grupo, Leitura), <b>Pessoal</b> (Compra, Conta a pagar, Tarefa de casa, Meta pessoal) e <b>Trabalho</b> (Chamado, Formatação de máquina, Instalação de software, Preventivo de sala). Depois é só editar do seu jeito."]));
+  more("salvar", grid(["⚡ Rápido mesmo com muitos dados", "Listas grandes mostram um pedaço por vez: a <b>Lista</b> mostra 150 tarefas, o <b>Foco do dia</b> 20 por grupo e o Notebook 120 páginas. O botão <b>Mostrar mais</b> no fim traz o próximo pedaço. A Órbita desenha no máximo 40 planetas por anel (o número no anel mostra o total). Os checklists dos cards só giram quando estão na tela, e a lista de páginas só se atualiza quando você para de digitar."]));
   more("salvar", grid(["💾 Cópia .json automática (menu ⋯)", "No menu <b>⋯</b> do topo, escolha de quanto em quanto tempo o app baixa sozinho uma cópia <b>.json</b> dos seus dados: a cada 10 min, 30 min, 1 hora, 3 horas, 1 vez por dia, <b>só quando o GitHub der erro</b> ou nunca. Ela só é baixada se houve alteração desde a última cópia. No modo <b>só quando o GitHub der erro</b> (precisa do token do GitHub conectado), o app baixa uma cópia na hora em que a sincronização falhar, no máximo a cada 15 minutos, e avisa. Com o arquivo de dados conectado, a cópia não é necessária. O botão <b>⬇ Baixar uma cópia agora</b> baixa na hora."]));
   more("mover", grid(["⇅ Quadro na vertical (celular e computador)", "<b>No computador</b>, o botão <b>⇅ Vertical</b> fica no começo da faixa de filtros: as colunas ficam empilhadas e os cards de cada coluna aparecem em <b>grade</b>, aproveitando a largura da tela; arraste os cards com o mouse entre as colunas, a setinha ▾ recolhe uma coluna e o nome dela fica preso no topo ao rolar. <b>No celular</b>, o botão <b>⇅ Vertical</b> no começo da faixa de colunas (acima do quadro) empilha as colunas uma embaixo da outra, com os cards na largura toda; <b>⇆ Horizontal</b> volta ao jeito de antes. A escolha fica salva. Na vertical: o nome da coluna fica preso no topo enquanto você rola; a setinha <b>▾</b> recolhe ou abre a coluna; tocar numa coluna da faixa rola até ela; <b>deslize o card para a direita</b> para levá-lo à próxima fase (até o fim = <b>concluir</b>); <b>para a esquerda</b> abre as <b>ações rápidas</b> (prioridade, prazo, fase anterior/próxima, concluir, cronômetro, abrir) e, até o fim, volta para a <b>fase anterior</b>. O fundo mostra o que vai acontecer e muda de cor em cada ponto, como no Foco do dia. Segurar o card e arrastar continua funcionando, e a tela rola sozinha perto das bordas. Tudo tem Desfazer."]));
   more("rodas", grid(["⏳ Segurar parado 1,2 segundo", "Em qualquer quadro (horizontal ou vertical), no computador ou no celular: <b>clique (ou toque) num card e segure parado</b>. Um anel vai enchendo em volta do cursor; em 1,2 segundo a roda abre. Sem soltar, leve o mouse ou o dedo até a opção e solte. Se soltar no meio, a roda fica aberta para escolher com calma. Mexeu antes de completar? O anel some e vale o arrastar normal. Um clique rápido continua abrindo o card e o <b>botão direito</b> continua abrindo o menu do card. No quadro vertical do celular a roda abre mais rápido (meio segundo)."]) + step(`<b>No celular, com o quadro na vertical</b>: segure o dedo em cima de um card por meio segundo. A roda aparece no meio da tela.`, `<b>Sem tirar o dedo</b>, deslize até a opção (a fatia acende e o centro diz o que vai acontecer) e solte. Se soltar no meio, a roda fica aberta e você toca com calma.`, `Toque em <b>⚙</b> no topo da roda (ou procure “Personalizar a roda do card” no Ctrl+K) para escolher o que aparece e a ordem.`) + grid(["⚙ Personalizar a roda do card", "Até <b>10 opções</b>, na ordem que você quiser: a primeira fica no topo e as outras seguem no sentido do relógio (e viram os atalhos 1–9 no teclado). Opções: <b>Próxima fase</b> e <b>Fase anterior</b> (direto, com o nome da coluna), Mover (escolher a coluna), Concluir/Reabrir, Prioridade, Prazo, Status, Cronômetro, Abrir, <b>Para o topo</b>, Duplicar, Outro quadro, Arquivar e Lixeira. No painel: ＋ põe, − tira, ↑ ↓ (ou arrastar ⋮⋮ no computador) mudam a ordem, com prévia da roda ao vivo. <b>↺ Padrão</b> volta ao começo. Vale para a roda do card em todo lugar (Alt+W também)."]));
@@ -6177,7 +6187,7 @@ function nbHtmlMd(root) {
 function nbAutoLink(md, self) {
   if (state.settings.nbAuto === false || !md) return md;
   const linked = new Set(nbLinkNames({ body: md }).map(x => norm(x)));
-  const cands = nbLive().filter(x => x.id !== self.id && (x.title || "").trim().length >= 4 && !linked.has(norm(x.title.trim()))).sort((a, b) => b.title.trim().length - a.title.trim().length);
+  const low = norm(md), cands = nbLive().filter(x => x.id !== self.id && (x.title || "").trim().length >= 4 && !linked.has(norm(x.title.trim())) && low.includes(norm(x.title.trim()))).sort((a, b) => b.title.trim().length - a.title.trim().length);
   if (!cands.length) return md;
   const prot = [], P = s => "\u0003" + (prot.push(s) - 1) + "\u0004";
   let s = md.replace(/```[\s\S]*?```|`[^`\n]*`|\[\[[^\]\n]*\]\]|!?\[[^\]\n]*\]\([^)\n]*\)|https?:\/\/\S+|\[\/?(?:cor|fundo|tam|fonte|sup|sub|tecla|centro|direita|justificar)(?:=[a-zà-ú]+)?\]|\{\{[^}\n]*\}\}/gi, P);
@@ -6403,10 +6413,11 @@ function nbItemHtml(n, h) {
 function nbItems() {
   const a = nbList(), hier = nbHier();
   const none = NB.q || NB.tag || NB.nb === "trash" || !nbBook(NB.nb) ? `<div class="nb-none">${NB.q || NB.tag ? "Nenhuma página encontrada." : NB.nb === "trash" ? "Lixeira vazia." : "Nenhuma nota aqui ainda."}${NB.nb !== "trash" ? `<br><button class="btn sm" data-act="nbNew">${ic("plus")}Criar nota</button>` : ""}</div>` : nbEmptyHere();
-  if (!hier) return a.map(n => nbItemHtml(n)).join("") || none;
+  const L = moreLim("nb");
+  if (!hier) return a.slice(0, L).map(n => nbItemHtml(n)).join("") + moreBtn("nb", a.length, `<div class="more-row">`, `</div>`) || none;
   let hide = 99; const out = [];
   a.forEach((n, i) => { if (n.lvl > hide) return; hide = 99; let kids = 0; for (let j = i + 1; j < a.length && a[j].lvl > n.lvl; j++) kids++; const fold = kids > 0 && nbIsFold(n.id); if (fold) hide = n.lvl; out.push(nbItemHtml(n, { lv: n.lvl, kids, fold })); });
-  return out.join("") || none;
+  return out.slice(0, L).join("") + moreBtn("nb", out.length, `<div class="more-row">`, `</div>`) || none;
 }
 function nbCal() {
   const base = new Date(NB.cal || Date.now()); base.setDate(1); const y = base.getFullYear(), mo = base.getMonth(), first = (base.getDay() + 6) % 7, days = new Date(y, mo + 1, 0).getDate(), has = {}, dn = {}, tk = dkey(Date.now());
@@ -6586,9 +6597,11 @@ function nbBind() {
 }
 function nbFit() { const ta = $("#nb-ta"); if (ta) { ta.style.height = "auto"; ta.style.height = Math.max(ta.scrollHeight + 4, 220) + "px"; } }
 function nbStats(n) { const w = nbWords(n.body), tk = (n.body.match(/^\s*[-*+]\s+\[[ xX]\]/gm) || []).length, dn = (n.body.match(/^\s*[-*+]\s+\[[xX]\]/gm) || []).length, el = $("#nb-stats"); if (el) el.textContent = `${w} palavra${w === 1 ? "" : "s"} · ${Math.max(1, Math.ceil(w / 200))} min de leitura${tk ? ` · ☑ ${dn}/${tk}` : ""}`; }
+/* a lista lateral só é refeita quando a pessoa para de digitar (evita travar com centenas de páginas) */
+const nbListSoon = (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => { const go = () => { const l = $("#nb-items"), fo = document.activeElement; if (l && !(fo && l.contains(fo))) l.innerHTML = nbItems(); }; window.requestIdleCallback ? requestIdleCallback(go, { timeout: 1500 }) : go(); }, 1200); }; })();
 function nbPaint(full) {
   const n = nbGet(NB.sel); if (!n) return; const pv = $("#nb-pv"); if (pv && NB.mode !== "edit") pv.innerHTML = nbMd(n.body);
-  nbImgFill(pv); nbStats(n); nbFit(); const f = $("#nb-foot"); if (f) f.innerHTML = nbFoot(n); if (!full) { const l = $("#nb-items"), fo = document.activeElement; if (l && !(fo && l.contains(fo))) l.innerHTML = nbItems(); }
+  nbImgFill(pv); nbStats(n); nbFit(); const f = $("#nb-foot"); if (f) f.innerHTML = nbFoot(n); if (!full) nbListSoon();
 }
 const nbSoon = (() => { let t; return () => { clearTimeout(t); t = setTimeout(() => { nbPaint(); save(); }, 220); }; })();
 function nbOnInput() { const n = nbGet(NB.sel), ta = $("#nb-ta"); if (!n || !ta || n.trashed) return; n.body = ta.value; n.updated = Date.now(); nbFit(); nbMenuCheck(ta); nbSoon(); }
@@ -10401,7 +10414,7 @@ function bhStats(list) { let over = 0, today = 0, open = 0; list.forEach(t => { 
   ov.innerHTML = `<div class="bh-st"><span><b>${tot.open}</b> abertas</span>${tot.over ? `<span class="o"><b>${tot.over}</b> atrasadas</span>` : ""}${tot.today ? `<span class="t"><b>${tot.today}</b> para hoje</span>` : ""}<span class="d"><b>${doneToday}</b> concluídas hoje</span></div>
     <div class="bh-map" role="navigation" aria-label="Minimapa do quadro: toque numa coluna para ir até ela">${per.map(({ c, s }, i) => `<button type="button" class="bh-seg${coll[c.id] ? " cl" : ""}" data-act="goCol" data-v="${c.id}" style="--ch:${c.hue};flex:${s.n + 1};--i:${i}" title="${esc(c.name)}: ${s.n} tarefa(s)${s.over ? `, ${s.over} atrasada(s)` : ""}"><span>${esc(c.name)}</span><b>${s.n}</b>${s.over ? `<i></i>` : ""}</button>`).join("")}<span class="bh-win" aria-hidden="true"></span></div>
     <div class="bh-pc" title="${doneN} de ${total} tarefas na coluna de concluídas"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15"/><circle class="p" cx="18" cy="18" r="15" style="stroke-dasharray:${(94.2 * pct / 100).toFixed(1)} 94.2"/></svg><b>${pct}%</b></div>`;
-  v.insertBefore(ov, v.firstChild); bhWin();
+  v.insertBefore(ov, v.firstChild); requestAnimationFrame(bhWin);
 }; }
 function bhWin() { const v = $("#view"), w = $(".bh-win", v), map = $(".bh-map", v), b = $(".board", v); if (!w || !map || !b) return; const sw = b.scrollWidth || v.scrollWidth, f = Math.min(1, v.clientWidth / sw), x = v.scrollLeft / Math.max(1, sw); w.style.left = (x * 100).toFixed(2) + "%"; w.style.width = (f * 100).toFixed(2) + "%"; w.hidden = f >= .99; }
 $("#view").addEventListener("scroll", () => { if (ui.view === "quadro" && !bvOn()) { cancelAnimationFrame(bhWin.r); bhWin.r = requestAnimationFrame(bhWin); } }, { passive: true });
@@ -10805,6 +10818,15 @@ document.addEventListener("drop", async e => {
   if (!its.some(x => x.isDirectory)) return; e.preventDefault(); e.stopImmediatePropagation(); document.body.classList.remove("nb-pdfdrop");
   const out = []; for (const en of its) await impWalk(en, "", out); if (out.length) impDialog(out);
 }, true);
+
+/* ===== Desempenho: “Mostrar mais” nas listas longas ===== */
+acts.moreRows = el => {
+  const k = el.dataset.v; ui.more = ui.more || {}; ui.more[k] = moreLim(k) + MORE_STEP[k];
+  if (k === "nb") { const l = $("#nb-items"); if (l) { const y = l.scrollTop; l.innerHTML = nbItems(); l.scrollTop = y; return; } }
+  const v = $("#view"), y = v ? v.scrollTop : 0, en = ui.enter; ui.enter = false; render(); ui.enter = en; if (v) v.scrollTop = y;
+};
+/* ao trocar de tela, filtro ou busca, volta a mostrar só o primeiro pedaço */
+{ const _r = render; let last = ""; render = function (...a) { const key = ui.view + "|" + (ui.board || "") + "|" + (NB.nb || "") + "|" + (NB.sec || "") + "|" + (NB.q || "") + "|" + (NB.tag || ""); if (key !== last) { last = key; ui.more = {}; } return _r.apply(this, a); }; }
 
 /* ================= início ================= */
 function route() { const h = location.hash.slice(1), prev = ui.view; ui.view = VIEWS.some(v => v[0] === h) ? h : "quadro"; if (route.done && prev !== ui.view) { renderChrome(); transit("flip", render); } else { if (!route.done) ui.enter = true; render(); } route.done = true; }

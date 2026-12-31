@@ -40,5 +40,6 @@ js/10p-copia-json.js
 js/10q-modelos-de-card.js
 js/10r-pdf-no-notebook.js
 js/10s-importar-pasta.js
+js/10t-desempenho.js
 js/11-inicio.js
 3-fim.html

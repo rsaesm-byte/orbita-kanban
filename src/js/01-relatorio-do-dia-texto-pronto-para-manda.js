@@ -48,15 +48,15 @@ const persistFlush = () => { if (persistT) { clearTimeout(persistT); persistT = 
 function save() { state.updatedAt = Date.now(); rev++; clearTimeout(persistT); persistT = setTimeout(() => { persistT = 0; persistir(); }, 350); localSalvoEm = new Date().toISOString(); agendar(); queueRemote(); }   // chamada após toda alteração
 async function persistir() {
   const salvoEm = new Date().toISOString(); localSalvoEm = salvoEm; const rec = { salvoEm, rev, dados: state };
-  try { const j = JSON.stringify(rec); j.length < 4.5e6 ? localStorage.setItem(SAVE_CFG.lsKey, j) : localStorage.removeItem(SAVE_CFG.lsKey); } catch {}
+  let j = ""; try { j = JSON.stringify(rec); j.length < 4.5e6 ? localStorage.setItem(SAVE_CFG.lsKey, j) : localStorage.removeItem(SAVE_CFG.lsKey); } catch {}
   lastBrowserSave = new Date(); setSaveStatus();
-  try { await kvSet("dados", JSON.parse(JSON.stringify(rec))); } catch {}
+  try { if (j) await kvSet("dados", j); } catch {}   // guarda o texto pronto: evita copiar o estado inteiro de novo
 }
 function persistirSync() { if (!rev) return; try { const j = JSON.stringify({ salvoEm: new Date().toISOString(), rev, dados: state }); if (j.length < 4.5e6) localStorage.setItem(SAVE_CFG.lsKey, j); } catch {} }
 async function carregar() {
   let ls = null, ix = null;
   try { const raw = localStorage.getItem(SAVE_CFG.lsKey); if (raw) ls = JSON.parse(raw); } catch {}
-  try { ix = await esperar(kvGet("dados"), 2000); } catch {}
+  try { ix = await esperar(kvGet("dados"), 2000); if (typeof ix === "string") ix = JSON.parse(ix); } catch {}
   const best = [ls, ix].filter(x => x && valido(x.dados)).sort((a, b) => String(b.salvoEm || "").localeCompare(String(a.salvoEm || "")))[0];
   if (!best) return false;
   state = normalize(best.dados); rev = best.rev || 1; localSalvoEm = best.salvoEm || ""; lastBrowserSave = best.salvoEm ? new Date(best.salvoEm) : null; return true;
