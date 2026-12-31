@@ -3183,6 +3183,17 @@ body.nb-pdfdrop .nb::after { content: "📕 Solte o PDF para virar uma página (
 .nbpdfv-p { position: relative; } .nbpdfv-p canvas { display: block; background: #fff; box-shadow: 0 8px 26px rgb(0 0 0 / .45); border-radius: 3px; }
 .nbpdfv-p i { position: absolute; right: -2px; bottom: -18px; font: 600 11px var(--mono); font-style: normal; opacity: .5; }
 .nbpdfv-pg { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 5px 14px; border-radius: 999px; background: rgb(0 0 0 / .6); font: 600 12px var(--mono); }
+/* importar pasta */
+.imp-win { width: min(620px, 100%); } .imp-b { padding: 4px 20px 14px; display: grid; gap: 12px; overflow: auto; }
+.imp-r { display: grid; gap: 4px; font-size: 12px; color: var(--ink3); font-weight: 600; }
+.imp-st { display: flex; flex-wrap: wrap; gap: 8px; } .imp-st span { padding: 8px 12px; border-radius: 12px; background: var(--surface2, rgb(127 127 127 / .08)); border: 1px solid var(--line); font-size: 13px; }
+.imp-sk summary { cursor: pointer; font-size: 13px; color: var(--ink2); } .imp-sk ul { max-height: 180px; overflow: auto; font-size: 11px; color: var(--ink3); margin: 6px 0 0; padding-left: 18px; }
+.impp { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: rgb(0 0 0 / .35); backdrop-filter: blur(3px); opacity: 0; transition: opacity .25s; } .impp.in { opacity: 1; }
+.impp-w { width: min(440px, 92vw); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; display: grid; gap: 10px; box-shadow: 0 30px 80px -20px rgb(0 0 0 / .5); }
+.impp-h { display: flex; align-items: center; gap: 10px; } .impp-h b { flex: 1; font: 700 15px var(--display); } .impp-i { font-size: 22px; animation: imppB 1.2s ease-in-out infinite; } .impp-p { font: 700 20px var(--display); font-variant-numeric: tabular-nums; }
+.impp-bar { height: 8px; border-radius: 9px; background: var(--line); overflow: hidden; } .impp-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, oklch(.7 .15 250), oklch(.72 .16 160)); transition: width .25s; }
+.impp-s { color: var(--ink3); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .impp-c { justify-self: end; }
+@keyframes imppB { 50% { transform: translateY(-3px) rotate(-6deg); } }
 
 </style>
 <style id="skin-live"></style><template id="skin-css"><style data-sk="oceano">html:root[data-skin="oceano"][data-theme] { --bg: #0b0f17; --bg2: #0f1520; --surface: #151c2a; --surface2: #1b2434; --ink: #e8edf6; --ink2: #a7b3c6; --ink3: #74829a; --line: #26324a; --edge: #05070c;
@@ -3974,7 +3985,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261231.0845";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261231.0938";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -5616,6 +5627,7 @@ const MANUAL = () => {
   const more = (id, html) => { const x = S.find(s => s.id === id); if (x) x.html += html; };
   more("colunas", grid(["🗺️ Visão geral e minimapa", "Acima do quadro horizontal: quantas tarefas estão <b>abertas</b>, <b>atrasadas</b>, <b>para hoje</b> e <b>concluídas hoje</b>, um <b>minimapa</b> com uma faixa por coluna (largura = quantidade de tarefas, pontinho vermelho = tem atrasada) e o anel com o <b>% concluído</b> do quadro. O retângulo no minimapa mostra a parte do quadro que está na tela; toque numa coluna do minimapa para ir até ela."], ["📊 Termômetro da coluna", "Embaixo do nome de cada coluna, uma barrinha mostra a proporção de tarefas <b>atrasadas</b> (vermelho), <b>para hoje</b> (amarelo) e o resto (na cor da coluna). Se a coluna tem limite (WIP), um tracinho marca o limite e fica vermelho quando passa. Os avisos ⚠ atrasadas e 📅 hoje aparecem logo abaixo."], ["🧽 Apagar coluna", "No menu ⋯ da coluna, <b>Apagar coluna</b> pede um segundo clique para confirmar. Aí um <b>apagador de lousa</b> passa por cima da coluna em zigue-zague, soltando pó de giz, ela vai sumindo de cima para baixo e o espaço se fecha. As tarefas dela vão para a primeira coluna e o aviso tem <b>Desfazer</b>."], ["▾ Recolher coluna", "A setinha <b>▾</b> no começo do nome recolhe a coluna numa <b>faixa estreita</b> com o nome em pé, a quantidade e as atrasadas. Toque na faixa (ou no minimapa) para abrir de novo. No computador, o nome da coluna fica preso no topo ao rolar e a <b>roda do mouse no fundo do quadro</b> rola para os lados."]));
   more("nbimagens", grid(["📕 PDFs no Notebook", "Toque no botão <b>📕</b> ao lado de “＋ Criar” (ou arraste PDFs do computador para o Notebook): cada PDF vira uma <b>página</b> com o nome do arquivo. Para pôr um PDF <b>dentro da página aberta</b>, use <b>📕 PDF</b> na aba Inserir da faixa (ou solte o arquivo em cima do texto). A página mostra a <b>primeira folha</b> do PDF, o número de páginas e os botões <b>⛶ Ler</b> (leitor na tela toda, com zoom e contador de páginas), <b>↗</b> (abre no leitor do navegador) e <b>⬇</b> (baixa). O texto do PDF entra numa caixa recolhida “Texto do PDF”, para a <b>busca</b> achar o conteúdo. Como as imagens, o arquivo fica guardado <b>neste navegador</b> (não vai para o GitHub), até 60 MB por PDF; em outro aparelho a página aparece, mas o PDF precisa ser adicionado lá também."]));
+  more("nbimagens", grid(["📁 Importar uma pasta inteira", "O botão <b>📁</b> ao lado do 📕 (ou arrastar uma pasta para o Notebook) traz uma pasta do computador de uma vez. A pasta vira uma <b>seção</b>; as pastas de dentro viram <b>divisórias</b> e <b>subdivisórias</b>; pastas mais fundas viram <b>páginas com subpáginas</b>. Antes de começar, escolha o caderno (ex.: Trabalho) e veja quantos PDFs, documentos e imagens vão entrar."], ["O que entra e o que fica de fora", "Entram <b>PDFs</b>, documentos <b>.md</b> (com as imagens), <b>.txt</b>, scripts (.ps1, .bat) e <b>imagens</b> (uma página “Imagens” por pasta). Ficam de fora instaladores (.iso, .msu, .exe), compactados, vídeos, planilhas, certificados (.pfx), arquivos do OneNote e qualquer arquivo com <b>senha</b> no nome."], ["Importar de novo", "Pode importar a mesma pasta outra vez depois de juntar arquivos novos: o que já foi importado é pulado, só o novo entra. Uma barra mostra a porcentagem e o arquivo atual; o botão <b>Parar</b> interrompe."]));
   more("modelos", step(`Toque em <b>Nova tarefa</b> (ou aperte N): abre a janela <b>✨ Novo card</b> com os modelos do quadro aberto.`, `Escolha um modelo (clique ou números 1–9). O card nasce com as <b>tags</b>, os <b>campos</b>, o <b>checklist</b>, o <b>status</b>, a <b>prioridade</b> e o <b>prazo</b> do modelo, e o título já fica selecionado para você digitar.`, `Quer só o título? Escolha <b>Em branco</b>. Para não ser perguntado, desmarque <b>Perguntar sempre ao criar</b>.`) + grid(["✨ Modelos por quadro", "Cada modelo (antes “tipo de serviço”) pode aparecer só em alguns quadros: em <b>⚙ Gerenciar modelos</b> (ou Configurações → Modelos de card), na parte <b>⚡ Ao criar um card com este modelo</b>, marque os quadros, escolha o ícone, as tags (toque para ligar/desligar ou crie uma nova), o status, a prioridade e o prazo. Nenhum quadro marcado = aparece em todos. Assim Faculdade, Pessoal e Trabalho têm cada um os seus modelos."], ["Modelos sugeridos", "Num quadro sem modelos próprios, a janela de Novo card oferece <b>✨ Criar modelos sugeridos</b>, pensados pelo nome do quadro: <b>Faculdade</b> (Atividade da matéria, Prova, Trabalho em grupo, Leitura), <b>Pessoal</b> (Compra, Conta a pagar, Tarefa de casa, Meta pessoal) e <b>Trabalho</b> (Chamado, Formatação de máquina, Instalação de software, Preventivo de sala). Depois é só editar do seu jeito."]));
   more("salvar", grid(["💾 Cópia .json automática (menu ⋯)", "No menu <b>⋯</b> do topo, escolha de quanto em quanto tempo o app baixa sozinho uma cópia <b>.json</b> dos seus dados: a cada 10 min, 30 min, 1 hora, 3 horas, 1 vez por dia, <b>só quando o GitHub der erro</b> ou nunca. Ela só é baixada se houve alteração desde a última cópia. No modo <b>só quando o GitHub der erro</b> (precisa do token do GitHub conectado), o app baixa uma cópia na hora em que a sincronização falhar, no máximo a cada 15 minutos, e avisa. Com o arquivo de dados conectado, a cópia não é necessária. O botão <b>⬇ Baixar uma cópia agora</b> baixa na hora."]));
   more("mover", grid(["⇅ Quadro na vertical (celular e computador)", "<b>No computador</b>, o botão <b>⇅ Vertical</b> fica no começo da faixa de filtros: as colunas ficam empilhadas e os cards de cada coluna aparecem em <b>grade</b>, aproveitando a largura da tela; arraste os cards com o mouse entre as colunas, a setinha ▾ recolhe uma coluna e o nome dela fica preso no topo ao rolar. <b>No celular</b>, o botão <b>⇅ Vertical</b> no começo da faixa de colunas (acima do quadro) empilha as colunas uma embaixo da outra, com os cards na largura toda; <b>⇆ Horizontal</b> volta ao jeito de antes. A escolha fica salva. Na vertical: o nome da coluna fica preso no topo enquanto você rola; a setinha <b>▾</b> recolhe ou abre a coluna; tocar numa coluna da faixa rola até ela; <b>deslize o card para a direita</b> para levá-lo à próxima fase (até o fim = <b>concluir</b>); <b>para a esquerda</b> abre as <b>ações rápidas</b> (prioridade, prazo, fase anterior/próxima, concluir, cronômetro, abrir) e, até o fim, volta para a <b>fase anterior</b>. O fundo mostra o que vai acontecer e muda de cor em cada ponto, como no Foco do dia. Segurar o card e arrastar continua funcionando, e a tela rola sozinha perto das bordas. Tudo tem Desfazer."]));
@@ -5635,7 +5647,7 @@ const GLOSS = [["Alfinete", "Marca um campo para aparecer no cartão do quadro."
 /* ---------- Manual em páginas: uma aba por parte, um capítulo por página (sem rolagem infinita) ---------- */
 const MAN_TABS = [["home", "Início", "🏠"], ["Começando", "Começando", "🚀"], ["O dia a dia", "Dia a dia", "☀️"], ["Visões", "Visões", "🔭"], ["Notebook", "Notebook", "📓"], ["Ajustes", "Ajustes", "⚙️"], ["Dados e segurança", "Dados", "🛡️"], ["Ajuda", "Ajuda", "🛟"], ["Consulta", "A–Z", "🔤"]];
 const MAN_DESC = { "Começando": ["Primeiros passos", "Crie, mova e conclua sua primeira tarefa, conheça cada pedaço da tela e organize vários quadros.", "#3aa0ff"], "O dia a dia": ["O que você usa todo dia", "Colunas, cartões, a gaveta da tarefa, checklist, modelos, rodas rápidas, cronômetro, repetição, busca e atendimento de chamados.", "#f5a524"], "Visões": ["Outros jeitos de ver", "Órbita, Lista, Agenda, Foco do dia, Relatórios, subtarefas e dependências: as mesmas tarefas, vistas de ângulos diferentes.", "#9b7bff"], "Notebook": ["Seu caderno estilo OneNote", "Cadernos, seções e páginas, abas de páginas como no Obsidian, formatação completa, imagens marcadas e o mapa de notas.", "#14b8a6"], "Ajustes": ["Do seu jeito", "Lembretes, aparência e temas, app instalado, bloqueio com senha ou biometria, ícone e configurações.", "#ec4899"], "Dados e segurança": ["Nada se perde", "Onde seus dados ficam, sincronização com o GitHub entre aparelhos, exportação, lixeira e backups automáticos.", "#22c55e"], "Ajuda": ["Quando algo não sai como esperado", "Problemas comuns com solução passo a passo e a lista completa de atalhos e gestos.", "#f97316"], "Consulta": ["Glossário de A a Z", "Todos os termos do sistema explicados em uma linha.", "#64748b"] };
-const MAN_NEW = [["nbabas", "🗂", "Abas de páginas", "Várias páginas abertas, como no Obsidian"], ["rodas", "◎", "Rodas rápidas", "Segure Alt+W e mude um card num gesto"], ["nbescrever", "1.a", "Tipos de lista", "Setas, vistos, A. B. C., 1.1 e 1.a"], ["nbimagens", "🖍", "Marcar imagens", "Setas, texto, desfoque e adesivos"], ["nbligar", "🕸", "Mapa animado", "As notas nascem uma a uma"], ["notebook", "✨", "Criar no Notebook", "Tudo num painel só, com prévia"]];
+const MAN_NEW = [["nbimagens", "📁", "Importar pasta", "Uma pasta vira seção, divisórias e páginas"], ["nbabas", "🗂", "Abas de páginas", "Várias páginas abertas, como no Obsidian"], ["rodas", "◎", "Rodas rápidas", "Segure Alt+W e mude um card num gesto"], ["nbescrever", "1.a", "Tipos de lista", "Setas, vistos, A. B. C., 1.1 e 1.a"], ["nbimagens", "🖍", "Marcar imagens", "Setas, texto, desfoque e adesivos"], ["nbligar", "🕸", "Mapa animado", "As notas nascem uma a uma"], ["notebook", "✨", "Criar no Notebook", "Tudo num painel só, com prévia"]];
 function manData() {
   const ORD = MAN_TABS.map(t => t[0]); const S = MANUAL().map((s, i) => ({ ...s, o: i })).sort((a, b) => (ORD.indexOf(a.grp) - ORD.indexOf(b.grp)) || a.o - b.o);
   S.push({ grp: "Consulta", id: "glossario", icon: "book", t: "Glossário de A a Z", lead: "Todos os termos do sistema, em ordem alfabética. Toque numa letra para ir direto a ela.", html: "", gl: true });
@@ -10685,6 +10697,112 @@ document.addEventListener("drop", e => { document.body.classList.remove("nb-pdfd
 /* limpeza: apaga PDFs que nenhuma página usa mais */
 { const _gc = gcAnexos; gcAnexos = async function () { await _gc(); try { const used = new Set(); (state.notes || []).forEach(n => String(n.body || "").replace(/nbpdf:([\w-]+)/g, (_, i) => used.add("nbpdf_" + i))); (await kvKeys()).filter(k => String(k).startsWith("nbpdf_") && !used.has(k)).forEach(k => kvSet(k, undefined)); } catch {} }; }
 /* comando no Ctrl+K e na roda de criar */
+
+/* ===== Importar uma PASTA inteira para o Notebook: pastas viram seção/divisória/subdivisória (e páginas com subpáginas
+   quando passam de 3 níveis); PDFs, .md, .txt e imagens viram páginas. Ignora instaladores, compactados, certificados e senhas. ===== */
+const IMP_SKIP_EXT = /\.(iso|zip|7z|rar|msu|msi|exe|mkv|mp4|avi|pfx|p12|cer|crt|key|lnk|ini|db|sample|config|xla|xlam|xlsx|xls|csv|one|onetoc2|dll|cab|bin|tmp|log)$/i;
+const IMP_CONV_EXT = /\.(docx?|rtf|pptx?|odt)$/i;
+const IMP_SENS = /(senha|password|passwd|pwd|credencia)/i;
+const IMP_IMG = /\.(png|jpe?g|gif|webp|bmp)$/i;
+function impRel(f) { return (f.webkitRelativePath || f.relPath || f.name).replace(/\\/g, "/"); }
+function impPlan(files) {
+  const all = [...files].map(f => ({ f, rel: impRel(f) })); const root = (all[0] && all[0].rel.split("/")[0]) || "Pasta";
+  const plan = { root, items: [], skipped: [], sens: [] }, mdBases = new Set(all.filter(x => /\.md$/i.test(x.rel)).map(x => x.rel.replace(/\.md$/i, "").toLowerCase()));
+  all.forEach(x => { const r = x.rel, name = r.split("/").pop(), parts = r.split("/");
+    if (parts.some(p => p.startsWith(".") || p === "__MACOSX") || name.startsWith("~$") || /^thumbs\.db$/i.test(name)) return;
+    if (IMP_SKIP_EXT.test(name)) return plan.skipped.push(r);
+    if (IMP_SENS.test(name)) return plan.sens.push(r);
+    if (IMP_CONV_EXT.test(name)) { if (!mdBases.has(r.replace(/\.[^.]+$/, "").toLowerCase())) plan.skipped.push(r); return; }
+    let kind = /\.pdf$/i.test(name) ? "pdf" : /\.(md|markdown)$/i.test(name) ? "md" : /\.(txt|text)$/i.test(name) ? "txt" : /\.(ps1|bat|cmd|sh|vbs|reg|py|sql)$/i.test(name) ? "code" : IMP_IMG.test(name) ? "img" : "";
+    if (!kind) return plan.skipped.push(r);
+    plan.items.push({ ...x, kind, dir: parts.slice(1, -1), name });
+  });
+  return plan;
+}
+function impStats(p) { const c = k => p.items.filter(x => x.kind === k).length; return { pdf: c("pdf"), md: c("md"), txt: c("txt") + c("code"), img: c("img") }; }
+/* janela: escolher o caderno e ver o resumo */
+function impDialog(files) {
+  const p = impPlan(files); if (!p.items.length) return toast("Nada para importar nesta pasta (PDF, .md, .txt ou imagens)");
+  const s = impStats(p), books = state.notebooks, def = (books.find(b => /trabalho|jbs/i.test(b.name)) || nbBook(NB.nb) || books[0] || {}).id;
+  $("#impd") && $("#impd").remove(); const ov = document.createElement("div"); ov.id = "impd"; ov.className = "tpk"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Importar pasta");
+  ov.innerHTML = `<div class="tpk-win imp-win"><header><div><b>📁 Importar a pasta “${esc(p.root)}”</b><small>As pastas viram seção, divisórias e subdivisórias; os arquivos viram páginas.</small></div><button type="button" class="tpk-x" data-k="x" aria-label="Fechar">✕</button></header>
+    <div class="imp-b"><label class="imp-r">Caderno<select class="inp" id="imp_nb">${books.map(b => `<option value="${b.id}" ${b.id === def ? "selected" : ""}>${b.icon || "📓"} ${esc(b.name)}</option>`).join("")}</select></label>
+    <label class="imp-r">Nome da seção<input class="inp" id="imp_name" value="${esc(p.root)}"></label>
+    <div class="imp-st"><span>📕 <b>${s.pdf}</b> PDFs</span><span>📝 <b>${s.md}</b> documentos .md</span><span>🧾 <b>${s.txt}</b> textos e scripts</span><span>🖼️ <b>${s.img}</b> imagens</span></div>
+    <details class="imp-sk"><summary>Não vão entrar: ${p.skipped.length} arquivo(s) de outros tipos${p.sens.length ? ` e ${p.sens.length} com senha` : ""}</summary><p class="meta">Instaladores (.iso, .msu, .exe), compactados, vídeos, planilhas, certificados (.pfx) e arquivos do OneNote não viram páginas. Arquivos com <b>senha</b> no nome também ficam de fora, porque o Notebook sincroniza com o GitHub.</p><ul>${p.sens.map(x => `<li>🔒 ${esc(x)}</li>`).join("")}${p.skipped.slice(0, 80).map(x => `<li>${esc(x)}</li>`).join("")}${p.skipped.length > 80 ? `<li>… e mais ${p.skipped.length - 80}</li>` : ""}</ul></details>
+    <p class="meta">Se a seção já existir, as páginas que já foram importadas antes são puladas. Os PDFs e imagens ficam guardados neste navegador.</p></div>
+    <footer><span class="spacer"></span><button type="button" class="btn" data-k="x">Cancelar</button><button type="button" class="btn main" data-k="go">Importar ${p.items.length} arquivos</button></footer></div>`;
+  document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add("in"));
+  const close = () => { ov.classList.remove("in"); setTimeout(() => ov.remove(), 200); };
+  ov.addEventListener("click", e => { if (e.target === ov) return close(); const b = e.target.closest("[data-k]"); if (!b) return; if (b.dataset.k === "x") return close(); if (b.dataset.k === "go") { const nb = $("#imp_nb").value, nm = $("#imp_name").value.trim() || p.root; close(); impRun(p, nb, nm); } });
+}
+/* progresso */
+function impProg(t, pct, sub) { let o = $("#impp"); if (!o) { o = document.createElement("div"); o.id = "impp"; o.className = "impp"; o.innerHTML = `<div class="impp-w"><div class="impp-h"><span class="impp-i">📁</span><b class="impp-t"></b><span class="impp-p">0%</span></div><div class="impp-bar"><i></i></div><small class="impp-s"></small><button type="button" class="btn sm impp-c">Parar</button></div>`; document.body.appendChild(o); $(".impp-c", o).onclick = () => { IMP.stop = true; }; requestAnimationFrame(() => o.classList.add("in")); }
+  $(".impp-t", o).textContent = t; $(".impp-p", o).textContent = Math.floor(pct) + "%"; $(".impp-bar i", o).style.width = pct + "%"; $(".impp-s", o).textContent = sub || ""; }
+function impProgEnd() { const o = $("#impp"); if (o) { o.classList.remove("in"); setTimeout(() => o.remove(), 300); } }
+const IMP = { stop: false };
+async function impDataImgs(md) {
+  const re = /!\[([^\]\n]*)\]\((data:image\/[a-z+]+;base64,[A-Za-z0-9+/=]+)\)/g, out = []; let last = 0, m;
+  while ((m = re.exec(md))) { out.push(md.slice(last, m.index)); last = re.lastIndex; try { const b = await (await fetch(m[2])).blob(), id = uid(); await kvSet("nbimg_" + id, b); out.push(`![${m[1] || "imagem"}](nbimg:${id})`); } catch { } }
+  out.push(md.slice(last)); return out.join("");
+}
+async function impRun(p, nbId, secName) {
+  IMP.stop = false; const t0 = Date.now(), nb = nbBook(nbId); if (!nb) return;
+  const sort = (a, b) => a.localeCompare(b, "pt-BR", { numeric: true, sensitivity: "base" });
+  let root = state.nsec.find(s => s.nb === nbId && !s.parent && norm(s.name) === norm(secName));
+  if (!root) { root = { name: secName, hue: 25, id: "ns_" + uid(), nb: nbId, parent: "" }; state.nsec.push(root); }
+  const secOf = new Map([["", root]]), have = new Set(state.notes.filter(n => n.src).map(n => n.src));
+  const getSec = (dir, d) => { const key = dir.slice(0, d).join("/"); if (secOf.has(key)) return secOf.get(key); const par = getSec(dir, d - 1), nm = dir[d - 1];
+    let s = state.nsec.find(x => x.nb === nbId && x.parent === par.id && norm(x.name) === norm(nm)); if (!s) { s = { name: nm, hue: HUES[(state.nsec.length * 3) % HUES.length], id: "ns_" + uid(), nb: nbId, parent: par.id }; state.nsec.push(s); } secOf.set(key, s); return s; };
+  /* agrupar: até 2 níveis de pasta abaixo da seção viram divisória/subdivisória; o resto vira página “pasta” com subpáginas */
+  const groups = new Map(); p.items.sort((a, b) => sort(a.rel, b.rel)).forEach(it => { const sd = it.dir.slice(0, 2), rest = it.dir.slice(2), key = sd.join("/"); if (!groups.has(key)) groups.set(key, { sd, list: [] }); groups.get(key).list.push({ ...it, rest }); });
+  let done = 0, made = 0, skippedDup = 0; const total = p.items.length;
+  for (const [, g] of [...groups].sort((a, b) => sort(a[0], b[0]))) {
+    const sec = getSec(g.sd, g.sd.length); let ord = Math.max(0, ...state.notes.filter(n => n.nb === nbId && n.sec === sec.id).map(n => n.ord || 0)) + 1;
+    const folderPages = new Map();
+    const pageFor = (rest, lvl) => { const k = rest.slice(0, lvl + 1).join("/"); if (folderPages.has(k)) return folderPages.get(k); if (lvl > 0) pageFor(rest, lvl - 1);
+      const src = p.root + "/" + [...g.sd, ...rest.slice(0, lvl + 1)].join("/") + "/"; let n = state.notes.find(x => x.src === src);
+      if (!n) { n = { id: "nt_" + uid(), title: rest[lvl], body: `> [!note] Pasta\n> Os arquivos desta pasta estão nas subpáginas abaixo.`, nb: nbId, sec: sec.id, tags: [], icon: "📁", cover: null, fav: false, pin: false, created: Date.now(), updated: Date.now(), lvl: Math.min(2, lvl), ord: ord++, src }; state.notes.push(n); made++; }
+      folderPages.set(k, n); return n; };
+    g.list.sort((a, b) => (a.rest.length > 0) - (b.rest.length > 0) || sort(a.rel, b.rel));
+    const imgs = new Map();
+    for (const it of g.list) {
+      if (IMP.stop) break; done++; impProg(`Importando “${p.root}”`, done / total * 100, it.rel);
+      const src = it.rel; if (have.has(src)) { skippedDup++; continue; }
+      const lvl = it.rest.length ? Math.min(2, it.rest.length) : 0; if (it.rest.length) pageFor(it.rest, Math.min(1, it.rest.length - 1));
+      if (it.kind === "img") { const k = it.rest.join("/"); if (!imgs.has(k)) imgs.set(k, { lvl, rest: it.rest, list: [] }); imgs.get(k).list.push(it); continue; }
+      const base = it.name.replace(/\.[^.]+$/, ""); let body = "", icon = "📄";
+      try {
+        if (it.kind === "pdf") { const r = await nbPdfStore(it.f); if (!r) continue; try { const d = nbPdfDocs.get(r.id); nbPdfDocs.delete(r.id); d && d.destroy && d.destroy(); } catch { } r.text = (r.text || "").slice(0, 3000); body = nbPdfBody(r); icon = "📕"; }
+        else if (it.kind === "md") { body = await impDataImgs(await it.f.text()); icon = "📝"; }
+        else if (it.kind === "txt") { body = (await it.f.text()).replace(/\r\n/g, "\n").trim(); icon = "🧾"; }
+        else if (it.kind === "code") { const lang = { ps1: "powershell", bat: "bat", cmd: "bat", sh: "bash", py: "python", sql: "sql", vbs: "vb", reg: "ini" }[it.name.split(".").pop().toLowerCase()] || ""; body = "```" + lang + "\n" + (await it.f.text()).replace(/\r\n/g, "\n").trim() + "\n```"; icon = "⚙️"; }
+      } catch { continue; }
+      state.notes.push({ id: "nt_" + uid(), title: base, body: body || "_(arquivo vazio)_", nb: nbId, sec: sec.id, tags: [], icon, cover: null, fav: false, pin: false, created: Date.now(), updated: Date.now(), lvl, ord: ord++, src }); made++; have.add(src);
+      if (made % 15 === 0) { save(); await new Promise(r => setTimeout(r, 0)); }
+    }
+    for (const [k, gi] of imgs) { const src = p.root + "/" + [...g.sd, ...gi.rest].join("/") + "/#imagens"; if (have.has(src)) continue; const refs = [];
+      for (const it of gi.list) { try { const id = uid(); await kvSet("nbimg_" + id, it.f); refs.push(`![${it.name.replace(/[[\]]/g, "")}](nbimg:${id} "${it.name.replace(/"/g, "")}")`); } catch { } }
+      if (refs.length) { state.notes.push({ id: "nt_" + uid(), title: "Imagens" + (gi.rest.length ? " · " + gi.rest[gi.rest.length - 1] : ""), body: refs.join("\n\n"), nb: nbId, sec: sec.id, tags: [], icon: "🖼️", cover: null, fav: false, pin: false, created: Date.now(), updated: Date.now(), lvl: gi.lvl, ord: ord++, src }); made++; } }
+    if (IMP.stop) break;
+  }
+  save(); impProgEnd(); NB.nb = nbId; NB.sec = root.id; NB.sel = null; NB.pane = "list"; if (ui.view !== "notas") location.hash = "notas"; else render();
+  const secs = state.nsec.filter(s => { let x = s; while (x) { if (x.id === root.id) return true; x = nbSecById(x.parent); } return false; }).length;
+  toast(`📁 ${IMP.stop ? "Importação parada" : "Pronto"}: ${made} páginas em ${secs} seções/divisórias${skippedDup ? ` · ${skippedDup} já existiam` : ""} · ${Math.round((Date.now() - t0) / 1000)}s`);
+}
+function impPick() { const i = document.createElement("input"); i.type = "file"; i.webkitdirectory = true; i.multiple = true; i.onchange = () => { if (i.files.length) impDialog(i.files); }; i.click(); }
+acts.nbFolderImport = () => impPick();
+/* botão ao lado do 📕 e arrastar uma pasta para o Notebook */
+{ const _l = nbListHtml; nbListHtml = function (...a) { return _l(...a).replace(/(<button class="btn sm nb-pdfbtn"[^>]*>📕<\/button>)/, `$1<button class="btn sm nb-pdfbtn" data-act="nbFolderImport" aria-label="Importar uma pasta inteira" title="Importar uma pasta inteira (pastas viram seções; PDFs, .md, .txt e imagens viram páginas)">📁</button>`); }; }
+async function impWalk(entry, path, out) {
+  if (entry.isFile) { const f = await new Promise((res, rej) => entry.file(res, rej)); f.relPath = path + f.name; out.push(f); }
+  else if (entry.isDirectory) { const rd = entry.createReader(); let batch; do { batch = await new Promise((res, rej) => rd.readEntries(res, rej)); for (const e of batch) await impWalk(e, path + entry.name + "/", out); } while (batch.length); }
+}
+document.addEventListener("drop", async e => {
+  if (ui.view !== "notas" || !e.dataTransfer || !e.target.closest(".nb")) return; const its = [...(e.dataTransfer.items || [])].map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if (!its.some(x => x.isDirectory)) return; e.preventDefault(); e.stopImmediatePropagation(); document.body.classList.remove("nb-pdfdrop");
+  const out = []; for (const en of its) await impWalk(en, "", out); if (out.length) impDialog(out);
+}, true);
 
 /* ================= início ================= */
 function route() { const h = location.hash.slice(1), prev = ui.view; ui.view = VIEWS.some(v => v[0] === h) ? h : "quadro"; if (route.done && prev !== ui.view) { renderChrome(); transit("flip", render); } else { if (!route.done) ui.enter = true; render(); } route.done = true; }

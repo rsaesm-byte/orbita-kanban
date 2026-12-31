@@ -521,3 +521,14 @@ body.nb-pdfdrop .nb::after { content: "📕 Solte o PDF para virar uma página (
 .nbpdfv-p { position: relative; } .nbpdfv-p canvas { display: block; background: #fff; box-shadow: 0 8px 26px rgb(0 0 0 / .45); border-radius: 3px; }
 .nbpdfv-p i { position: absolute; right: -2px; bottom: -18px; font: 600 11px var(--mono); font-style: normal; opacity: .5; }
 .nbpdfv-pg { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 5px 14px; border-radius: 999px; background: rgb(0 0 0 / .6); font: 600 12px var(--mono); }
+/* importar pasta */
+.imp-win { width: min(620px, 100%); } .imp-b { padding: 4px 20px 14px; display: grid; gap: 12px; overflow: auto; }
+.imp-r { display: grid; gap: 4px; font-size: 12px; color: var(--ink3); font-weight: 600; }
+.imp-st { display: flex; flex-wrap: wrap; gap: 8px; } .imp-st span { padding: 8px 12px; border-radius: 12px; background: var(--surface2, rgb(127 127 127 / .08)); border: 1px solid var(--line); font-size: 13px; }
+.imp-sk summary { cursor: pointer; font-size: 13px; color: var(--ink2); } .imp-sk ul { max-height: 180px; overflow: auto; font-size: 11px; color: var(--ink3); margin: 6px 0 0; padding-left: 18px; }
+.impp { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: rgb(0 0 0 / .35); backdrop-filter: blur(3px); opacity: 0; transition: opacity .25s; } .impp.in { opacity: 1; }
+.impp-w { width: min(440px, 92vw); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; display: grid; gap: 10px; box-shadow: 0 30px 80px -20px rgb(0 0 0 / .5); }
+.impp-h { display: flex; align-items: center; gap: 10px; } .impp-h b { flex: 1; font: 700 15px var(--display); } .impp-i { font-size: 22px; animation: imppB 1.2s ease-in-out infinite; } .impp-p { font: 700 20px var(--display); font-variant-numeric: tabular-nums; }
+.impp-bar { height: 8px; border-radius: 9px; background: var(--line); overflow: hidden; } .impp-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, oklch(.7 .15 250), oklch(.72 .16 160)); transition: width .25s; }
+.impp-s { color: var(--ink3); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .impp-c { justify-self: end; }
+@keyframes imppB { 50% { transform: translateY(-3px) rotate(-6deg); } }
