@@ -3158,6 +3158,31 @@ ol.nbl-h ol, ol.nbl-ha ol { padding-left: 2.6em; }
 .tpx-t.on { background: oklch(0.65 0.13 var(--th)); color: #fff; border-color: transparent; }
 .tpx-nt { width: 160px; font-size: 12px; padding: 4px 8px; }
 @media (max-width: 720px) { .tpx-row { grid-template-columns: 1fr; gap: 4px; } }
+/* ===== PDF no Notebook ===== */
+.nb-pdf { display: block; margin: 10px 0; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); overflow: hidden; box-shadow: 0 6px 18px -12px rgb(0 0 0 / .35); max-width: 680px; user-select: none; }
+.nb-pdf-h { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: linear-gradient(90deg, color-mix(in oklab, #e5484d 12%, var(--surface)), var(--surface)); border-bottom: 1px solid var(--line); }
+.nb-pdf-i { font-size: 20px; } .nb-pdf-h b { font-size: 13.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; } .nb-pdf-n { font-size: 11px; color: var(--ink3); white-space: nowrap; }
+.nb-pdf-b { margin-left: auto; display: flex; gap: 4px; flex: none; }
+.nb-pdf-b button { border: 1px solid var(--line); background: var(--surface); color: var(--ink2); border-radius: 8px; padding: 3px 9px; font: 600 12px inherit; cursor: pointer; } .nb-pdf-b button:hover { border-color: var(--accent); color: var(--accent); }
+.nb-pdf-pv { display: grid; justify-items: center; gap: 8px; padding: 12px; background: color-mix(in oklab, var(--ink) 4%, transparent); }
+.nb-pdf-pv:empty { display: none; }
+.nb-pdf-c { display: block; max-width: 100%; height: auto !important; background: #fff; border-radius: 4px; box-shadow: 0 4px 14px rgb(0 0 0 / .18); cursor: zoom-in; animation: nbPdfIn .4s ease both; }
+@keyframes nbPdfIn { from { opacity: 0; transform: translateY(8px); } }
+.nb-pdf-more { border: 0; background: none; color: var(--accent); font: 700 12px inherit; cursor: pointer; }
+.nb-pdf-obj { width: 100%; height: 520px; border: 0; }
+.nb-pdf.miss .nb-pdf-h { background: color-mix(in oklab, #f5a524 12%, var(--surface)); } .nb-pdf.miss .nb-pdf-b button:not([data-act="nbPdfDl"]) { display: none; }
+.nb-pdfbtn { width: 30px; padding: 0; margin-left: 4px; }
+body.nb-pdfdrop .nb::after { content: "📕 Solte o PDF para virar uma página (ou dentro do texto para pôr nesta página)"; position: fixed; inset: 14px; z-index: 50; display: grid; place-items: center; border: 3px dashed var(--accent); border-radius: 20px; background: color-mix(in oklab, var(--accent) 10%, transparent); color: var(--accent); font: 700 16px var(--display); pointer-events: none; }
+/* leitor */
+.nbpdfv { position: fixed; inset: 0; z-index: 3800; display: flex; flex-direction: column; background: #14161e; color: #eef; opacity: 0; transition: opacity .2s; }
+.nbpdfv.in { opacity: 1; } .nbpdfv.out { opacity: 0; }
+.nbpdfv header { display: flex; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid rgb(255 255 255 / .1); } .nbpdfv header b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .nbpdfv header small { opacity: .6; font-size: 12px; white-space: nowrap; }
+.nbpdfv header button { min-width: 34px; height: 32px; border: 1px solid rgb(255 255 255 / .2); background: rgb(255 255 255 / .06); color: #fff; border-radius: 9px; cursor: pointer; font-size: 14px; } .nbpdfv header button:hover { background: rgb(255 255 255 / .15); }
+.nbpdfv-z { font: 600 12px var(--mono); min-width: 42px; text-align: center; }
+.nbpdfv-b { flex: 1; overflow: auto; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 18px 12px 40px; }
+.nbpdfv-p { position: relative; } .nbpdfv-p canvas { display: block; background: #fff; box-shadow: 0 8px 26px rgb(0 0 0 / .45); border-radius: 3px; }
+.nbpdfv-p i { position: absolute; right: -2px; bottom: -18px; font: 600 11px var(--mono); font-style: normal; opacity: .5; }
+.nbpdfv-pg { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); padding: 5px 14px; border-radius: 999px; background: rgb(0 0 0 / .6); font: 600 12px var(--mono); }
 
 </style>
 <style id="skin-live"></style><template id="skin-css"><style data-sk="oceano">html:root[data-skin="oceano"][data-theme] { --bg: #0b0f17; --bg2: #0f1520; --surface: #151c2a; --surface2: #1b2434; --ink: #e8edf6; --ink2: #a7b3c6; --ink3: #74829a; --line: #26324a; --edge: #05070c;
@@ -3949,7 +3974,7 @@ try { notified = JSON.parse(localStorage.getItem(LSN)) || {}; } catch {}
 const ui = { board: (() => { try { return localStorage.getItem(LSB); } catch { return null; } })(), view: "quadro", drawer: null, overlay: null, flipped: new Set(), f: { pri: new Set(), tags: new Set(), due: "" }, sort: { k: "due", dir: 1 }, period: 14, pal: { q: "", i: 0, items: [] }, undo: null, refocus: null, sync: "local", armed: null };
 
 /* ---------- salvamento automático em 3 camadas (+ nuvem quando aberto pelo Claude) ---------- */
-const APP_BUILD = "20261231.0658";   /* trocado por release.py a cada publicação */
+const APP_BUILD = "20261231.0845";   /* trocado por release.py a cada publicação */
 const EMBED = (() => { try { return window.self !== window.top; } catch { return true; } })();
 const SAVE_CFG = { appId: "orbita-kanban", lsKey: "orbita_kanban_dados_v1", dbName: "orbita_kanban_db", arquivoSugerido: "orbita-kanban-dados.json",
   listas: ["boards", "tasks", "columns", "tags", "fields", "templates", "trash", "replies", "notes", "notebooks", "nsec"], debounceMs: 1500, conferirArquivoMs: 20000,
@@ -5590,6 +5615,7 @@ const MANUAL = () => {
     "");
   const more = (id, html) => { const x = S.find(s => s.id === id); if (x) x.html += html; };
   more("colunas", grid(["🗺️ Visão geral e minimapa", "Acima do quadro horizontal: quantas tarefas estão <b>abertas</b>, <b>atrasadas</b>, <b>para hoje</b> e <b>concluídas hoje</b>, um <b>minimapa</b> com uma faixa por coluna (largura = quantidade de tarefas, pontinho vermelho = tem atrasada) e o anel com o <b>% concluído</b> do quadro. O retângulo no minimapa mostra a parte do quadro que está na tela; toque numa coluna do minimapa para ir até ela."], ["📊 Termômetro da coluna", "Embaixo do nome de cada coluna, uma barrinha mostra a proporção de tarefas <b>atrasadas</b> (vermelho), <b>para hoje</b> (amarelo) e o resto (na cor da coluna). Se a coluna tem limite (WIP), um tracinho marca o limite e fica vermelho quando passa. Os avisos ⚠ atrasadas e 📅 hoje aparecem logo abaixo."], ["🧽 Apagar coluna", "No menu ⋯ da coluna, <b>Apagar coluna</b> pede um segundo clique para confirmar. Aí um <b>apagador de lousa</b> passa por cima da coluna em zigue-zague, soltando pó de giz, ela vai sumindo de cima para baixo e o espaço se fecha. As tarefas dela vão para a primeira coluna e o aviso tem <b>Desfazer</b>."], ["▾ Recolher coluna", "A setinha <b>▾</b> no começo do nome recolhe a coluna numa <b>faixa estreita</b> com o nome em pé, a quantidade e as atrasadas. Toque na faixa (ou no minimapa) para abrir de novo. No computador, o nome da coluna fica preso no topo ao rolar e a <b>roda do mouse no fundo do quadro</b> rola para os lados."]));
+  more("nbimagens", grid(["📕 PDFs no Notebook", "Toque no botão <b>📕</b> ao lado de “＋ Criar” (ou arraste PDFs do computador para o Notebook): cada PDF vira uma <b>página</b> com o nome do arquivo. Para pôr um PDF <b>dentro da página aberta</b>, use <b>📕 PDF</b> na aba Inserir da faixa (ou solte o arquivo em cima do texto). A página mostra a <b>primeira folha</b> do PDF, o número de páginas e os botões <b>⛶ Ler</b> (leitor na tela toda, com zoom e contador de páginas), <b>↗</b> (abre no leitor do navegador) e <b>⬇</b> (baixa). O texto do PDF entra numa caixa recolhida “Texto do PDF”, para a <b>busca</b> achar o conteúdo. Como as imagens, o arquivo fica guardado <b>neste navegador</b> (não vai para o GitHub), até 60 MB por PDF; em outro aparelho a página aparece, mas o PDF precisa ser adicionado lá também."]));
   more("modelos", step(`Toque em <b>Nova tarefa</b> (ou aperte N): abre a janela <b>✨ Novo card</b> com os modelos do quadro aberto.`, `Escolha um modelo (clique ou números 1–9). O card nasce com as <b>tags</b>, os <b>campos</b>, o <b>checklist</b>, o <b>status</b>, a <b>prioridade</b> e o <b>prazo</b> do modelo, e o título já fica selecionado para você digitar.`, `Quer só o título? Escolha <b>Em branco</b>. Para não ser perguntado, desmarque <b>Perguntar sempre ao criar</b>.`) + grid(["✨ Modelos por quadro", "Cada modelo (antes “tipo de serviço”) pode aparecer só em alguns quadros: em <b>⚙ Gerenciar modelos</b> (ou Configurações → Modelos de card), na parte <b>⚡ Ao criar um card com este modelo</b>, marque os quadros, escolha o ícone, as tags (toque para ligar/desligar ou crie uma nova), o status, a prioridade e o prazo. Nenhum quadro marcado = aparece em todos. Assim Faculdade, Pessoal e Trabalho têm cada um os seus modelos."], ["Modelos sugeridos", "Num quadro sem modelos próprios, a janela de Novo card oferece <b>✨ Criar modelos sugeridos</b>, pensados pelo nome do quadro: <b>Faculdade</b> (Atividade da matéria, Prova, Trabalho em grupo, Leitura), <b>Pessoal</b> (Compra, Conta a pagar, Tarefa de casa, Meta pessoal) e <b>Trabalho</b> (Chamado, Formatação de máquina, Instalação de software, Preventivo de sala). Depois é só editar do seu jeito."]));
   more("salvar", grid(["💾 Cópia .json automática (menu ⋯)", "No menu <b>⋯</b> do topo, escolha de quanto em quanto tempo o app baixa sozinho uma cópia <b>.json</b> dos seus dados: a cada 10 min, 30 min, 1 hora, 3 horas, 1 vez por dia, <b>só quando o GitHub der erro</b> ou nunca. Ela só é baixada se houve alteração desde a última cópia. No modo <b>só quando o GitHub der erro</b> (precisa do token do GitHub conectado), o app baixa uma cópia na hora em que a sincronização falhar, no máximo a cada 15 minutos, e avisa. Com o arquivo de dados conectado, a cópia não é necessária. O botão <b>⬇ Baixar uma cópia agora</b> baixa na hora."]));
   more("mover", grid(["⇅ Quadro na vertical (celular e computador)", "<b>No computador</b>, o botão <b>⇅ Vertical</b> fica no começo da faixa de filtros: as colunas ficam empilhadas e os cards de cada coluna aparecem em <b>grade</b>, aproveitando a largura da tela; arraste os cards com o mouse entre as colunas, a setinha ▾ recolhe uma coluna e o nome dela fica preso no topo ao rolar. <b>No celular</b>, o botão <b>⇅ Vertical</b> no começo da faixa de colunas (acima do quadro) empilha as colunas uma embaixo da outra, com os cards na largura toda; <b>⇆ Horizontal</b> volta ao jeito de antes. A escolha fica salva. Na vertical: o nome da coluna fica preso no topo enquanto você rola; a setinha <b>▾</b> recolhe ou abre a coluna; tocar numa coluna da faixa rola até ela; <b>deslize o card para a direita</b> para levá-lo à próxima fase (até o fim = <b>concluir</b>); <b>para a esquerda</b> abre as <b>ações rápidas</b> (prioridade, prazo, fase anterior/próxima, concluir, cronômetro, abrir) e, até o fim, volta para a <b>fase anterior</b>. O fundo mostra o que vai acontecer e muda de cor em cada ponto, como no Foco do dia. Segurar o card e arrastar continua funcionando, e a tela rola sozinha perto das bordas. Tudo tem Desfazer."]));
@@ -5928,7 +5954,7 @@ function nbTaskFind(name) { const k = norm(String(name).trim().replace(/^#/, "")
 const nbBack = n => { const k = norm(nbTitle(n)); return nbLive().filter(m => m.id !== n.id && nbLinkNames(m).some(x => norm(x) === k)); };
 function nbUnlinked(n) { if (!(n.title || "").trim() || n.title.trim().length < 3) return []; const k = norm(n.title.trim()); return nbLive().filter(m => m.id !== n.id && norm(m.body).includes(k) && !nbLinkNames(m).some(x => norm(x) === k)).slice(0, 5); }
 function nbPurge() { const lim = Date.now() - 30 * 864e5, old = state.notes.filter(n => n.trashed && n.trashed < lim); if (!old.length) return; tomb(...old.map(n => n.id)); state.notes = state.notes.filter(n => !old.includes(n)); save(); }
-function nbSnip(n) { const l = String(n.body).replace(/```[\s\S]*?```/g, "").split("\n").map(x => x.replace(/^[#>\-*+\s\d.]+(\[[ xX]\])?/, "").replace(/\[\/?(?:cor|fundo)(?:=[a-zà-ú]+)?\]/gi, "").replace(/[*_`~=]|\[\[|\]\]|\{\{.*?\}\}/g, "").trim()).filter(Boolean); return (l[0] || "Nota vazia").slice(0, 110); }
+function nbSnip(n) { const l = String(n.body).replace(/!\[([^\]\n]*)\]\(nbpdf:[\w-]+\)/g, "📕 $1").replace(/^> \[!info\]- Texto do PDF[\s\S]*$/m, "").replace(/```[\s\S]*?```/g, "").split("\n").map(x => x.replace(/^[#>\-*+\s\d.]+(\[[ xX]\])?/, "").replace(/\[\/?(?:cor|fundo)(?:=[a-zà-ú]+)?\]/gi, "").replace(/[*_`~=]|\[\[|\]\]|\{\{.*?\}\}/g, "").trim()).filter(Boolean); return (l[0] || "Nota vazia").slice(0, 110); }
 const nbWhen = ts => { const d = new Date(ts), n = new Date(); return dkey(d) === dkey(n) ? pad2(d.getHours()) + ":" + pad2(d.getMinutes()) : pad2(d.getDate()) + "/" + pad2(d.getMonth() + 1) + (d.getFullYear() !== n.getFullYear() ? "/" + String(d.getFullYear()).slice(2) : ""); };
 const nbDateLong = key => { const s = new Date(key + "T12:00").toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", year: "numeric" }); return s.charAt(0).toUpperCase() + s.slice(1); };
 const nbFill = s => s.replace(/\{\{data\}\}/g, new Date().toLocaleDateString("pt-BR")).replace(/\{\{hora\}\}/g, new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" }));
@@ -6082,6 +6108,7 @@ function nbHtmlMd(root) {
     if (cl.contains("nb-wl")) { const tx = n.textContent.replace(/\s+/g, " ").trim(), tg = (n.dataset.wl || tx).trim(); return tx ? "[[" + (norm(tg) === norm(tx) ? tx : tg + "|" + tx) + "]]" : ""; }
     if (t === "IMG") { const al = (n.getAttribute("alt") || "").replace(/[[\]\n]/g, ""), id = n.dataset.nbimg, s = n.getAttribute("src") || ""; return id ? `![${al || "imagem"}](nbimg:${id})` : /^https?:\/\//.test(s) ? `![${al}](${s.replace(/[()\s]/g, encodeURIComponent)})` : ""; }
     if (t === "KBD") { const s = n.textContent.replace(/\[\/?tecla\]/g, "").replace(/\s*\n\s*/g, " "); return s.trim() ? "[tecla]" + s + "[/tecla]" : s; }
+    if (cl.contains("nb-pdf") && n.dataset.pdf) return `![${String(n.dataset.name || "documento.pdf").replace(/[[\]\n]/g, "")}](nbpdf:${n.dataset.pdf})`;
     if (cl.contains("nb-fig") || (t === "IMG" && n.dataset.nbimg)) return nbImgMd(n);
     if (t === "CODE" || t === "SAMP") { const s = n.textContent.replace(/`/g, "'").replace(/\s*\n\s*/g, " "); return s.trim() ? "`" + s + "`" : s; }
     if (t === "A") { const h = n.getAttribute("href") || "", s = K(); return /^(https?:|mailto:)/i.test(h) && s.trim() ? "[" + s.replace(/[[\]]/g, "").trim() + "](" + h.replace(/[()\s]/g, encodeURIComponent) + ")" : s; }
@@ -10562,6 +10589,102 @@ function tpSuggest(b) {
   S.forEach(([icon, name, tags, items, pri, due]) => state.templates.push(Object.assign({ id: uid(), name, items, icon, tags: tags.map(mkTag), priority: String(pri), dueDays: String(due), boards: [b.id] }, work ? {} : { fields: [] })));
   save(); return S.length;
 }
+
+/* ===== PDFs no Notebook: importar um PDF como página (ou inserir dentro de uma página) ===== */
+/* O arquivo fica guardado neste navegador (IndexedDB, chave nbpdf_ID); a nota guarda só ![nome.pdf](nbpdf:ID) */
+const PDFJS_V = "4.4.168", PDFJS_URL = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_V}/pdf.min.mjs`, PDFJS_WK = `https://cdnjs.cloudflare.com/ajax/libs/pdf.js/${PDFJS_V}/pdf.worker.min.mjs`;
+let PDFJS = null; const nbPdfUrls = new Map(), nbPdfDocs = new Map();
+const pdfTimeout = (p, ms) => Promise.race([p, new Promise((_, r) => setTimeout(() => r(new Error("tempo")), ms))]);
+const PDF_MINI = "%PDF-1.1\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj 3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 10 10]>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF";
+let pdfLibP = null;
+function pdfLib() { return pdfLibP || (pdfLibP = (async () => {
+  let m; try { m = await pdfTimeout(import(PDFJS_URL), 15000); } catch { pdfLibP = null; return false; }
+  const ok = async () => { try { const d = await pdfTimeout(m.getDocument({ data: new TextEncoder().encode(PDF_MINI) }).promise, 3500); d.destroy(); return true; } catch { return false; } };
+  /* 1º: worker “blob” que importa o worker do CDN (fora da mesma origem); 2º: worker do CDN direto; 3º: sem worker (mais lento, mas funciona) */
+  try { m.GlobalWorkerOptions.workerPort = new Worker(URL.createObjectURL(new Blob([`import "${PDFJS_WK}";`], { type: "text/javascript" })), { type: "module" }); if (await ok()) return (PDFJS = m); } catch {}
+  try { m.GlobalWorkerOptions.workerPort = null; m.GlobalWorkerOptions.workerSrc = PDFJS_WK; if (await ok()) return (PDFJS = m); } catch {}
+  return (PDFJS = false);
+})()); }
+async function nbPdfBlob(id) { try { return await kvGet("nbpdf_" + id); } catch { return null; } }
+async function nbPdfURL(id) { if (nbPdfUrls.has(id)) return nbPdfUrls.get(id); const b = await nbPdfBlob(id); if (!b) return null; const u = URL.createObjectURL(b); nbPdfUrls.set(id, u); return u; }
+async function nbPdfDoc(id) { if (nbPdfDocs.has(id)) return nbPdfDocs.get(id); const L = await pdfLib(), b = L && await nbPdfBlob(id); if (!b) return null; try { const d = await pdfTimeout(L.getDocument({ data: new Uint8Array(await b.arrayBuffer()) }).promise, 20000); nbPdfDocs.set(id, d); return d; } catch { return null; } }
+async function nbPdfRender(doc, n, canvas, width) { const pg = await doc.getPage(n), v0 = pg.getViewport({ scale: 1 }), dpr = Math.min(2, devicePixelRatio || 1), sc = width / v0.width, vp = pg.getViewport({ scale: sc * dpr }); canvas.width = vp.width; canvas.height = vp.height; canvas.style.width = width + "px"; canvas.style.height = (vp.height / dpr) + "px"; await pg.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise; }
+const nbPdfName = s => String(s || "documento.pdf").replace(/[[\]\n]/g, "").slice(0, 120);
+/* bloco do PDF dentro da página */
+function nbPdfHtml(name, id, ve) { return `<span class="nb-pdf" data-pdf="${id}" data-name="${esc(name)}"${ve ? ' contenteditable="false"' : ""}><span class="nb-pdf-h"><span class="nb-pdf-i">📕</span><b>${esc(name)}</b><small class="nb-pdf-n">carregando…</small><span class="nb-pdf-b"><button type="button" data-act="nbPdfView" data-id="${id}" title="Ler o PDF na tela toda">⛶ Ler</button><button type="button" data-act="nbPdfOpen" data-id="${id}" title="Abrir no leitor do navegador">↗</button><button type="button" data-act="nbPdfDl" data-id="${id}" data-name="${esc(name)}" title="Baixar o arquivo">⬇</button></span></span><span class="nb-pdf-pv"></span></span>`; }
+{ const _inl = nbInline; nbInline = function (raw, ve) {
+  const P = []; raw = String(raw ?? "").replace(/!\[([^\]\n]*)\]\(nbpdf:([\w-]+)\)/g, (_, n, id) => "\u0007" + (P.push({ n, id }) - 1) + "\u0008");
+  return _inl(raw, ve).replace(/\u0007(\d+)\u0008/g, (_, i) => P[+i] ? nbPdfHtml(P[+i].n, P[+i].id, ve) : "");
+}; }
+/* preenche os blocos que aparecem na tela: 1ª página como prévia + nº de páginas */
+async function nbPdfFill(el) {
+  if (el.dataset.hyd) return; el.dataset.hyd = "1"; const id = el.dataset.pdf, n = $(".nb-pdf-n", el), pv = $(".nb-pdf-pv", el);
+  const b = await nbPdfBlob(id); if (!b) { el.classList.add("miss"); n.textContent = "não está neste aparelho (PDFs ficam só no navegador onde foram adicionados)"; return; }
+  const kb = b.size > 1048576 ? (b.size / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b.size / 1024)) + " KB"; n.textContent = kb;
+  const doc = await nbPdfDoc(id);
+  if (!doc) { n.textContent = kb + " · toque em ↗ para abrir"; if (!BV_MQ.matches) { const u = await nbPdfURL(id); pv.innerHTML = `<object data="${u}" type="application/pdf" class="nb-pdf-obj"></object>`; } return; }
+  n.textContent = `${doc.numPages} página${doc.numPages > 1 ? "s" : ""} · ${kb}`;
+  const w = Math.min(640, Math.max(220, (el.clientWidth || 600) - 24)), c = document.createElement("canvas"); c.className = "nb-pdf-c"; c.dataset.act = "nbPdfView"; c.dataset.id = id; pv.appendChild(c);
+  try { await nbPdfRender(doc, 1, c, w); } catch {}
+  if (doc.numPages > 1) pv.insertAdjacentHTML("beforeend", `<button type="button" class="nb-pdf-more" data-act="nbPdfView" data-id="${id}">+ ${doc.numPages - 1} página${doc.numPages > 2 ? "s" : ""} · ler tudo ⛶</button>`);
+}
+new MutationObserver(() => { $$(".nb-pdf:not([data-hyd])").forEach(nbPdfFill); }).observe(document.body, { childList: true, subtree: true });
+/* leitor na tela toda */
+async function nbPdfViewer(id) {
+  const el = $(`.nb-pdf[data-pdf="${id}"]`), name = el ? el.dataset.name : "PDF"; const doc = await nbPdfDoc(id);
+  if (!doc) return acts.nbPdfOpen({ dataset: { id } });
+  $("#nbpdfv") && $("#nbpdfv").remove(); let zoom = 1;
+  const ov = document.createElement("div"); ov.id = "nbpdfv"; ov.className = "nbpdfv"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", "Leitor de PDF");
+  ov.innerHTML = `<header><b>📕 ${esc(name)}</b><small>${doc.numPages} página${doc.numPages > 1 ? "s" : ""}</small><span class="spacer"></span><button type="button" data-z="-">−</button><span class="nbpdfv-z">100%</span><button type="button" data-z="+">＋</button><button type="button" data-act="nbPdfDl" data-id="${id}" data-name="${esc(name)}" title="Baixar">⬇</button><button type="button" data-z="x" aria-label="Fechar">✕</button></header><div class="nbpdfv-b"></div><div class="nbpdfv-pg">1 / ${doc.numPages}</div>`;
+  document.body.appendChild(ov); requestAnimationFrame(() => ov.classList.add("in"));
+  const body = $(".nbpdfv-b", ov), W = () => Math.min(980, body.clientWidth - 24) * zoom;
+  const draw = () => { body.innerHTML = ""; for (let i = 1; i <= doc.numPages; i++) body.insertAdjacentHTML("beforeend", `<div class="nbpdfv-p" data-n="${i}"><canvas></canvas><i>${i}</i></div>`); const io = new IntersectionObserver(es => es.forEach(en => { if (!en.isIntersecting) return; const p = en.target; io.unobserve(p); nbPdfRender(doc, +p.dataset.n, $("canvas", p), W()).catch(() => {}); }), { root: body, rootMargin: "600px" }); $$(".nbpdfv-p", body).forEach(p => { p.style.minHeight = (W() * 1.3) + "px"; io.observe(p); }); };
+  draw();
+  body.addEventListener("scroll", () => { const ps = $$(".nbpdfv-p", body), top = body.getBoundingClientRect().top + 80; let cur = 1; ps.forEach(p => { if (p.getBoundingClientRect().top <= top) cur = +p.dataset.n; }); $(".nbpdfv-pg", ov).textContent = `${cur} / ${doc.numPages}`; }, { passive: true });
+  const close = () => { ov.classList.remove("in"); ov.classList.add("out"); setTimeout(() => ov.remove(), 200); document.removeEventListener("keydown", key, true); };
+  ov.addEventListener("click", e => { const z = e.target.closest("[data-z]"); if (!z) return; if (z.dataset.z === "x") return close(); zoom = Math.max(.5, Math.min(2.5, zoom + (z.dataset.z === "+" ? .25 : -.25))); $(".nbpdfv-z", ov).textContent = Math.round(zoom * 100) + "%"; draw(); });
+  const key = e => { if (e.key === "Escape") { e.stopPropagation(); close(); } }; document.addEventListener("keydown", key, true);
+}
+acts.nbPdfView = el => nbPdfViewer(el.dataset.id);
+acts.nbPdfOpen = async el => { const u = await nbPdfURL(el.dataset.id); if (u) window.open(u, "_blank"); else toast("Este PDF não está neste aparelho"); };
+acts.nbPdfDl = async el => { const b = await nbPdfBlob(el.dataset.id); if (!b) return toast("Este PDF não está neste aparelho"); const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = el.dataset.name || "documento.pdf"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+/* guardar + texto para a busca */
+async function nbPdfStore(file) {
+  const id = uid(); try { await kvSet("nbpdf_" + id, file); } catch { toast("Não foi possível guardar o PDF neste navegador"); return null; }
+  let text = ""; const L = await pdfLib();
+  if (L) try { const d = await pdfTimeout(L.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise, 20000); nbPdfDocs.set(id, d); for (let i = 1; i <= Math.min(d.numPages, 60) && text.length < 150000; i++) { const tc = await (await d.getPage(i)).getTextContent(); const s = tc.items.map(x => x.str + (x.hasEOL ? "\n" : " ")).join("").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim(); if (s) text += (text ? "\n\n" : "") + `Página ${i}: ` + s; } } catch {}
+  return { id, name: nbPdfName(file.name), text };
+}
+function nbPdfBody(r) { const t = r.text ? "\n\n> [!info]- Texto do PDF (para a busca)\n" + r.text.slice(0, 150000).split("\n").map(l => "> " + l.replace(/[<>]/g, "")).join("\n") : ""; return `![${r.name}](nbpdf:${r.id})${t}`; }
+async function nbPdfImport(files, here) {
+  files = [...files].filter(f => f.type === "application/pdf" || /\.pdf$/i.test(f.name)); if (!files.length) return toast("Escolha um arquivo PDF");
+  toast(`📕 Importando ${files.length} PDF${files.length > 1 ? "s" : ""}…`); let last = null;
+  for (const f of files) {
+    if (f.size > 60 * 1048576) { toast(`“${f.name}” é grande demais (máx. 60 MB)`); continue; }
+    const r = await nbPdfStore(f); if (!r) continue;
+    if (here && NB.sel && nbGet(NB.sel)) { const n = nbGet(NB.sel); n.body = (n.body.trimEnd() + "\n\n" + nbPdfBody(r)).trim(); n.updated = Date.now(); last = n.id; continue; }
+    const nb = NB.nb && NB.nb !== "all" && NB.nb !== "trash" && nbBook(NB.nb) ? NB.nb : (state.notebooks[0] || {}).id, sec = NB.sec && nbSecById(NB.sec) ? NB.sec : "";
+    const ord = Math.max(0, ...state.notes.filter(x => x.nb === nb && (x.sec || "") === sec).map(x => x.ord || 0)) + 1;
+    const n = { id: "nt_" + uid(), title: r.name.replace(/\.pdf$/i, ""), body: nbPdfBody(r), nb, sec, tags: [], icon: "📕", cover: null, fav: false, pin: false, created: Date.now(), updated: Date.now(), lvl: 0, ord };
+    state.notes.push(n); last = n.id;
+  }
+  if (!last) return; save(); NB.sel = last; NB.pane = "edit"; if (ui.view !== "notas") location.hash = "notas"; else render();
+  toast(here ? "📕 PDF adicionado na página" : `📕 ${files.length > 1 ? files.length + " PDFs viraram páginas" : "PDF virou uma página"} · o texto dele entra na busca`);
+}
+function nbPdfPick(here) { const i = document.createElement("input"); i.type = "file"; i.accept = "application/pdf,.pdf"; i.multiple = !here; i.onchange = () => nbPdfImport(i.files, here); i.click(); }
+acts.nbPdfImport = () => nbPdfPick(false);
+/* faixa Inserir: botão PDF (põe dentro da página aberta) */
+{ const _rib = nbRibHtml; nbRibHtml = function (...a) { return _rib(...a).replace(/(<button type="button" data-act="nbV" data-v="img"[^>]*>.*?<\/button>)/g, `$1<button type="button" data-act="nbPdfHere" title="Inserir um PDF nesta página">📕 PDF</button>`); }; }
+acts.nbPdfHere = () => nbPdfPick(true);
+/* botão ao lado de “＋ Criar” */
+{ const _l = nbListHtml; if (typeof _l === "function") nbListHtml = function (...a) { return _l(...a).replace(/(data-act="nbRad"[^>]*>[\s\S]*?<\/svg><\/button>)/, `$1<button class="btn sm nb-pdfbtn" data-act="nbPdfImport" aria-label="Importar PDF como página" title="Importar PDF como página (ou arraste o PDF para cá)">📕</button>`); }; }
+/* arrastar PDFs do computador para o Notebook */
+document.addEventListener("dragover", e => { if (ui.view !== "notas" || !e.dataTransfer || ![...(e.dataTransfer.items || [])].some(i => i.kind === "file" && (i.type === "application/pdf" || !i.type))) return; if (!e.target.closest(".nb")) return; e.preventDefault(); document.body.classList.add("nb-pdfdrop"); }, true);
+document.addEventListener("dragleave", e => { if (!e.relatedTarget) document.body.classList.remove("nb-pdfdrop"); }, true);
+document.addEventListener("drop", e => { document.body.classList.remove("nb-pdfdrop"); if (ui.view !== "notas" || !e.dataTransfer || !e.target.closest(".nb")) return; const fs = [...e.dataTransfer.files].filter(f => f.type === "application/pdf" || /\.pdf$/i.test(f.name)); if (!fs.length) return; e.preventDefault(); e.stopPropagation(); nbPdfImport(fs, !!e.target.closest("#nb-ve, #nb-ta")); }, true);
+/* limpeza: apaga PDFs que nenhuma página usa mais */
+{ const _gc = gcAnexos; gcAnexos = async function () { await _gc(); try { const used = new Set(); (state.notes || []).forEach(n => String(n.body || "").replace(/nbpdf:([\w-]+)/g, (_, i) => used.add("nbpdf_" + i))); (await kvKeys()).filter(k => String(k).startsWith("nbpdf_") && !used.has(k)).forEach(k => kvSet(k, undefined)); } catch {} }; }
+/* comando no Ctrl+K e na roda de criar */
 
 /* ================= início ================= */
 function route() { const h = location.hash.slice(1), prev = ui.view; ui.view = VIEWS.some(v => v[0] === h) ? h : "quadro"; if (route.done && prev !== ui.view) { renderChrome(); transit("flip", render); } else { if (!route.done) ui.enter = true; render(); } route.done = true; }

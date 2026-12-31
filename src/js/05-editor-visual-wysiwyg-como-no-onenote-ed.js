@@ -64,6 +64,7 @@ function nbHtmlMd(root) {
     if (cl.contains("nb-wl")) { const tx = n.textContent.replace(/\s+/g, " ").trim(), tg = (n.dataset.wl || tx).trim(); return tx ? "[[" + (norm(tg) === norm(tx) ? tx : tg + "|" + tx) + "]]" : ""; }
     if (t === "IMG") { const al = (n.getAttribute("alt") || "").replace(/[[\]\n]/g, ""), id = n.dataset.nbimg, s = n.getAttribute("src") || ""; return id ? `![${al || "imagem"}](nbimg:${id})` : /^https?:\/\//.test(s) ? `![${al}](${s.replace(/[()\s]/g, encodeURIComponent)})` : ""; }
     if (t === "KBD") { const s = n.textContent.replace(/\[\/?tecla\]/g, "").replace(/\s*\n\s*/g, " "); return s.trim() ? "[tecla]" + s + "[/tecla]" : s; }
+    if (cl.contains("nb-pdf") && n.dataset.pdf) return `![${String(n.dataset.name || "documento.pdf").replace(/[[\]\n]/g, "")}](nbpdf:${n.dataset.pdf})`;
     if (cl.contains("nb-fig") || (t === "IMG" && n.dataset.nbimg)) return nbImgMd(n);
     if (t === "CODE" || t === "SAMP") { const s = n.textContent.replace(/`/g, "'").replace(/\s*\n\s*/g, " "); return s.trim() ? "`" + s + "`" : s; }
     if (t === "A") { const h = n.getAttribute("href") || "", s = K(); return /^(https?:|mailto:)/i.test(h) && s.trim() ? "[" + s.replace(/[[\]]/g, "").trim() + "](" + h.replace(/[()\s]/g, encodeURIComponent) + ")" : s; }
