@@ -25,3 +25,23 @@ function flkFlip() {
   ui.flipped.has(id) ? ui.flipped.delete(id) : ui.flipped.add(id); k.classList.remove("flk-pre", "flk"); void k.offsetWidth; k.classList.toggle("flipped"); k.classList.add("flk"); haptic(14);
   try { if (!localStorage.getItem("orbita_flk2_tip")) { localStorage.setItem("orbita_flk2_tip", "1"); toast("↺ Card virado. Deslize dois dedos para cima de novo para voltar à frente."); } } catch {}
 }
+/* ===== Computador: deixe o ponteiro parado 2 s em cima do card e deslize dois dedos no trackpad para virar ===== */
+const FLD = { t: 0, k: null, x: 0, y: 0, acc: 0, cool: 0, last: 0 };
+function fldDisarm() { clearTimeout(FLD.t); FLD.t = 0; if (FLD.k) FLD.k.classList.remove("flk-armed"); FLD.k = null; FLD.acc = 0; }
+document.addEventListener("mousemove", e => {
+  if (BV_MQ.matches || ui.view !== "quadro") return;
+  if (FLD.k && Math.hypot(e.clientX - FLD.x, e.clientY - FLD.y) < 4) return; /* tremidinha não desarma */
+  fldDisarm(); if (e.buttons) return; FLD.x = e.clientX; FLD.y = e.clientY;
+  const k = e.target.closest && e.target.closest("#view .card[data-id]"); if (!k || k.classList.contains("mini") || k.classList.contains("ghost")) return;
+  FLD.t = setTimeout(() => { if (!k.isConnected || (typeof RW !== "undefined" && RW.open) || drag) return; FLD.k = k; FLD.acc = 0; k.classList.add("flk-armed"); }, 2000);
+}, { passive: true });
+document.addEventListener("mousedown", fldDisarm, true);
+document.getElementById("view").addEventListener("wheel", e => {
+  const k = FLD.k; if (!k || !k.isConnected || e.ctrlKey || !k.contains(e.target)) return;
+  if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
+  e.preventDefault(); const now = performance.now();
+  if (now < FLD.cool) { FLD.cool = now + 260; return; } /* engole o “embalo” do trackpad depois de virar */
+  FLD.acc += e.deltaY; k.style.setProperty("--flkp", Math.min(1, Math.abs(FLD.acc) / 70).toFixed(2)); k.classList.add("flk-pre");
+  clearTimeout(FLD.rs); FLD.rs = setTimeout(() => { FLD.acc = 0; k.classList.remove("flk-pre"); k.style.removeProperty("--flkp"); }, 220);
+  if (Math.abs(FLD.acc) > 70) { FLD.acc = 0; FLD.cool = now + 450; const id = k.dataset.id; ui.flipped.has(id) ? ui.flipped.delete(id) : ui.flipped.add(id); k.classList.remove("flk-pre"); k.style.removeProperty("--flkp"); k.classList.toggle("flipped"); k.classList.remove("flk"); void k.offsetWidth; k.classList.add("flk"); }
+}, { passive: false });

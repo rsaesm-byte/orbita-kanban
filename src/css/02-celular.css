@@ -575,3 +575,12 @@ html:root .card .face.back a { color: #c4b8ff; }
 .tm-json-s { width: 100%; font-size: 13px; padding: 7px 8px; border-radius: 9px; }
 .tm-json-h { font-size: 11px; line-height: 1.4; color: var(--ink3); max-width: 280px; }
 .tm-json-now { justify-self: start; }
+/* computador: card “armado” para virar com o trackpad */
+@media (min-width: 721px) {
+  .card.flk-armed .face { box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 70%, transparent), 0 10px 24px -10px rgb(var(--shadow) / .5) !important; transition: box-shadow .25s; }
+  .card.flk-armed::after { content: "⇅ dois dedos: virar"; position: absolute; z-index: 6; right: 8px; bottom: -10px; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-ink, #fff); font: 700 10.5px var(--mono, monospace); box-shadow: 0 4px 12px rgb(0 0 0 / .2); pointer-events: none; animation: flkTip .3s cubic-bezier(.2, 1.4, .3, 1); }
+  @keyframes flkTip { from { opacity: 0; transform: translateY(4px) scale(.9); } }
+  html:root .card.flk-pre:not(.ghost):not(.flipped) .card-in { transform: rotateX(calc(var(--flkp, 0) * 14deg)) !important; transition: transform .08s !important; }
+  html:root .card.flk-pre.flipped:not(.ghost) .card-in { transform: rotateY(180deg) rotateX(calc(var(--flkp, 0) * -14deg)) !important; transition: transform .08s !important; }
+  html:root .card.flk:not(.ghost) .card-in { transition: transform .5s cubic-bezier(.2, .8, .2, 1) !important; }
+}
