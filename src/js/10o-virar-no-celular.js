@@ -25,23 +25,37 @@ function flkFlip() {
   ui.flipped.has(id) ? ui.flipped.delete(id) : ui.flipped.add(id); k.classList.remove("flk-pre", "flk"); void k.offsetWidth; k.classList.toggle("flipped"); k.classList.add("flk"); haptic(14);
   try { if (!localStorage.getItem("orbita_flk2_tip")) { localStorage.setItem("orbita_flk2_tip", "1"); toast("↺ Card virado. Deslize dois dedos para cima de novo para voltar à frente."); } } catch {}
 }
-/* ===== Computador: deixe o ponteiro parado 2 s em cima do card e deslize dois dedos no trackpad para virar ===== */
-const FLD = { t: 0, k: null, x: 0, y: 0, acc: 0, cool: 0, last: 0 };
-function fldDisarm() { clearTimeout(FLD.t); FLD.t = 0; if (FLD.k) FLD.k.classList.remove("flk-armed"); FLD.k = null; FLD.acc = 0; }
+/* ===== Computador =====
+   1) ponteiro parado 2 s em cima do card: ele vira sozinho (mexa o ponteiro e espere de novo para desvirar)
+   2) trackpad: um deslize rápido de dois dedos em cima do card vira; rolar devagar continua rolando */
+function fldToggle(k) { const id = k.dataset.id; ui.flipped.has(id) ? ui.flipped.delete(id) : ui.flipped.add(id); k.classList.remove("flk-pre", "flk-wait"); k.style.removeProperty("--flkp"); k.classList.toggle("flipped"); k.classList.remove("flk"); void k.offsetWidth; k.classList.add("flk"); }
+const FLD = { t: 0, k: null, x: 0, y: 0 };
+function fldStop() { clearTimeout(FLD.t); FLD.t = 0; if (FLD.k) FLD.k.classList.remove("flk-wait"); FLD.k = null; }
 document.addEventListener("mousemove", e => {
   if (BV_MQ.matches || ui.view !== "quadro") return;
-  if (FLD.k && Math.hypot(e.clientX - FLD.x, e.clientY - FLD.y) < 4) return; /* tremidinha não desarma */
-  fldDisarm(); if (e.buttons) return; FLD.x = e.clientX; FLD.y = e.clientY;
-  const k = e.target.closest && e.target.closest("#view .card[data-id]"); if (!k || k.classList.contains("mini") || k.classList.contains("ghost")) return;
-  FLD.t = setTimeout(() => { if (!k.isConnected || (typeof RW !== "undefined" && RW.open) || drag) return; FLD.k = k; FLD.acc = 0; k.classList.add("flk-armed"); }, 2000);
+  if (FLD.used && Math.hypot(e.clientX - FLD.x, e.clientY - FLD.y) < 5) return;   /* já virou: só conta de novo depois de mexer */
+  if (FLD.k && Math.hypot(e.clientX - FLD.x, e.clientY - FLD.y) < 5) return;      /* tremidinha não reinicia */
+  fldStop(); FLD.used = false; FLD.x = e.clientX; FLD.y = e.clientY; if (e.buttons || state.settings.hoverFlip === false) return;
+  const k = e.target.closest && e.target.closest("#view .card[data-id]"); if (!k || k.classList.contains("mini") || k.classList.contains("ghost") || e.target.closest("button,input,a,textarea,.c-meta .icon-btn")) return;
+  FLD.k = k; k.classList.remove("flk-wait"); void k.offsetWidth; k.classList.add("flk-wait");
+  FLD.t = setTimeout(() => { FLD.t = 0; if (!k.isConnected || (typeof RW !== "undefined" && RW.open) || drag || $("#ctx:not([hidden])")) return fldStop(); FLD.used = true; FLD.k = null; fldToggle(k); }, 2000);
 }, { passive: true });
-document.addEventListener("mousedown", fldDisarm, true);
+document.addEventListener("mousedown", fldStop, true);
+document.getElementById("view").addEventListener("mouseleave", fldStop);
+addEventListener("scroll", fldStop, true);
+/* trackpad: peteleco de dois dedos */
+const FLW = { g: 0, acc: 0, t0: 0, st: 0, sl: 0, k: null, swallow: 0 };
 document.getElementById("view").addEventListener("wheel", e => {
-  const k = FLD.k; if (!k || !k.isConnected || e.ctrlKey || !k.contains(e.target)) return;
-  if (Math.abs(e.deltaY) < Math.abs(e.deltaX)) return;
-  e.preventDefault(); const now = performance.now();
-  if (now < FLD.cool) { FLD.cool = now + 260; return; } /* engole o “embalo” do trackpad depois de virar */
-  FLD.acc += e.deltaY; k.style.setProperty("--flkp", Math.min(1, Math.abs(FLD.acc) / 70).toFixed(2)); k.classList.add("flk-pre");
-  clearTimeout(FLD.rs); FLD.rs = setTimeout(() => { FLD.acc = 0; k.classList.remove("flk-pre"); k.style.removeProperty("--flkp"); }, 220);
-  if (Math.abs(FLD.acc) > 70) { FLD.acc = 0; FLD.cool = now + 450; const id = k.dataset.id; ui.flipped.has(id) ? ui.flipped.delete(id) : ui.flipped.add(id); k.classList.remove("flk-pre"); k.style.removeProperty("--flkp"); k.classList.toggle("flipped"); k.classList.remove("flk"); void k.offsetWidth; k.classList.add("flk"); }
+  if (BV_MQ.matches || ui.view !== "quadro" || e.ctrlKey) return;
+  const now = performance.now(), v = $("#view");
+  if (now < FLW.swallow) { e.preventDefault(); FLW.swallow = now + 220; return; }   /* engole o embalo depois de virar */
+  const pad = e.deltaMode === 0 && Math.abs(e.deltaY) < 60 && Math.abs(e.deltaY) > Math.abs(e.deltaX);   /* parece trackpad e é vertical */
+  if (now - FLW.g > 260) { const k = pad && e.target.closest && e.target.closest(".card[data-id]"); FLW.k = k && !k.classList.contains("mini") ? k : null; FLW.acc = 0; FLW.t0 = now; FLW.st = v.scrollTop; FLW.sl = v.scrollLeft; }
+  FLW.g = now; if (!FLW.k || !pad) return;
+  FLW.acc += e.deltaY;
+  if (Math.abs(FLW.acc) > 90 && now - FLW.t0 < 230) { const k = FLW.k; FLW.k = null; e.preventDefault(); v.scrollTop = FLW.st; v.scrollLeft = FLW.sl; FLW.swallow = now + 260; fldStop(); fldToggle(k); }
+  else if (now - FLW.t0 >= 230) FLW.k = null;   /* devagar = rolagem normal */
 }, { passive: false });
+/* liga/desliga no menu ⋯ (computador) */
+document.addEventListener("toggle", e => { if (e.target.id !== "top-more" || !e.target.open || BV_MQ.matches) return; const body = $("#top-more .tm-body"); if (!body) return; let el = $("#tm-hflip", body); if (!el) { const j = $("#tm-json", body); (j ? j.previousElementSibling : null); body.insertAdjacentHTML("beforeend", `<label class="tm-hflip" id="tm-hflip"><input type="checkbox" id="tm-hflip-c"> Virar o card ao deixar o ponteiro 2 s em cima</label>`); el = $("#tm-hflip", body); } $("#tm-hflip-c", el).checked = state.settings.hoverFlip !== false; }, true);
+document.addEventListener("change", e => { if (e.target.id !== "tm-hflip-c") return; state.settings.hoverFlip = e.target.checked; save(); if (!e.target.checked) fldStop(); toast(e.target.checked ? "↺ Ponteiro parado 2 s vira o card" : "Virar com o ponteiro desligado"); });

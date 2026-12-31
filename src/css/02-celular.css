@@ -575,12 +575,10 @@ html:root .card .face.back a { color: #c4b8ff; }
 .tm-json-s { width: 100%; font-size: 13px; padding: 7px 8px; border-radius: 9px; }
 .tm-json-h { font-size: 11px; line-height: 1.4; color: var(--ink3); max-width: 280px; }
 .tm-json-now { justify-self: start; }
-/* computador: card “armado” para virar com o trackpad */
+/* computador: ponteiro parado em cima do card mostra uma barrinha enchendo por 2 s e o card vira */
 @media (min-width: 721px) {
-  .card.flk-armed .face { box-shadow: 0 0 0 2px color-mix(in oklab, var(--accent) 70%, transparent), 0 10px 24px -10px rgb(var(--shadow) / .5) !important; transition: box-shadow .25s; }
-  .card.flk-armed::after { content: "⇅ dois dedos: virar"; position: absolute; z-index: 6; right: 8px; bottom: -10px; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: var(--accent-ink, #fff); font: 700 10.5px var(--mono, monospace); box-shadow: 0 4px 12px rgb(0 0 0 / .2); pointer-events: none; animation: flkTip .3s cubic-bezier(.2, 1.4, .3, 1); }
-  @keyframes flkTip { from { opacity: 0; transform: translateY(4px) scale(.9); } }
-  html:root .card.flk-pre:not(.ghost):not(.flipped) .card-in { transform: rotateX(calc(var(--flkp, 0) * 14deg)) !important; transition: transform .08s !important; }
-  html:root .card.flk-pre.flipped:not(.ghost) .card-in { transform: rotateY(180deg) rotateX(calc(var(--flkp, 0) * -14deg)) !important; transition: transform .08s !important; }
-  html:root .card.flk:not(.ghost) .card-in { transition: transform .5s cubic-bezier(.2, .8, .2, 1) !important; }
+  .card.flk-wait::after { content: ""; position: absolute; z-index: 6; left: 10px; right: 10px; bottom: 3px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, var(--accent), #8b7bff); transform-origin: 0 50%; transform: scaleX(0); opacity: 0; pointer-events: none; animation: flkWait 2s linear forwards; }
+  @keyframes flkWait { 0%, 20% { opacity: 0; transform: scaleX(0); } 25% { opacity: .9; } 100% { opacity: .9; transform: scaleX(1); } }
+  html:root .card.flk:not(.ghost) .card-in { transition: transform .55s cubic-bezier(.2, .8, .2, 1) !important; }
 }
+.tm-hflip { display: flex; align-items: center; gap: 8px; padding: 6px 8px; font-size: 12.5px; color: var(--ink2); cursor: pointer; border-radius: 8px; } .tm-hflip:hover { background: color-mix(in oklab, var(--ink) 5%, transparent); }
