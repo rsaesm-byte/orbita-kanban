@@ -28,7 +28,7 @@ function hxKey(h, s, l) {
 /* limpa registros que nenhuma cor usa mais */
 function hxPrune() {
   const used = new Set(); const add = v => v != null && used.add(String(v));
-  state.statuses.forEach(x => add(x.hue)); state.tags.forEach(x => add(x.hue)); (state.columns || []).forEach(x => add(x.hue)); state.nsec.forEach(x => add(x.hue)); state.notebooks.forEach(x => add(x.hue)); add(NBC.hue);
+  state.statuses.forEach(x => add(x.hue)); state.tags.forEach(x => add(x.hue)); (state.columns || []).forEach(x => add(x.hue)); state.nsec.forEach(x => add(x.hue)); state.notebooks.forEach(x => add(x.hue)); add(NBC.hue); Object.values(state.ntags || {}).forEach(x => add(x.hue));
   const m = hxMap(); Object.keys(m).forEach(k => { if (!used.has(k)) delete m[k]; });
 }
 const hxCss = (h, s, l, L = .62, C = .14) => `oklch(${Math.max(0, Math.min(1, L + l))} ${Math.max(0, C * s)} ${h})`;
