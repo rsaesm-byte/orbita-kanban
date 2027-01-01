@@ -153,7 +153,7 @@ html:root[data-skin="bauhaus"][data-theme] { --bg: #f3eee2; --bg2: #e9e2d0; --su
   --bg-img: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 800' preserveAspectRatio='xMidYMid slice'><g opacity='.17'><circle cx='90' cy='70' r='190' fill='%23f6c22b'/><path d='M1200 800V470a330 330 0 0 0-330 330z' fill='%231f4fa8'/><path d='M1010 40l130 225H880z' fill='%23e1392b'/><rect x='-20' y='640' width='260' height='26' fill='%23121212'/><rect x='560' y='-10' width='26' height='170' fill='%23121212'/><circle cx='300' cy='760' r='60' fill='none' stroke='%23121212' stroke-width='18'/></g></svg>") center / cover no-repeat; }
 html:root[data-skin="bauhaus"][data-theme] .card .face, html:root[data-skin="bauhaus"][data-theme] .card:hover .face { border: 2px solid #121212; border-left: 8px solid var(--pc); box-shadow: 4px 4px 0 #121212; border-radius: 0; transition: transform .12s, box-shadow .12s; }
 html:root[data-skin="bauhaus"][data-theme] .card:hover .face { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 #121212; }
-html:root[data-skin="bauhaus"][data-theme] .col { border: 2px solid #121212; border-top: 10px solid oklch(0.62 0.19 var(--ch)); border-radius: 0; background: var(--bg2); box-shadow: 6px 6px 0 rgb(18 18 18 / .9); }
+html:root[data-skin="bauhaus"][data-theme] .col { border: 2px solid #121212; border-top: 10px solid oklch(calc(0.62 + var(--cl, 0)) calc(0.19 * var(--cs, 1)) var(--ch)); border-radius: 0; background: var(--bg2); box-shadow: 6px 6px 0 rgb(18 18 18 / .9); }
 html:root[data-skin="bauhaus"][data-theme] .col-name { text-transform: uppercase; font-weight: 800; letter-spacing: .04em; }
 html:root[data-skin="bauhaus"][data-theme] .btn, html:root[data-skin="bauhaus"][data-theme] .chip, html:root[data-skin="bauhaus"][data-theme] .search-btn { border: 2px solid #121212; border-radius: 0; box-shadow: 2px 2px 0 #121212; }
 html:root[data-skin="bauhaus"][data-theme] .count { background: #121212; color: #fff; border-radius: 0; }
@@ -164,12 +164,12 @@ html:root[data-skin="gelato"][data-theme] { --bg: #fff7f0; --bg2: #fdeee4; --sur
   --accent: #ff6b5e; --accent-ink: #ffffff; --accent-soft: #ffe1dc; --sel: #7a5cff; --sel-ink: #ffffff; --shadow: 120 70 90; --body: "Nunito", -apple-system, "Segoe UI", system-ui, sans-serif; --display: "Nunito", -apple-system, "Segoe UI", system-ui, sans-serif; --r-card: 20px;
   --bg-img: radial-gradient(34% 40% at 8% 10%, rgb(184 240 216 / .75), transparent 70%), radial-gradient(30% 36% at 92% 8%, rgb(255 211 194 / .8), transparent 70%), radial-gradient(36% 40% at 78% 96%, rgb(226 211 255 / .8), transparent 70%), radial-gradient(28% 32% at 20% 92%, rgb(255 240 168 / .7), transparent 70%); }
 html:root[data-skin="gelato"][data-theme] body { font-weight: 600; }
-html:root[data-skin="gelato"][data-theme] .col { background: oklch(0.965 0.035 var(--ch) / .85); border: 0; border-radius: 28px; box-shadow: 0 14px 30px -20px oklch(0.55 0.12 var(--ch)); }
-html:root[data-skin="gelato"][data-theme] .col-name { font-weight: 800; color: oklch(0.42 0.11 var(--ch)); }
-html:root[data-skin="gelato"][data-theme] .col-dot { width: 14px; height: 14px; background: oklch(0.8 0.12 var(--ch)) !important; box-shadow: inset 0 -3px 0 oklch(0.68 0.13 var(--ch)); }
+html:root[data-skin="gelato"][data-theme] .col { background: oklch(calc(0.965 + var(--cl, 0)) calc(0.035 * var(--cs, 1)) var(--ch) / .85); border: 0; border-radius: 28px; box-shadow: 0 14px 30px -20px oklch(calc(0.55 + var(--cl, 0)) calc(0.12 * var(--cs, 1)) var(--ch)); }
+html:root[data-skin="gelato"][data-theme] .col-name { font-weight: 800; color: oklch(calc(0.42 + var(--cl, 0)) calc(0.11 * var(--cs, 1)) var(--ch)); }
+html:root[data-skin="gelato"][data-theme] .col-dot { width: 14px; height: 14px; background: oklch(calc(0.8 + var(--cl, 0)) calc(0.12 * var(--cs, 1)) var(--ch)) !important; box-shadow: inset 0 -3px 0 oklch(calc(0.68 + var(--cl, 0)) calc(0.13 * var(--cs, 1)) var(--ch)); }
 html:root[data-skin="gelato"][data-theme] .card .face, html:root[data-skin="gelato"][data-theme] .card:hover .face { border: 0; border-left: 6px solid var(--pc); box-shadow: 0 6px 16px -10px rgb(120 70 90 / .35); }
 html:root[data-skin="gelato"][data-theme] .card:hover .face { box-shadow: 0 12px 24px -12px rgb(120 70 90 / .45); transform: translateY(-1px) rotate(-.4deg); }
-html:root[data-skin="gelato"][data-theme] .count { background: #fff; color: oklch(0.45 0.12 var(--ch)); border-radius: 99px; font-weight: 800; }
+html:root[data-skin="gelato"][data-theme] .count { background: #fff; color: oklch(calc(0.45 + var(--cl, 0)) calc(0.12 * var(--cs, 1)) var(--ch)); border-radius: 99px; font-weight: 800; }
 html:root[data-skin="gelato"][data-theme] .btn, html:root[data-skin="gelato"][data-theme] .chip, html:root[data-skin="gelato"][data-theme] .search-btn { border-radius: 99px; }
 html:root[data-skin="gelato"][data-theme] .btn.main { box-shadow: 0 6px 14px -6px rgb(255 107 94 / .7); }
 /* --- Caderno (quadriculado) --- */

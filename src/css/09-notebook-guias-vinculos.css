@@ -32,7 +32,7 @@
 }
 
 /* ===== Card ligado à página (faixa no topo da nota) ===== */
-.nb-card { margin: 6px 0 14px; border: 1px solid color-mix(in oklab, oklch(.6 .14 var(--h)) 45%, var(--line)); border-left: 5px solid oklch(.6 .15 var(--h)); border-radius: 12px; padding: 10px 12px 12px; background: linear-gradient(135deg, color-mix(in oklab, oklch(.6 .14 var(--h)) 11%, var(--surface)), var(--surface)); display: grid; gap: 8px; }
+.nb-card { margin: 6px 0 14px; border: 1px solid color-mix(in oklab, oklch(calc(.6 + var(--cl, 0)) calc(.14 * var(--cs, 1)) var(--h)) 45%, var(--line)); border-left: 5px solid oklch(calc(.6 + var(--cl, 0)) calc(.15 * var(--cs, 1)) var(--h)); border-radius: 12px; padding: 10px 12px 12px; background: linear-gradient(135deg, color-mix(in oklab, oklch(calc(.6 + var(--cl, 0)) calc(.14 * var(--cs, 1)) var(--h)) 11%, var(--surface)), var(--surface)); display: grid; gap: 8px; }
 .nb-card.gone { display: flex; align-items: center; gap: 10px; border-left-color: var(--ink3); color: var(--ink2); font-size: 13px; }
 .nbc-top { display: flex; align-items: center; gap: 6px; }
 .nbc-lbl, .nbc-k { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); }
@@ -197,10 +197,10 @@ body.srt-on, body.srt-on * { cursor: grabbing !important; user-select: none; }
 .nb-sr .nb-sort select { max-width: 92px; text-overflow: ellipsis; } .nb-sr .nb-sort { height: 34px; }
 
 /* ===== Divisórias e subdivisórias (faixa organizada, na cor da seção) ===== */
-.nb-subband { margin: 0; padding: 8px 12px 10px; display: grid; gap: 6px; background: linear-gradient(180deg, color-mix(in oklab, oklch(.6 .14 var(--ch)) 14%, var(--surface)), color-mix(in oklab, oklch(.6 .14 var(--ch)) 5%, var(--surface))); border-bottom: 1px solid color-mix(in oklab, oklch(.6 .14 var(--ch)) 25%, var(--line)); }
+.nb-subband { margin: 0; padding: 8px 12px 10px; display: grid; gap: 6px; background: linear-gradient(180deg, color-mix(in oklab, oklch(calc(.6 + var(--cl, 0)) calc(.14 * var(--cs, 1)) var(--ch)) 14%, var(--surface)), color-mix(in oklab, oklch(calc(.6 + var(--cl, 0)) calc(.14 * var(--cs, 1)) var(--ch)) 5%, var(--surface))); border-bottom: 1px solid color-mix(in oklab, oklch(calc(.6 + var(--cl, 0)) calc(.14 * var(--cs, 1)) var(--ch)) 25%, var(--line)); }
 .nb-subpath { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 12px; overflow-x: auto; scrollbar-width: none; }
 .nb-sp { display: inline-flex; align-items: center; gap: 5px; font: inherit; font-weight: 600; color: var(--ink2); background: none; border: 0; padding: 2px 6px; border-radius: 6px; cursor: pointer; white-space: nowrap; }
-.nb-sp:hover { background: color-mix(in oklab, oklch(.6 .14 var(--ch)) 14%, transparent); color: var(--ink); }
+.nb-sp:hover { background: color-mix(in oklab, oklch(calc(.6 + var(--cl, 0)) calc(.14 * var(--cs, 1)) var(--ch)) 14%, transparent); color: var(--ink); }
 .nb-sp.on { color: var(--ink); font-weight: 700; }
 .nb-spsep { color: var(--ink3); }
 .nb-subed { flex: none; font: inherit; font-size: 11.5px; font-weight: 600; color: var(--ink2); background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 3px 10px; cursor: pointer; }
@@ -208,15 +208,15 @@ body.srt-on, body.srt-on * { cursor: grabbing !important; user-select: none; }
 .nb-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; flex: none; background: oklch(.62 .15 var(--ch, 220)); box-shadow: 0 0 0 2px color-mix(in oklab, oklch(.62 .15 var(--ch, 220)) 25%, transparent); }
 .nb-subrow { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .nb-subrow.lv2 { padding-left: 18px; position: relative; }
-.nb-subrow.lv2::before { content: ""; position: absolute; left: 6px; top: -6px; width: 8px; height: 18px; border-left: 2px solid color-mix(in oklab, oklch(.6 .14 var(--ch)) 40%, var(--line)); border-bottom: 2px solid color-mix(in oklab, oklch(.6 .14 var(--ch)) 40%, var(--line)); border-bottom-left-radius: 6px; }
+.nb-subrow.lv2::before { content: ""; position: absolute; left: 6px; top: -6px; width: 8px; height: 18px; border-left: 2px solid color-mix(in oklab, oklch(calc(.6 + var(--cl, 0)) calc(.14 * var(--cs, 1)) var(--ch)) 40%, var(--line)); border-bottom: 2px solid color-mix(in oklab, oklch(calc(.6 + var(--cl, 0)) calc(.14 * var(--cs, 1)) var(--ch)) 40%, var(--line)); border-bottom-left-radius: 6px; }
 .nb-subband .nb-subl { flex: none; width: 92px; font-size: 10.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); display: inline-flex; align-items: center; gap: 4px; }
 .nb-subrow.lv2 .nb-subl { width: 74px; }
 .nb-subband .nb-subl i { display: none; }
-.nb-subtabs { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; border-radius: 10px; background: color-mix(in oklab, var(--surface) 70%, transparent); border: 1px solid color-mix(in oklab, oklch(.6 .14 var(--ch)) 18%, var(--line)); }
+.nb-subtabs { display: flex; gap: 2px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 2px; border-radius: 10px; background: color-mix(in oklab, var(--surface) 70%, transparent); border: 1px solid color-mix(in oklab, oklch(calc(.6 + var(--cl, 0)) calc(.14 * var(--cs, 1)) var(--ch)) 18%, var(--line)); }
 .nb-subtabs::-webkit-scrollbar { display: none; }
 .nb-subband .nb-chip { flex: none; display: inline-flex; align-items: center; gap: 6px; font: inherit; font-size: 12.5px; font-weight: 600; color: var(--ink2); background: transparent; border: 0; border-radius: 8px; padding: 5px 10px; cursor: pointer; white-space: nowrap; transition: background .15s, color .15s; }
-.nb-subband .nb-chip:hover { background: color-mix(in oklab, oklch(.6 .14 var(--ch)) 12%, transparent); color: var(--ink); }
-.nb-subband .nb-chip.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .12), inset 0 -2px 0 oklch(.6 .15 var(--ch)); }
+.nb-subband .nb-chip:hover { background: color-mix(in oklab, oklch(calc(.6 + var(--cl, 0)) calc(.14 * var(--cs, 1)) var(--ch)) 12%, transparent); color: var(--ink); }
+.nb-subband .nb-chip.on { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .12), inset 0 -2px 0 oklch(calc(.6 + var(--cl, 0)) calc(.15 * var(--cs, 1)) var(--ch)); }
 .nb-subband .nb-chip small { font-size: 11px; color: var(--ink3); font-weight: 600; }
 .nb-subband .nb-chip.add { color: var(--ink3); font-weight: 600; border: 1px dashed transparent; }
 .nb-subband .nb-chip.add:hover { border-color: var(--line); color: var(--accent); background: transparent; }
